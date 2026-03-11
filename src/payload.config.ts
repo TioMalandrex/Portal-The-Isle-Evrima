@@ -6,6 +6,7 @@ import { News } from './payload/collections/News'
 import { Servers } from './payload/collections/Servers'
 import { ForumPosts } from './payload/collections/ForumPosts'
 import { Media } from './payload/collections/Media'
+import { seedNewsIfEmpty } from './seed'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -34,5 +35,10 @@ export default buildConfig({
     limits: {
       fileSize: 5000000, // 5MB
     },
+  },
+  // Runs once after Payload initialises (first request after deploy).
+  // Idempotent: skips if any news articles already exist.
+  onInit: async (payload) => {
+    await seedNewsIfEmpty(payload)
   },
 })

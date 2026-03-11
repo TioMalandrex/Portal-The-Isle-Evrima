@@ -52,22 +52,30 @@ export async function POST(request: NextRequest) {
       authorId: session.user.id,
       authorName: session.user.name ?? 'Anônimo',
       authorAvatar: session.user.image ?? '',
-      content: {
-        root: {
-          type: 'root',
-          children: [
-            {
-              type: 'paragraph',
-              version: 1,
-              children: [{ type: 'text', text: content, version: 1 }],
+      // Accept either a pre-formatted Lexical JSON object (from programmatic
+      // callers) or a plain text string (from the submission form textarea).
+      content:
+        content !== null && typeof content === 'object'
+          ? content
+          : {
+              root: {
+                type: 'root',
+                children: [
+                  {
+                    type: 'paragraph',
+                    version: 1,
+                    children: [{ type: 'text', text: String(content), version: 1 }],
+                    direction: 'ltr',
+                    format: '',
+                    indent: 0,
+                  },
+                ],
+                direction: 'ltr',
+                format: '',
+                indent: 0,
+                version: 1,
+              },
             },
-          ],
-          direction: null,
-          format: '',
-          indent: 0,
-          version: 1,
-        },
-      },
     },
   })
 
