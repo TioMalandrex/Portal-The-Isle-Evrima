@@ -24,7 +24,7 @@ Consulte a pasta [`docs/`](./docs/README.md) para guias detalhados de cada funci
 
 - 🎮 **Listagem de Servidores** — Filtro por região (🇧🇷 BR, 🇦🇷 AR, 🇨🇱 CL...), status em tempo real via gamedig, barra de ocupação
 - 📰 **Notícias / DevBlogs** — Publicadas pela Staff via Payload CMS com ISR (revalidação automática)
-- 💬 **Fórum** — Tópicos por categoria (Geral, Suporte, Denúncias...)
+- 💬 **Fórum** — Tópicos por categoria (Discussão Geral, Dicas & Guias)
 - 🔐 **Login via Discord** — 100% via OAuth, sem senhas
 - 📱 **Mobile-First** — Responsivo com tema dark obrigatório
 
@@ -70,6 +70,8 @@ Edite `.env` com suas credenciais:
 npx prisma migrate dev --name init
 
 # O Payload CMS criará suas próprias tabelas automaticamente no primeiro boot
+# e populará a coleção de notícias com 7 artigos de exemplo (Nov 2025–Mar 2026)
+# via o hook onInit configurado em src/payload.config.ts
 ```
 
 ### 4. Desenvolvimento
@@ -268,6 +270,9 @@ src/
 │   └── gamedig.ts           # Server query
 ├── payload/
 │   └── collections/         # Payload CMS schemas
+├── seed/
+│   ├── index.ts             # Seed runner (idempotente)
+│   └── news-data.ts         # 7 artigos PT-BR (Nov 2025–Mar 2026)
 └── payload.config.ts        # Config do Payload CMS
 ```
 

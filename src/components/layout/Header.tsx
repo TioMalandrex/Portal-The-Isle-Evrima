@@ -4,7 +4,7 @@ import React, { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useSession, signIn, signOut } from 'next-auth/react'
-import { Menu, X, ChevronDown, LogOut, User, PenSquare } from 'lucide-react'
+import { Menu, X, ChevronDown, LogOut, PenSquare } from 'lucide-react'
 
 export function Header() {
   const { data: session, status } = useSession()
@@ -13,6 +13,7 @@ export function Header() {
 
   const navLinks = [
     { href: '/noticias', label: 'Notícias' },
+    { href: '/servidores', label: 'Servidores' },
     { href: '/forum', label: 'Fórum' },
   ]
 
@@ -117,14 +118,6 @@ export function Header() {
                         >
                           <PenSquare size={14} />
                           Novo tópico
-                        </Link>
-                        <Link
-                          href="/perfil"
-                          onClick={() => setProfileOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-stone-300 hover:text-stone-100 hover:bg-jungle-900/30 transition-colors"
-                        >
-                          <User size={14} />
-                          Meu perfil
                         </Link>
                         <button
                           onClick={() => { setProfileOpen(false); signOut() }}

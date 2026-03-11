@@ -45,7 +45,7 @@ export default buildConfig({
       await seedNewsIfEmpty(payload)
       payload.logger.info('Payload inicializado com sucesso e banco sincronizado.')
     } catch (err) {
-      payload.logger.error('Erro na inicialização/seed do Payload:', err)
+      payload.logger.error({ err }, 'Erro na inicialização/seed do Payload.')
     }
   },
 })

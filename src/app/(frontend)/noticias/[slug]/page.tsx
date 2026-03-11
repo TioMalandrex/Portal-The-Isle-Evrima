@@ -55,6 +55,17 @@ function renderNodes(nodes: unknown[]): React.ReactNode[] {
       const children = Array.isArray(n.children) ? renderNodes(n.children as unknown[]) : []
       return <blockquote key={i}>{children}</blockquote>
     }
+    if (n.type === 'list') {
+      const children = Array.isArray(n.children) ? renderNodes(n.children as unknown[]) : []
+      if ((n.tag as string) === 'ol' || (n.listType as string) === 'number') {
+        return <ol key={i}>{children}</ol>
+      }
+      return <ul key={i}>{children}</ul>
+    }
+    if (n.type === 'listitem') {
+      const children = Array.isArray(n.children) ? renderNodes(n.children as unknown[]) : []
+      return <li key={i}>{children}</li>
+    }
     if (Array.isArray(n.children) && n.children.length) {
       return <React.Fragment key={i}>{renderNodes(n.children as unknown[])}</React.Fragment>
     }

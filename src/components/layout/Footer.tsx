@@ -29,6 +29,7 @@ export function Footer() {
             <ul className="space-y-2">
               {[
                 { href: '/noticias', label: 'Notícias' },
+                { href: '/servidores', label: 'Servidores' },
                 { href: '/forum', label: 'Fórum' },
                 { href: '/forum/novo', label: 'Criar Tópico' },
                 { href: '/noticias/submeter', label: 'Submeter Notícia' },

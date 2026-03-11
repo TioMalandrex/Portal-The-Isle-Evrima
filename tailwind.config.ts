@@ -16,6 +16,13 @@ const config: Config = {
           800: '#141414',
           700: '#1a1a1a',
         },
+        // Charcoal — used by server/listing pages
+        charcoal: {
+          900: '#111111',
+          800: '#1c1c1c',
+          700: '#252525',
+          600: '#303030',
+        },
         // Dark jungle green
         jungle: {
           950: '#0d1f15',
