@@ -72,7 +72,7 @@ export type NewsSeedItem = {
   tags: { tag: string }[]
 }
 
-// ─── seed articles ────────────────────────────────────────────────────────────
+// ─── seed articles (novembro 2025 – março 2026) ──────────────────────────────
 
 export const NEWS_SEED: NewsSeedItem[] = [
 
@@ -85,7 +85,7 @@ export const NEWS_SEED: NewsSeedItem[] = [
       'O hub definitivo da comunidade brasileira e LATAM de The Isle: Evrima chegou! Notícias, fórum, lista de servidores e muito mais — tudo em português.',
     authorName: 'Equipe Portal LATAM',
     approvalStatus: 'published',
-    publishedAt: '2025-03-01T12:00:00.000Z',
+    publishedAt: '2026-03-01T12:00:00.000Z',
     tags: [{ tag: 'portal' }, { tag: 'comunidade' }, { tag: 'latam' }],
     content: lexical(
       p('Após meses de desenvolvimento, o Portal The Isle LATAM está no ar! 🎉'),
@@ -109,295 +109,345 @@ export const NEWS_SEED: NewsSeedItem[] = [
     ),
   },
 
-  // ─── 2. DevBlog #17 ───────────────────────────────────────────────────────
+  // ─── 2. DevBlog #22 (fev 2026) ────────────────────────────────────────────
   {
-    title: 'DevBlog #17: Nesting 2.0, Herding Aprimorado e Novidades de IA',
-    slug: 'devblog-17-nesting-2-herding-ia',
+    title: 'DevBlog #22: Giganotosaurus, Sistema de Sobrevivência 2.0 e Novo Motor de IA',
+    slug: 'devblog-22-giganotosaurus-sobrevivencia-2-ia',
     category: 'devblog',
     summary:
-      'O DevBlog #17 detalha a revisão completa do sistema de nesting, melhorias significativas no herding e um novo framework de comportamento de IA para criaturas do Evrima.',
+      'O DevBlog #22 revela o progresso do Giganotosaurus, a reformulação completa do sistema de sobrevivência e a migração para um novo motor de comportamento de IA baseado em Utility AI.',
     authorName: 'Equipe The Isle (tradução: Portal LATAM)',
     approvalStatus: 'published',
-    publishedAt: '2025-01-20T18:00:00.000Z',
-    tags: [{ tag: 'devblog' }, { tag: 'nesting' }, { tag: 'herding' }, { tag: 'ia' }],
+    publishedAt: '2026-02-18T18:00:00.000Z',
+    tags: [{ tag: 'devblog' }, { tag: 'giganotosaurus' }, { tag: 'sobrevivencia' }, { tag: 'ia' }],
     content: lexical(
       p(
-        'Olá, sobreviventes! O DevBlog #17 traz atualizações sobre três sistemas centrais que estamos ' +
-        'refinando para tornar o Evrima mais imersivo e social do que nunca.',
+        'Olá, sobreviventes! O DevBlog #22 é um dos mais densos que já publicamos — há muito ' +
+        'para compartilhar sobre os grandes pilares do Evrima que estamos reformulando este ano.',
       ),
-      h2('Nesting 2.0'),
+      h2('Giganotosaurus — Estado Atual'),
       p(
-        'O sistema de nesting recebeu uma revisão profunda. Os filhotes agora têm estados de ' +
-        'comportamento próprios: eles vocalizam para chamar os pais quando com fome, se agacham ' +
-        'quando ameaçados e seguem o progenitor até uma distância segura antes de ganharem autonomia.',
+        'O Giganotosaurus está em fase avançada de desenvolvimento. O modelo, as animações ' +
+        'de locomotiva e os sons de presença já estão implementados no branch de desenvolvimento. ' +
+        'O foco atual é calibrar o sistema de crescimento e as interações ecológicas — ele precisa ' +
+        'ser o ápice do servidor sem tornar o jogo trivial para os demais.',
       ),
       ul(
-        'Novos sons de filhotes (choro, assobio de chamada, trinados de conforto).',
-        'Filhotes com baixa vitalidade perdem crescimento e precisam de alimentação dos pais.',
-        'Ninhos agora têm durabilidade — podem ser destruídos por predadores ou pela chuva intensa.',
-        'Temperatura do ninho influencia a velocidade de eclosão dos ovos.',
+        'Modelo HD com 87 ossos de animação — o mais detalhado do Evrima até o momento.',
+        'Quatro estágios de crescimento: filhote, juvenil (predador de médio porte), subadulto e adulto.',
+        'Adulto compete diretamente com Tyrannosaurus e Spinosaurus pelo domínio do mapa.',
+        'Sistema de território exclusivo: Giganotosaurus adultos expulsam rivais de zona de 600 m.',
+        'ETA de lançamento: Q2 2026 (sujeito a mudanças).',
       ),
-      h2('Herding Aprimorado'),
+      h2('Sistema de Sobrevivência 2.0'),
       p(
-        'Criaturas de manada agora reagem de forma mais coesa a ameaças. O líder da manada pode ' +
-        'ser substituído por um membro mais saudável se ficar abaixo de 50% de saúde.',
+        'O sistema legado de fome/sede está sendo substituído por um modelo de necessidades ' +
+        'ponderadas. Em vez de barras planas, cada necessidade afeta o desempenho de forma ' +
+        'gradual e contextual — criaturas com fome ficam lentas antes de morrer, não apenas ' +
+        'perdem HP em linha reta.',
       ),
       ul(
-        'Novos comportamentos de "sentinela" — um membro fica em alerta enquanto os outros comem.',
-        'Manadas fogem em formação, os filhotes no centro.',
-        'Dinosauros solitários de espécies gregárias sofrem penalidade de estresse.',
+        'Fome: penalidade progressiva de stamina e velocidade de ataque abaixo de 40% de saciedade.',
+        'Sede: visão levemente distorcida abaixo de 30%; tontura abaixo de 15%.',
+        'Temperatura: novo medidor — exposição prolongada ao sol eleva consumo de água em até 2×.',
+        'Lesões persistentes: ossos quebrados reduzem velocidade até cura natural ou descanso.',
+        'Criaturas sociais recuperam stamina 20% mais rápido quando próximas à manada.',
       ),
-      h2('Framework de IA'),
+      h2('Novo Motor de IA — Utility AI'),
       p(
-        'Substituímos parte do sistema legado de IA por um novo framework de árvores de comportamento ' +
-        'com suporte a estados ponderados. Isso nos permite criar criaturas que "pensam" antes de agir, ' +
-        'resultando em comportamentos mais realistas e menos previsíveis.',
+        'Estamos migrando as criaturas controladas por IA de um sistema de árvores de comportamento ' +
+        'simples para um modelo de Utility AI. Cada ação tem um peso calculado dinamicamente com base ' +
+        'em contexto (fome, presença de predadores, distância de água, etc.), resultando em criaturas ' +
+        'significativamente mais imprevisíveis e realistas.',
+      ),
+      ul(
+        'Herbívoros de IA agora equilibram alimentação, hidratação e segurança de forma autônoma.',
+        'Predadores de IA escolhem presas com base em relação custo/benefício energético.',
+        'Criaturas de IA em bandos tomam decisões coletivas por votação ponderada de estados.',
+        'Performance: Utility AI consome 12% menos CPU que o sistema anterior em testes de carga.',
       ),
       p('— Equipe The Isle'),
     ),
   },
 
-  // ─── 3. Patch Notes 0.1.56 ────────────────────────────────────────────────
+  // ─── 3. Patch Notes 0.1.65 (jan 2026) ────────────────────────────────────
   {
-    title: 'Patch Notes — Build 0.1.56: Balanceamento e Correções Críticas',
-    slug: 'patch-notes-build-0-1-56',
+    title: 'Patch Notes — Build 0.1.65: Expansão do Mapa Norte e Balanceamento Geral',
+    slug: 'patch-notes-build-0-1-65-mapa-norte-balanceamento',
     category: 'patch-notes',
     summary:
-      'Build 0.1.56 chega com balanceamento de Carnotaurus e Ceratosaurus, correções de crash em servidores dedicados e melhorias de desempenho em florestas densas.',
+      'Build 0.1.65 abre a região norte do mapa com novos biomas de pântano e planície, reequilibra Carnotaurus, Ceratosaurus e Omeiasaurus e corrige crashes em servidores dedicados.',
     authorName: 'Equipe The Isle (tradução: Portal LATAM)',
     approvalStatus: 'published',
-    publishedAt: '2024-12-10T20:00:00.000Z',
-    tags: [{ tag: 'patch-notes' }, { tag: '0.1.56' }, { tag: 'balanceamento' }],
+    publishedAt: '2026-01-28T20:00:00.000Z',
+    tags: [{ tag: 'patch-notes' }, { tag: '0.1.65' }, { tag: 'mapa' }, { tag: 'balanceamento' }],
     content: lexical(
+      p(
+        'A build 0.1.65 é uma das maiores atualizações de conteúdo do Evrima em 2026. ' +
+        'Confira todos os detalhes abaixo.',
+      ),
+      h2('Nova Região: Norte do Mapa'),
+      p(
+        'A região norte foi desbloqueada e traz dois novos biomas distintos. O bioma de ' +
+        'pântano costeiro oferece alta disponibilidade de água mas visibilidade reduzida pela ' +
+        'névoa constante. A planície semi-árida é escassa em recursos, mas permite avistamento ' +
+        'a grande distância — ideal para emboscadas e fuga.',
+      ),
+      ul(
+        'Bioma de pântano: lama reduz velocidade de movimento em 18%; fonte de água permanente.',
+        'Bioma de planície: temperatura diurna elevada aumenta consumo de água em 1,5×.',
+        'Novos pontos de spawn: 14 posições na região norte adicionadas ao pool de respawn.',
+        'Fauna de NPC exclusiva: cegonhas pré-históricas, tartarugas e cardumes de Lepidotes.',
+        'Vegetação exclusiva: samambaias gigantes e ciprestes de pântano com cobertura real de LoS.',
+      ),
       h2('Balanceamento de Criaturas'),
       h3('Carnotaurus'),
       ul(
-        'Velocidade de corrida reduzida em 4% (de 1.950 cm/s para 1.872 cm/s).',
-        'Dano de mordida aumentado em 8% para compensar.',
-        'Raio de detecção de cheiro aumentado em 15%.',
-        'Custo de stamina na virada brusca reduzido — manobras rápidas agora são mais viáveis.',
+        'Velocidade de corrida aumentada em 3% — compensação pela redução anterior.',
+        'Stamina de sprint reduzida de 90 s para 70 s para evitar perseguições infinitas.',
+        'Novo ataque: investida lateral (tecla alt + ataque) com 1,5 s de recarga.',
       ),
       h3('Ceratosaurus'),
       ul(
-        'Saúde base aumentada de 850 para 920.',
-        'Tempo de recarga de rugido reduzido de 45 s para 35 s.',
-        'Animação de mordida lateral corrigida (não renderizava corretamente em terceira pessoa).',
+        'Dano de mordida primária aumentado em 10%.',
+        'Regeneração de saúde em repouso aumentada de 0,8 HP/s para 1,2 HP/s.',
+        'Hitbox da cauda corrigida — dano agora corresponde à animação visível.',
       ),
       h3('Omeiasaurus'),
       ul(
-        'Correção de hitbox na cauda — dano de cauda agora corresponde à área visual.',
-        'Velocidade de nado aumentada em 10%.',
-        'Som de vocalizações atualizado.',
+        'Velocidade base reduzida em 5% para diferenciar melhor de carnívoros de médio porte.',
+        'Raio de detecção de vocalizações aumentado em 20% — facilita a comunicação entre jogadores.',
+        'Animação de alimentação em copa alta corrigida em servidores com alta latência.',
       ),
       h2('Correções de Servidor'),
       ul(
-        'Corrigido crash ao remover uma criatura com buff de crescimento ativo.',
-        'Corrigido vazamento de memória em servidores com uptime > 48 horas.',
-        'Logs de servidor agora incluem timestamp ISO 8601 para facilitar diagnóstico.',
-      ),
-      h2('Desempenho'),
-      ul(
-        'LOD de vegetação em florestas densas otimizado — ganho de 5–12 FPS em hardware de gama média.',
-        'Distância de renderização de partículas de chuva reduzida para 2.000 UU (de 4.000).',
+        'Corrigido crash ao remover criatura com buff ativo de temperatura.',
+        'Corrigido leak de memória em lobbies com mais de 80 jogadores conectados.',
+        'Tempo de geração de mapa reduzido em 18% em servidores com SSD NVMe.',
       ),
       h2('Outros'),
       ul(
-        'Mapa de carregamento atualizado com novas margens de borda.',
-        'Opção de chat de voz agora é salva entre sessões.',
-        'Corrigida localização do texto de "Crescimento" em PT-BR.',
+        'HUD: novo ícone de temperatura adicionado ao painel de status.',
+        'Opções de servidor: novo parâmetro MaxNPCDensity para controle de fauna de IA.',
+        'Corrigida localização PT-BR de "Território" no painel de mapa.',
       ),
     ),
   },
 
-  // ─── 4. DevBlog #16 ───────────────────────────────────────────────────────
+  // ─── 4. DevBlog #21 (dez 2025) ────────────────────────────────────────────
   {
-    title: 'DevBlog #16: Novos Biomas, Pathfinding e o Rumo do Evrima',
-    slug: 'devblog-16-biomas-pathfinding-roadmap',
+    title: 'DevBlog #21: Expansão do Mapa, Clima Dinâmico e Planos para 2026',
+    slug: 'devblog-21-mapa-clima-planos-2026',
     category: 'devblog',
     summary:
-      'No DevBlog #16, a equipe apresenta os novos biomas em desenvolvimento, refatoração do sistema de pathfinding de IA e um teaser do planejamento para os próximos meses.',
+      'O DevBlog #21 apresenta a expansão planejada do mapa para o norte, o novo sistema de clima dinâmico com ciclones sazonais e os grandes objetivos da equipe para 2026.',
     authorName: 'Equipe The Isle (tradução: Portal LATAM)',
     approvalStatus: 'published',
-    publishedAt: '2024-09-05T18:00:00.000Z',
-    tags: [{ tag: 'devblog' }, { tag: 'bioma' }, { tag: 'pathfinding' }, { tag: 'roadmap' }],
+    publishedAt: '2025-12-10T18:00:00.000Z',
+    tags: [{ tag: 'devblog' }, { tag: 'mapa' }, { tag: 'clima' }, { tag: '2026' }],
     content: lexical(
       p(
-        'Mais um DevBlog chegando! Neste mês queremos compartilhar o progresso em três frentes ' +
-        'que a comunidade tem pedido muito: biomas, IA de movimento e o que está por vir.',
+        'Terminamos 2025 com este DevBlog especial! Queremos compartilhar o que foi feito ' +
+        'nos últimos meses e revelar o que está por vir em 2026.',
       ),
-      h2('Novos Biomas em Desenvolvimento'),
+      h2('Expansão do Mapa — Região Norte'),
       p(
-        'Estamos construindo duas novas regiões para expandir o mapa do Evrima. A primeira é uma ' +
-        'área de pântano/brejo costeiro com vegetação densa, lama que reduz velocidade e nova fauna ' +
-        'aquática. A segunda é uma planície semi-árida com rocha exposta, ideal para avistamento ' +
-        'e emboscadas a longa distância.',
+        'A expansão para o norte do mapa está em fase final de polimento. Construímos dois ' +
+        'biomas distintos — pântano costeiro e planície semi-árida — que oferecem experiências ' +
+        'de gameplay completamente diferentes. O pântano favorece espécies anfíbias e semi-aquáticas, ' +
+        'enquanto a planície favorece predadores rápidos de campo aberto.',
       ),
       ul(
-        'Bioma de brejo: chuvas frequentes, visibilidade reduzida, fontes de água permanentes.',
-        'Planície árida: temperatura elevada eleva consumo de água; recursos esparsos mas de alto valor.',
-        'Ambos os biomas terão fauna exclusiva de NPC (peixes, aves, répteis menores).',
+        'Área total da expansão: ~35% maior que a região leste atual.',
+        'Novos pontos de interesse: ruínas de estruturas pré-históricas com loot de alta raridade.',
+        'Fronteiras do mapa refeitas com penhascos naturais — sem mais "parede invisível".',
       ),
-      h2('Refatoração de Pathfinding'),
+      h2('Sistema de Clima Dinâmico'),
       p(
-        'O sistema de navegação de IA estava causando situações onde criaturas ficavam presas em ' +
-        'geometria complexa — especialmente em ravinas e margem de rios. Reescrevemos a integração ' +
-        'do NavMesh com suporte a "swim lanes" (corredores aquáticos) e escalonamento dinâmico de ' +
-        'agentes por tamanho de criatura.',
+        'O sistema de clima do Evrima foi completamente reescrito. Em vez de ciclos fixos, ' +
+        'o clima agora é simulado como um sistema de pressão atmosférica — as chuvas ocorrem ' +
+        'quando frentes de ar úmido colidem com regiões mais frias do mapa.',
       ),
       ul(
-        'Criaturas grandes não tentam mais passar por aberturas estreitas.',
-        'Suporte a navegação aquática para espécies anfíbias.',
-        'Pathfinding mais suave em terrenos inclinados.',
+        'Ciclones tropicais sazonais: ocorrem 1–2 vezes por semana de servidor; reduzem visibilidade e aumentam velocidade do vento.',
+        'Neblina matinal: cobre vales baixos por 15–20 min após o nascer do sol.',
+        'Trovadas: relâmpagos causam pequenos incêndios em vegetação seca da planície.',
+        'Temperatura ambiente afeta taxa de desidratação de todas as espécies.',
+        'Administradores de servidor podem configurar frequência de eventos climáticos.',
       ),
-      h2('Próximos Passos'),
-      p(
-        'Os próximos meses serão focados em polimento de sistemas existentes antes de adicionarmos ' +
-        'novas criaturas. Queremos que cada dinossauro no Evrima se sinta completo e com ' +
-        'propósito claro no ecossistema.',
+      h2('Planos para 2026'),
+      ul(
+        'Q1 2026: Expansão Norte (build 0.1.65) + correções de balanceamento.',
+        'Q2 2026: Giganotosaurus (jogável) + Sistema de Sobrevivência 2.0.',
+        'Q3 2026: Novo modo de jogo cooperativo PvE + fauna de IA revisada.',
+        'Q4 2026: Megapatch de polimento + roadmap rumo ao Early Access completo.',
       ),
-      p('Obrigado pelo apoio de sempre! — Equipe The Isle'),
+      p('Feliz Natal e Ano Novo para toda a comunidade! — Equipe The Isle'),
     ),
   },
 
-  // ─── 5. Patch Notes 0.1.54 (Omeiasaurus + Hypsilophodon) ─────────────────
+  // ─── 5. Patch Notes 0.1.63 (nov 2025) ────────────────────────────────────
   {
-    title: 'Patch Notes — Build 0.1.54: Omeiasaurus e Hypsilophodon Chegam ao Evrima',
-    slug: 'patch-notes-build-0-1-54-omeiasaurus-hypsilophodon',
+    title: 'Patch Notes — Build 0.1.63: Troodon Reworkado e Melhorias de Performance',
+    slug: 'patch-notes-build-0-1-63-troodon-performance',
     category: 'patch-notes',
     summary:
-      'A build 0.1.54 marca a estreia do gigante Omeiasaurus e do ágil Hypsilophodon no Evrima, acompanhados de melhorias de performance e ajustes de progressão.',
+      'A build 0.1.63 traz o rework completo do Troodon com novo sistema de veneno e furtividade aprimorada, além de ganhos expressivos de desempenho em servidores de alta população.',
     authorName: 'Equipe The Isle (tradução: Portal LATAM)',
     approvalStatus: 'published',
-    publishedAt: '2024-07-22T17:00:00.000Z',
-    tags: [{ tag: 'patch-notes' }, { tag: '0.1.54' }, { tag: 'omeiasaurus' }, { tag: 'hypsilophodon' }],
-    content: lexical(
-      p('Duas novas criaturas chegaram ao Evrima nesta build! Confira todos os detalhes abaixo.'),
-      h2('Novas Criaturas'),
-      h3('Omeiasaurus'),
-      ul(
-        'Saurópode de grande porte — um dos maiores disponíveis no Evrima atualmente.',
-        'Sistema de crescimento em quatro estágios (filhote, juvenil, subadulto, adulto).',
-        'Ataque de cauda causa dano de área e pode derrubar criaturas menores.',
-        'Alimentação exclusiva de vegetação de copa alta (não compete diretamente com herbívoros menores).',
-        'Vocalizações graves e ressonantes — pode ser ouvido a grande distância no servidor.',
-      ),
-      h3('Hypsilophodon'),
-      ul(
-        'Herbívoro ágil e pequeno — foco total em velocidade e furtividade.',
-        'Pode se esconder em arbustos densos e se tornar invisível para IA predatória.',
-        'Dieta de frutos e vegetação rasteira.',
-        'Excelente opção para jogadores que preferem exploração a combate.',
-        'Crescimento rápido comparado a outras espécies.',
-      ),
-      h2('Progressão Geral'),
-      ul(
-        'Velocidade de crescimento de todas as espécies aumentada em 8% na fase juvenil.',
-        'Custo de stamina para vocalizações reduzido em 15%.',
-        'Novo indicador visual de fome/sede para filhotes no HUD.',
-      ),
-      h2('Correções'),
-      ul(
-        'Corrigido bug onde ovos podiam eclodir dentro de rochas.',
-        'Corrigido exploit que permitia teleporte ao entrar em água em alta velocidade.',
-        'Sons de passo do Stegosaurus ajustados para corresponder ao peso real.',
-        'Corrido problema de sincronização de animação em servidores de alta latência.',
-      ),
-    ),
-  },
-
-  // ─── 6. DevBlog #15 ───────────────────────────────────────────────────────
-  {
-    title: 'DevBlog #15: Melhorias de Combate, Natação e Planos para 2024',
-    slug: 'devblog-15-combate-natacao-planos-2024',
-    category: 'devblog',
-    summary:
-      'O DevBlog #15 revela o novo sistema de combate baseado em colisão de hitboxes, rework do sistema de natação e os planos de conteúdo para o restante de 2024.',
-    authorName: 'Equipe The Isle (tradução: Portal LATAM)',
-    approvalStatus: 'published',
-    publishedAt: '2024-04-10T18:00:00.000Z',
-    tags: [{ tag: 'devblog' }, { tag: 'combate' }, { tag: 'natacao' }, { tag: '2024' }],
+    publishedAt: '2025-11-25T20:00:00.000Z',
+    tags: [{ tag: 'patch-notes' }, { tag: '0.1.63' }, { tag: 'troodon' }, { tag: 'performance' }],
     content: lexical(
       p(
-        'Bem-vindos ao DevBlog #15! Este mês marcou um progresso significativo em sistemas que ' +
-        'estão no topo da lista de pedidos da comunidade há muito tempo.',
+        'A build 0.1.63 chega com uma das mudanças mais aguardadas pela comunidade: ' +
+        'o rework completo do Troodon. Além disso, trouxemos ganhos significativos de desempenho. Confira!',
       ),
-      h2('Rework de Combate'),
+      h2('Troodon — Rework Completo'),
       p(
-        'Estamos migrando o sistema de dano de hitboxes esféricas simples para um modelo de ' +
-        'hitboxes segmentadas por osso. Isso significa que ataques à cabeça, flancos e cauda ' +
-        'terão modificadores de dano distintos, tornando o posicionamento táctil essencial.',
+        'O Troodon foi completamente revisado para ocupar um nicho único no ecossistema do Evrima: ' +
+        'o predador furtivo de bando especializado em desgaste. Seu novo kit de habilidades o torna ' +
+        'uma ameaça real mesmo para dinossauros muito maiores quando em grupo.',
       ),
       ul(
-        'Ataques de mordida na cabeça causam +30% de dano e têm chance de causar "tontura".',
-        'Ataques na cauda causam dano reduzido mas interrompem ataques em andamento.',
-        'Golpes no flanco causam sangramento (dano por tempo).',
-        'Animações de dano agora reagem ao ângulo do ataque recebido.',
+        'Novo ataque: Mordida Envenenada — aplica DoT de 4 HP/s por 20 s (não acumula, mas renova duração).',
+        'Nova habilidade: Camuflagem Noturna — à noite, o Troodon fica 70% menos visível para IA e jogadores sem tocha.',
+        'Velocidade de corrida reduzida em 8% — compensada pela furtividade e veneno.',
+        'Salto aprimorado: alcance horizontal aumentado em 40%; novo ataque de salto causa atordoamento de 1,2 s.',
+        'Sons completamente re-gravados: trinados mais baixos e orgânicos para coordenação de bando sem alertar presas.',
+        'Crescimento mais rápido: adulto pleno atingido ~15% mais cedo que antes.',
       ),
-      h2('Sistema de Natação Reworkado'),
-      p(
-        'Nadar no Evrima agora usa um sistema físico mais realista. A flutuabilidade é calculada ' +
-        'por volume da criatura — saurópodes flutuam mais facilmente que carnívoros densos. ' +
-        'O controle subaquático foi totalmente refeito para ser mais responsivo.',
-      ),
+      h2('Balanceamento Geral'),
       ul(
-        'Velocidade de nado calculada por tamanho e forma da criatura.',
-        'Novo sistema de apneia: criaturas terrestres podem submergir brevemente com stamina.',
-        'Visuais de ondas e espirros ao entrar na água melhorados.',
-        'Corrigido comportamento errático de IA ao encontrar corpos d\'água.',
-      ),
-      h2('Planos para 2024'),
-      ul(
-        'Q2 2024: Omeiasaurus e Hypsilophodon + melhorias de progressão.',
-        'Q3 2024: Novos biomas, refatoração de pathfinding.',
-        'Q4 2024: Balanceamento geral, otimização e polimento.',
-        '2025: Novos conteúdos a serem anunciados — fiquem ligados!',
-      ),
-      p('Muito obrigado pelo suporte contínuo. Até o próximo DevBlog! — Equipe The Isle'),
-    ),
-  },
-
-  // ─── 7. Patch Notes 0.1.52 ────────────────────────────────────────────────
-  {
-    title: 'Patch Notes — Build 0.1.52: Rework de Peixes e Melhorias de Performance',
-    slug: 'patch-notes-build-0-1-52-peixes-performance',
-    category: 'patch-notes',
-    summary:
-      'Build 0.1.52 retrabalha completamente o sistema de peixes, beneficia diretamente o Herrerasaurus e traz ganhos expressivos de desempenho em servidores dedicados.',
-    authorName: 'Equipe The Isle (tradução: Portal LATAM)',
-    approvalStatus: 'published',
-    publishedAt: '2024-01-30T20:00:00.000Z',
-    tags: [{ tag: 'patch-notes' }, { tag: '0.1.52' }, { tag: 'peixes' }, { tag: 'performance' }],
-    content: lexical(
-      h2('Sistema de Peixes — Rework Completo'),
-      p(
-        'Os peixes do Evrima receberam um rework extenso. Agora eles formam cardumes de comportamento ' +
-        'reativo, fogem de predadores e migram para águas mais profundas à noite.',
-      ),
-      ul(
-        'Cardumes de até 20 indivíduos com comportamento de esquiva em sincronia.',
-        'Novas espécies de peixe: Lepidotes (pequeno, encontrado em rios) e Mawsonia (grande, apenas em lagos).',
-        'Herrerasaurus: nova animação de pesca; captura tem 15% mais chance de sucesso próximo a pedras.',
-        'Valor nutricional dos peixes aumentado em 20%.',
-        'Peixes agora podem ser armazenados na boca do Herrerasaurus por até 60 segundos.',
-      ),
-      h2('Balanceamento'),
-      ul(
-        'Herrerasaurus: saúde base reduzida de 650 para 590 (compensado pelo buff de pesca).',
-        'Diabloceratops: carga (charge) agora causa knockback proporcional à diferença de peso.',
-        'Pachycephalosaurus: headbutt tem novo critério de sucesso baseado em ângulo de impacto.',
+        'Stegosaurus: dano da cauda (thagomizer) aumentado em 12%; raio da hitbox aumentado em 8%.',
+        'Diabloceratops: velocidade de carga reduzida em 5%; stamina de carga aumentada em 15%.',
+        'Herrerasaurus: recuperação de stamina após pesca aumentada em 25%.',
       ),
       h2('Performance'),
       ul(
-        'Servidor: threads de IA reduzidas de 8 para 6 com mesma qualidade de comportamento.',
-        'Tempo de carregamento inicial reduzido em ~22% para mapas maiores.',
-        'Corrigido leak de memória em servidores com mais de 150 criaturas ativas.',
-        'Culling de vegetação melhorado — ganho de 8 FPS médio em hardware integrado.',
+        'Otimização de sync de entidades: em servidores com 100+ jogadores, tick rate agora se mantém estável em 60 Hz.',
+        'Streaming de vegetação reescrito — tempo de carregamento de chunks reduzido em 30%.',
+        'Corrigido gargalo de CPU em servidores com mais de 200 criaturas de IA ativas simultaneamente.',
+        'Uso de VRAM reduzido em ~18% com o novo sistema de atlases de textura.',
       ),
       h2('Correções de Bug'),
       ul(
-        'Corrigido: animação de morte do Troodon ficava presa em loop.',
-        'Corrigido: barras de status invisíveis após respawn em zona de chuva.',
-        'Corrigido: servidor travava ao gerar mais de 3 ninhos simultâneos na mesma posição.',
+        'Corrigido: vocalizações de filhotes continuavam tocando após a morte da criatura.',
+        'Corrigido: temperatura do ovo não atualizava corretamente após mudança climática.',
+        'Corrigido: Spinosaurus travava ao tentar nadar para fora do mapa na borda leste.',
+        'Corrigido: texto de "Veneno" no HUD aparecia em inglês independentemente do idioma selecionado.',
+      ),
+    ),
+  },
+
+  // ─── 6. DevBlog #20 (nov 2025) ────────────────────────────────────────────
+  {
+    title: 'DevBlog #20: Rework do Troodon, Otimizações de Servidor e Revisão de Progressão',
+    slug: 'devblog-20-troodon-servidor-progressao',
+    category: 'devblog',
+    summary:
+      'O DevBlog #20 detalha o rework completo do Troodon que está chegando, as novas ferramentas de diagnóstico para servidores dedicados e uma revisão profunda do sistema de progressão de crescimento.',
+    authorName: 'Equipe The Isle (tradução: Portal LATAM)',
+    approvalStatus: 'published',
+    publishedAt: '2025-11-05T18:00:00.000Z',
+    tags: [{ tag: 'devblog' }, { tag: 'troodon' }, { tag: 'servidor' }, { tag: 'progressao' }],
+    content: lexical(
+      p(
+        'Bem-vindos ao DevBlog #20! Novembro promete ser um mês movimentado — ' +
+        'estamos finalizando várias frentes de trabalho que vão mudar bastante a experiência do Evrima.',
+      ),
+      h2('Rework do Troodon'),
+      p(
+        'O Troodon nunca teve um nicho claro no meta do Evrima — era rápido, mas não rápido ' +
+        'o suficiente, e seu dano era insuficiente para ameaçar qualquer criatura de médio porte. ' +
+        'Decidimos resolver isso de forma definitiva reimaginando o Troodon como predador noturno ' +
+        'especializado em veneno e coordenação de bando.',
+      ),
+      ul(
+        'Sistema de veneno totalmente novo — DoT com duração renovável ao invés de dano instantâneo.',
+        'Camuflagem noturna passiva: reduz visibilidade em 70% à noite para jogadores e IA.',
+        'Ataques de salto aprimorados com novo atordoamento.',
+        'Sons completamente re-gravados para comunicação de bando mais sutil.',
+      ),
+      h2('Ferramentas de Diagnóstico para Servidores'),
+      p(
+        'Atendendo a pedidos da comunidade de administradores, adicionamos um painel de diagnóstico ' +
+        'integrado que pode ser ativado via variável de ambiente. Ele exibe tick rate, uso de CPU/RAM, ' +
+        'contagem de criaturas ativas e histórico de eventos de crash diretamente no console.',
+      ),
+      ul(
+        'Novo comando de console: /diag — exibe snapshot de performance em tempo real.',
+        'Logs de crash agora incluem stacktrace completo e estado do servidor no momento do crash.',
+        'Suporte a webhook para notificações de queda de tick rate abaixo de threshold configurável.',
+        'Exportação de logs em formato JSON para integração com ferramentas de monitoramento externas.',
+      ),
+      h2('Revisão do Sistema de Progressão'),
+      p(
+        'Revisamos as curvas de crescimento de todas as criaturas do Evrima para tornar ' +
+        'a progressão mais satisfatória. O principal problema identificado foi o "vale da morte" ' +
+        'na fase juvenil — o tamanho era grande o suficiente para ser atacado por adultos, mas ' +
+        'pequeno o suficiente para não conseguir se defender.',
+      ),
+      ul(
+        'Fase juvenil: velocidade aumentada em 12% para melhorar capacidade de fuga.',
+        'Subadultos: dano de ataque aumentado em 8% — mais competitivos antes do estado adulto.',
+        'Crescimento agora é ligeiramente mais rápido em grupo (buff de 5% por membro da manada próximo, máximo 3 membros).',
+        'Novo indicador visual de estágio de crescimento no HUD — porcentagem e ícone de fase.',
+      ),
+      p('Até a próxima! — Equipe The Isle'),
+    ),
+  },
+
+  // ─── 7. Patch Notes 0.1.62 (nov 2025) ────────────────────────────────────
+  {
+    title: 'Patch Notes — Build 0.1.62: Estabilidade, Novos Sons e Correções de IA',
+    slug: 'patch-notes-build-0-1-62-estabilidade-sons-ia',
+    category: 'patch-notes',
+    summary:
+      'Build 0.1.62 foca em estabilidade de servidor, sons completamente novos para Omeiasaurus e Ceratosaurus, e uma rodada extensa de correções no comportamento de IA de criaturas NPC.',
+    authorName: 'Equipe The Isle (tradução: Portal LATAM)',
+    approvalStatus: 'published',
+    publishedAt: '2025-11-01T17:00:00.000Z',
+    tags: [{ tag: 'patch-notes' }, { tag: '0.1.62' }, { tag: 'sons' }, { tag: 'ia' }, { tag: 'estabilidade' }],
+    content: lexical(
+      p(
+        'Olá, sobreviventes! A build 0.1.62 é uma atualização de consolidação focada em ' +
+        'estabilidade, qualidade de audio e comportamento de IA. Menos conteúdo novo, ' +
+        'mais polimento — exatamente o que pedem antes de grandes lançamentos.',
+      ),
+      h2('Novos Sons'),
+      h3('Omeiasaurus'),
+      ul(
+        'Biblioteca de vocalizações completamente re-gravada com gravações de campo.',
+        'Novo som de passos de adulto — ressonância grave propagada por até 300 m no servidor.',
+        'Som de splash ao entrar na água completamente refeito com atenuação de distância correta.',
+      ),
+      h3('Ceratosaurus'),
+      ul(
+        'Rugido de dominância: novo som exclusivo ativado ao entrar em território de rival.',
+        'Sons de perseguição (passos rápidos) diferenciados dos de caminhada normal.',
+        'Vocalização de dor re-gravada — mais visceral e proporcional ao dano recebido.',
+      ),
+      h2('Comportamento de IA — Criaturas NPC'),
+      ul(
+        'Herbívoros NPC agora formam grupos coesos e mantêm distância mínima entre si.',
+        'Predadores NPC não mais perseguem jogadores através de corpos d\'água profundos.',
+        'Criaturas NPC próximas a carcaças agora disputam acesso em vez de ignorar umas às outras.',
+        'NPC juvenis agora seguem adultos da mesma espécie quando presentes no raio de 100 m.',
+        'Corrigido: criaturas NPC ficavam paradas indefinidamente ao detectar obstáculo em rampa > 45°.',
+      ),
+      h2('Estabilidade de Servidor'),
+      ul(
+        'Corrigido crash crítico ao recarregar chunk com ninho ativo durante mudança climática.',
+        'Corrigido crash em servidores com uptime superior a 72 horas causado por overflow de ID de entidade.',
+        'Corrigido: jogadores desconectados abruptamente deixavam ghost entities que bloqueavam spawns.',
+        'Timeout de conexão aumentado de 30 s para 45 s — reduz kicks em conexões instáveis LATAM.',
+      ),
+      h2('Outras Melhorias'),
+      ul(
+        'Mapa: fronteiras redesenhadas na borda leste para remoção da parede invisível.',
+        'Opções de acessibilidade: novo modo de alto contraste para HUD (daltonismo).',
+        'Corrigida tradução PT-BR de "Descanso" e "Ferimento" no painel de status.',
+        'Versão mínima do servidor atualizada para 0.1.62 — servidores desatualizados não aceitam jogadores da 0.1.62+.',
       ),
     ),
   },
