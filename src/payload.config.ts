@@ -30,15 +30,22 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL,
     },
+    // Força o Payload a sincronizar o schema e criar as tabelas no banco de dados automaticamente
+    push: true, 
   }),
   upload: {
     limits: {
       fileSize: 5000000, // 5MB
     },
   },
-  // Runs once after Payload initialises (first request after deploy).
-  // Idempotent: skips if any news articles already exist.
+  // Executa uma vez após a inicialização do Payload (primeira requisição após deploy).
+  // Semeia notícias iniciais se a coleção estiver vazia.
   onInit: async (payload) => {
-    await seedNewsIfEmpty(payload)
+    try {
+      await seedNewsIfEmpty(payload)
+      payload.logger.info('Payload inicializado com sucesso e banco sincronizado.')
+    } catch (err) {
+      payload.logger.error('Erro na inicialização/seed do Payload:', err)
+    }
   },
 })
