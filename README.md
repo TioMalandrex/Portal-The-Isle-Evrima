@@ -81,7 +81,7 @@ docker compose exec app npx prisma migrate deploy
 
 ## 🚀 Deploy via Coolify
 
-[Coolify](https://coolify.io) é uma plataforma self-hosted de PaaS que permite fazer o deploy do portal com PostgreSQL, Redis e MinIO de forma simples.
+[Coolify](https://coolify.io) é uma plataforma self-hosted de PaaS. Com o tipo de deploy **Docker Compose**, todos os serviços (PostgreSQL, Redis e MinIO) sobem juntos em uma rede interna isolada — sem necessidade de configurar recursos externos separados.
 
 ### Pré-requisitos
 
@@ -98,69 +98,41 @@ docker compose exec app npx prisma migrate deploy
 
 ---
 
-### Passo 2 — Adicionar os serviços de infraestrutura
-
-Antes da aplicação, suba os serviços dependentes em **Resources → New Resource**.
-
-#### PostgreSQL
-
-1. Selecione **Database → PostgreSQL**
-2. Escolha a versão **16**
-3. Anote as credenciais geradas:
-   - `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`
-4. Clique em **Start**
-
-#### Redis
-
-1. Selecione **Database → Redis**
-2. Escolha a versão **7**
-3. Anote a URL de conexão interna (ex: `redis://redis:6379`)
-4. Clique em **Start**
-
-#### MinIO (armazenamento de imagens)
-
-1. Selecione **Service → MinIO**
-2. Configure usuário e senha do console
-3. Anote o endpoint interno e as credenciais
-4. Crie o bucket `portal-isle` no console MinIO (porta 9001)
-
----
-
-### Passo 3 — Criar a aplicação
+### Passo 2 — Criar a aplicação via Docker Compose
 
 1. Clique em **New Resource → Application**
 2. Selecione o repositório Git conectado
-3. Em **Build Pack**, escolha **Dockerfile** (o `Dockerfile` já está na raiz do projeto)
-4. Configure:
+3. Em **Build Pack**, escolha **Docker Compose**
+4. Coolify detectará o `docker-compose.yml` automaticamente
+5. Configure:
    - **Port**: `3000`
    - **Branch**: `main` (ou a branch desejada)
-5. Ative **Auto Deploy** se quiser deploy automático a cada push
+6. Ative **Auto Deploy** se quiser deploy automático a cada push
+
+> ✅ Com Docker Compose, o Coolify sobe **todos os serviços em uma única rede interna**: `app`, `postgres`, `redis`, `minio` e `minio-init` (que cria o bucket automaticamente). Nenhum deles precisa ser adicionado como recurso separado.
 
 ---
 
-### Passo 4 — Configurar as variáveis de ambiente
+### Passo 3 — Configurar as variáveis de ambiente
 
-Em **Environment Variables**, adicione todas as variáveis abaixo:
+Em **Environment Variables**, adicione apenas as variáveis que precisam ser personalizadas. As URLs internas (banco, Redis, MinIO) já estão pré-configuradas no `docker-compose.yml`.
 
-| Variável | Descrição | Exemplo |
+| Variável | Descrição | Como gerar |
 |---|---|---|
-| `DATABASE_URL` | URL do PostgreSQL interno | `postgresql://postgres:senha@postgres:5432/portal_isle` |
-| `NEXTAUTH_URL` | URL pública do portal (com `https://`) | `https://portal.seudominio.com` |
+| `NEXTAUTH_URL` | URL pública do portal com `https://` | Ex: `https://portal.seudominio.com` |
 | `NEXTAUTH_SECRET` | Secret aleatório para NextAuth | `openssl rand -base64 32` |
-| `DISCORD_CLIENT_ID` | Client ID do app Discord | — |
-| `DISCORD_CLIENT_SECRET` | Client Secret do app Discord | — |
+| `DISCORD_CLIENT_ID` | Client ID do app Discord | [discord.com/developers](https://discord.com/developers) |
+| `DISCORD_CLIENT_SECRET` | Client Secret do app Discord | [discord.com/developers](https://discord.com/developers) |
 | `PAYLOAD_SECRET` | Secret do Payload CMS | `openssl rand -base64 32` |
-| `REDIS_URL` | URL do Redis interno | `redis://redis:6379` |
-| `S3_ENDPOINT` | Endpoint interno do MinIO | `http://minio:9000` |
-| `S3_ACCESS_KEY_ID` | Access key do MinIO | — |
-| `S3_SECRET_ACCESS_KEY` | Secret key do MinIO | — |
-| `S3_BUCKET` | Nome do bucket | `portal-isle` |
+| `POSTGRES_PASSWORD` | Senha do PostgreSQL | `openssl rand -base64 24` |
+| `MINIO_ROOT_USER` | Usuário admin do MinIO | Ex: `admin` |
+| `MINIO_ROOT_PASSWORD` | Senha admin do MinIO | `openssl rand -base64 24` |
 
-> 💡 **Dica:** Para gerar secrets seguros, execute `openssl rand -base64 32` no terminal.
+> 💡 As variáveis `DATABASE_URL`, `REDIS_URL` e `S3_*` **não precisam ser configuradas** — elas são montadas automaticamente pelo `docker-compose.yml` apontando para os serviços internos.
 
 ---
 
-### Passo 5 — Configurar o domínio
+### Passo 4 — Configurar o domínio
 
 1. Em **Domains**, adicione seu domínio (ex: `portal.seudominio.com`)
 2. Ative **HTTPS** — o Coolify provisiona certificado Let's Encrypt automaticamente
@@ -171,26 +143,24 @@ Em **Environment Variables**, adicione todas as variáveis abaixo:
 
 ---
 
-### Passo 6 — Fazer o deploy
+### Passo 5 — Fazer o deploy
 
 1. Clique em **Deploy** (ou aguarde o deploy automático via push)
 2. Acompanhe os logs em tempo real na aba **Deployments**
-3. Assim que o container subir, rode as migrations do banco:
+3. O `minio-init` cria o bucket `portal-isle` e configura acesso público de leitura automaticamente no primeiro boot
+4. Assim que o container `app` subir, rode as migrations do banco:
 
    No painel do Coolify, acesse **Terminal** da aplicação ou execute via SSH:
    ```bash
    # Executar migrations do Prisma (NextAuth)
    npx prisma migrate deploy
-
-   # Verificar se está tudo ok
-   npx prisma db seed --preview-feature  # se houver seeds
    ```
-   
+
    > O Payload CMS cria suas próprias tabelas automaticamente no primeiro boot.
 
 ---
 
-### Passo 7 — Criar o primeiro usuário Admin no Payload CMS
+### Passo 6 — Criar o primeiro usuário Admin no Payload CMS
 
 1. Acesse `https://portal.seudominio.com/admin`
 2. Na primeira visita, você será redirecionado para criar o usuário admin inicial
@@ -198,31 +168,44 @@ Em **Environment Variables**, adicione todas as variáveis abaixo:
 
 ---
 
-### Diagrama de serviços no Coolify
+### Arquitetura interna
+
+Todos os serviços comunicam-se pela rede Docker `portal-network`, sem expor portas para a internet (exceto o `app` na porta 3000 e o console MinIO na 9001 para administração inicial):
 
 ```
-Coolify
-├── portal-isle-latam (projeto)
-│   ├── app            → Dockerfile → Next.js + Payload CMS (porta 3000)
-│   ├── postgres       → PostgreSQL 16
-│   ├── redis          → Redis 7
-│   └── minio          → MinIO (porta 9000 + console 9001)
-└── Reverse Proxy (Traefik) → HTTPS + domínio customizado
+Coolify — Docker Compose (portal-isle-latam)
+│
+├── app (porta 3000) ──────────────────────────────────────────────────────────────────────┐
+│   Next.js 15 + Payload CMS 3                                                             │
+│                                                                                           │
+├── postgres (interno, sem porta exposta)                                                   │
+│   PostgreSQL 16 · volume: postgres_data                                                   │
+│                                                                                           │
+├── redis (interno, sem porta exposta)                                                      │
+│   Redis 7 · volume: redis_data                                                            │
+│                                                                                           │
+├── minio (API: interno · console: porta 9001)                                             │
+│   MinIO · volume: minio_data                                                              │
+│                                                                                           │
+└── minio-init (one-shot, cria bucket portal-isle com política public-read)                │
+                                                                                            │
+Reverse Proxy (Traefik) → HTTPS + domínio ─────────────────────────────────────────────────┘
 ```
 
 ---
 
-### Variáveis de rede interna
+### Variáveis internas pré-configuradas
 
-Quando todos os serviços estão no mesmo projeto Coolify, eles se comunicam pela **rede interna Docker**. Use os nomes dos serviços como hostname:
-
-| Serviço | Hostname interno |
+| Variável | Valor no compose |
 |---|---|
-| PostgreSQL | `postgres` ou o nome definido no Coolify |
-| Redis | `redis` |
-| MinIO | `minio` |
+| `DATABASE_URL` | `postgresql://postgres:...@postgres:5432/portal_isle` |
+| `REDIS_URL` | `redis://redis:6379` |
+| `S3_ENDPOINT` | `http://minio:9000` |
+| `S3_BUCKET` | `portal-isle` |
+| `S3_ACCESS_KEY_ID` | valor de `MINIO_ROOT_USER` |
+| `S3_SECRET_ACCESS_KEY` | valor de `MINIO_ROOT_PASSWORD` |
 
-> ⚠️ **Atenção:** Não exponha as portas do PostgreSQL, Redis e MinIO publicamente. Use apenas a rede interna do Coolify para comunicação entre os serviços.
+> ⚠️ **Atenção:** PostgreSQL, Redis e a API do MinIO (porta 9000) nunca ficam expostos na internet. Toda comunicação é interna à rede Docker.
 
 ---
 
@@ -230,7 +213,7 @@ Quando todos os serviços estão no mesmo projeto Coolify, eles se comunicam pel
 
 **Build falha com erro de `prisma generate`**
 
-O `Dockerfile` já executa `npx prisma generate` durante o build. Certifique-se de que a variável `DATABASE_URL` está configurada nas variáveis de ambiente do Coolify antes de fazer o deploy.
+O `Dockerfile` já executa `npx prisma generate` durante o build. Certifique-se de que a variável `POSTGRES_PASSWORD` está configurada antes de fazer o deploy.
 
 **Erro `NEXTAUTH_URL` inválido**
 
@@ -238,7 +221,7 @@ Deve conter `https://` e corresponder exatamente ao domínio configurado, inclui
 
 **MinIO: upload de imagens não funciona**
 
-Verifique se o bucket `portal-isle` foi criado no console MinIO (porta 9001) e se as variáveis `S3_*` estão corretas. O bucket deve ter política **Public Read** para que as imagens sejam acessíveis.
+Verifique nos logs do container `minio-init` se o bucket foi criado com sucesso. Se necessário, acesse o console MinIO (`https://seudominio.com:9001`) e crie o bucket `portal-isle` manualmente com política **Public Read**.
 
 ## Estrutura do Projeto
 

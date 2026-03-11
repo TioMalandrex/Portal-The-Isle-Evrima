@@ -15,15 +15,25 @@ services:
       - DISCORD_CLIENT_SECRET=${DISCORD_CLIENT_SECRET}
       - PAYLOAD_SECRET=${PAYLOAD_SECRET}
       - REDIS_URL=redis://redis:6379
+      # MinIO internal — all S3 traffic stays inside the Docker network
+      - S3_ENDPOINT=http://minio:9000
+      - S3_ACCESS_KEY_ID=${MINIO_ROOT_USER:-admin}
+      - S3_SECRET_ACCESS_KEY=${MINIO_ROOT_PASSWORD:-changeme123}
+      - S3_BUCKET=portal-isle
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
     restart: unless-stopped
+    networks:
+      - portal-network
 
   postgres:
     image: postgres:16-alpine
+    # No ports exposed — only reachable inside the portal-network
     environment:
       POSTGRES_DB: portal_isle
       POSTGRES_USER: postgres
@@ -36,9 +46,12 @@ services:
       timeout: 5s
       retries: 5
     restart: unless-stopped
+    networks:
+      - portal-network
 
   redis:
     image: redis:7-alpine
+    # No ports exposed — only reachable inside the portal-network
     volumes:
       - redis_data:/data
     healthcheck:
@@ -47,13 +60,14 @@ services:
       timeout: 3s
       retries: 5
     restart: unless-stopped
+    networks:
+      - portal-network
 
-  # MinIO for image storage (optional — can be replaced with S3)
+  # MinIO for image storage — API port internal only, console port for admin setup
   minio:
     image: minio/minio:latest
     ports:
-      - '9000:9000'
-      - '9001:9001'
+      - '9001:9001'  # Console only — API (9000) stays internal
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-admin}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-changeme123}
@@ -66,6 +80,31 @@ services:
       timeout: 20s
       retries: 3
     restart: unless-stopped
+    networks:
+      - portal-network
+
+  # One-shot container: creates the bucket and sets public-read policy on first boot
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 $${MINIO_ROOT_USER:-admin} $${MINIO_ROOT_PASSWORD:-changeme123};
+      mc mb --ignore-existing local/portal-isle;
+      mc anonymous set download local/portal-isle;
+      exit 0;
+      "
+    environment:
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER:-admin}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:-changeme123}
+    networks:
+      - portal-network
+
+networks:
+  portal-network:
+    driver: bridge
 
 volumes:
   postgres_data:
