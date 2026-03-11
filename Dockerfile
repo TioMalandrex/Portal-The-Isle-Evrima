@@ -24,6 +24,8 @@ RUN npm run build
 
 # Production image
 FROM base AS runner
+# libc6-compat is required at runtime for Prisma and Sharp native binaries on Alpine
+RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
 ENV NODE_ENV=production
@@ -40,6 +42,21 @@ RUN chown nextjs:nodejs .next
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
+# Ensure the Prisma generated client is always present (the Next.js standalone
+# file-trace can miss the platform-specific engine binaries).
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/.prisma ./node_modules/.prisma
+
+# Prisma CLI + engines needed by entrypoint.sh to run "prisma db push"
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/prisma ./node_modules/prisma
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma ./node_modules/@prisma
+
+# Schema file needed by "prisma db push" at runtime
+COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
+
+# Startup script: runs DB migration then starts the server
+COPY --chown=nextjs:nodejs entrypoint.sh ./entrypoint.sh
+RUN chmod +x ./entrypoint.sh
+
 USER nextjs
 
 EXPOSE 3000
@@ -47,4 +64,8 @@ EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
-CMD ["node", "server.js"]
+# Health endpoint is /api/health (returns 200 {"ok":true})
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD node -e "require('http').get('http://localhost:' + (process.env.PORT||3000) + '/api/health', r => process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+
+CMD ["./entrypoint.sh"]
