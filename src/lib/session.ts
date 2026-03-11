@@ -9,11 +9,16 @@ export async function requireAuth() {
   return session
 }
 
-export async function requireStaff() {
+export async function requireModerator() {
   const session = await requireAuth()
   const role = session.user.role as string
-  if (!['STAFF', 'ADMIN'].includes(role)) {
-    throw new Error('Forbidden: Staff only')
+  if (!['MODERATOR', 'ADMIN'].includes(role)) {
+    throw new Error('Forbidden: Moderator only')
   }
   return session
+}
+
+/** @deprecated use requireModerator */
+export async function requireStaff() {
+  return requireModerator()
 }

@@ -4,7 +4,7 @@ import { Footer } from '@/components/layout/Footer'
 
 export default function FrontendLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col bg-charcoal-950">
+    <div className="min-h-screen flex flex-col bg-void-950">
       <Header />
       <main className="flex-1">{children}</main>
       <Footer />

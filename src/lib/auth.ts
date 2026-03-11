@@ -23,21 +23,22 @@ export const authOptions: NextAuthOptions = {
     async session({ session, user }) {
       if (session.user) {
         session.user.id = user.id
-        session.user.role = (user as { role?: string }).role ?? 'PLAYER'
+        // role: USER | VERIFIED | MODERATOR | ADMIN
+        session.user.role = (user as { role?: string }).role ?? 'USER'
         session.user.discordId = (user as { discordId?: string }).discordId ?? null
       }
       return session
     },
     async signIn({ user, account, profile }) {
-      // Store discordId on sign-in
       if (account?.provider === 'discord' && profile) {
         try {
-          const discordProfile = profile as { id?: string }
+          const discordProfile = profile as { id?: string; username?: string }
           if (user.id && discordProfile.id) {
             await prisma.user.update({
               where: { id: user.id },
               data: {
                 discordId: discordProfile.id,
+                username: discordProfile.username,
               },
             })
           }

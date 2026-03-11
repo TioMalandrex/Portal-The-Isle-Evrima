@@ -1,18 +1,20 @@
+export const dynamic = 'force-dynamic'
+
 import React from 'react'
 import { getPayload } from 'payload'
 import type { Where } from 'payload'
 import configPromise from '@payload-config'
 import { NewsCard } from '@/components/ui/NewsCard'
-import { Newspaper } from 'lucide-react'
-
-export const dynamic = 'force-dynamic'
+import { Newspaper, Plus } from 'lucide-react'
+import Link from 'next/link'
 
 const CATEGORIES = [
-  { value: 'all', label: 'Todas' },
-  { value: 'devblog', label: 'DevBlog' },
-  { value: 'patch-notes', label: 'Patch Notes' },
-  { value: 'portal-notice', label: 'Aviso do Portal' },
-  { value: 'event', label: 'Evento' },
+  { value: 'all',           label: 'Todas' },
+  { value: 'devblog',       label: 'DevBlog' },
+  { value: 'patch-notes',   label: 'Patch Notes' },
+  { value: 'community',     label: 'Comunidade' },
+  { value: 'portal-notice', label: 'Portal' },
+  { value: 'guide',         label: 'Guias' },
 ]
 
 interface PageProps {
@@ -25,7 +27,8 @@ type NewsDoc = {
   title: string
   summary: string
   category: string
-  publishedAt: string
+  publishedAt?: string
+  authorName?: string
   coverImage?: unknown
 }
 
@@ -36,9 +39,7 @@ export default async function NoticiasPage({ searchParams }: PageProps) {
 
   try {
     const payload = await getPayload({ config: configPromise })
-    const where: Where = {
-      status: { equals: 'published' },
-    }
+    const where: Where = { approvalStatus: { equals: 'published' } }
     if (categoria && categoria !== 'all') {
       where['category'] = { equals: categoria }
     }
@@ -54,16 +55,18 @@ export default async function NoticiasPage({ searchParams }: PageProps) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white flex items-center gap-2 mb-2">
-          <Newspaper size={22} className="text-jungle-400" />
-          Notícias
-        </h1>
-        <p className="text-sm text-gray-500">
-          DevBlogs, Patch Notes e atualizações da comunidade LATAM
-        </p>
+      <div className="flex items-start justify-between mb-8">
+        <div>
+          <h1 className="font-serif text-2xl sm:text-3xl text-stone-100 mb-1 flex items-center gap-3">
+            <Newspaper size={22} className="text-jungle-400" /> Notícias
+          </h1>
+          <p className="text-sm text-stone-500">DevBlogs, Patch Notes e novidades da comunidade PT-BR</p>
+        </div>
+        <Link href="/noticias/submeter" className="btn-ghost text-xs shrink-0 ml-4">
+          <Plus size={12} /> Submeter notícia
+        </Link>
       </div>
 
       {/* Category filter */}
@@ -74,10 +77,10 @@ export default async function NoticiasPage({ searchParams }: PageProps) {
             <a
               key={cat.value}
               href={cat.value === 'all' ? '/noticias' : `/noticias?categoria=${cat.value}`}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border ${
                 isActive
-                  ? 'bg-jungle-600 text-white'
-                  : 'bg-charcoal-800 border border-charcoal-700 text-gray-400 hover:bg-charcoal-700 hover:text-white'
+                  ? 'bg-jungle-800/60 border-jungle-700/60 text-jungle-300'
+                  : 'bg-void-900 border-jungle-900/40 text-stone-500 hover:border-jungle-800/60 hover:text-stone-300'
               }`}
             >
               {cat.label}
@@ -88,13 +91,14 @@ export default async function NoticiasPage({ searchParams }: PageProps) {
 
       {/* Results */}
       {news.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <span className="text-4xl mb-3">📰</span>
-          <p className="text-sm font-medium text-gray-400 mb-1">Nenhuma notícia publicada ainda</p>
-          <p className="text-xs text-gray-600">Fique ligado! Em breve teremos novidades.</p>
+        <div className="card flex flex-col items-center justify-center py-16 text-center">
+          <span className="text-3xl mb-3">📰</span>
+          <p className="text-sm font-semibold text-stone-400 mb-1">Nenhuma notícia publicada ainda</p>
+          <p className="text-xs text-stone-600 mb-4">Fique ligado! Em breve teremos novidades.</p>
+          <Link href="/noticias/submeter" className="btn-primary text-xs">Submeter notícia</Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {news.map((item) => (
             <NewsCard
               key={String(item.id)}
@@ -103,6 +107,7 @@ export default async function NoticiasPage({ searchParams }: PageProps) {
               summary={item.summary}
               category={item.category}
               publishedAt={item.publishedAt}
+              authorName={item.authorName}
               coverImageUrl={
                 item.coverImage && typeof item.coverImage === 'object' && 'url' in item.coverImage
                   ? (item.coverImage as { url?: string }).url

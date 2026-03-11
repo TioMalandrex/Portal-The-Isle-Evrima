@@ -3,12 +3,15 @@ import './globals.css'
 import { Providers } from '@/components/Providers'
 
 export const metadata: Metadata = {
-  title: 'Portal The Isle LATAM',
-  description: 'O hub centralizado da comunidade latino-americana de The Isle: Evrima. Servidores, notícias e fórum.',
-  keywords: ['The Isle', 'Evrima', 'LATAM', 'servidores', 'Brasil', 'Argentina'],
+  title: {
+    template: '%s | Portal The Isle LATAM',
+    default: 'Portal The Isle LATAM',
+  },
+  description: 'O hub da comunidade brasileira e LATAM de The Isle: Evrima. Fórum, notícias e guias — tudo em português.',
+  keywords: ['The Isle', 'Evrima', 'LATAM', 'Brasil', 'fórum', 'notícias', 'dinossauro', 'sobrevivência'],
   openGraph: {
     title: 'Portal The Isle LATAM',
-    description: 'Descubra servidores, leia as últimas notícias e participe do fórum.',
+    description: 'Hub da comunidade PT-BR de The Isle: Evrima.',
     type: 'website',
   },
 }

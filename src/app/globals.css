@@ -2,15 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─── Fonts ──────────────────────────────────────────────────────────────── */
+/* Playfair Display — serif for titles */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
 :root {
-  --background: #0a0c0a;
-  --foreground: #e8f0e8;
-  --jungle-neon: #39ff14;
+  --bg:          #0a0a0a;
+  --bg-card:     #111411;
+  --bg-raised:   #141a14;
+  --border:      rgba(45,90,61,0.25);
+  --border-hover:rgba(45,90,61,0.55);
+  --jungle:      #2d5a3d;
+  --jungle-light:#4a9a68;
+  --amber:       #c9a84c;
+  --amber-light: #d9bc70;
+  --blood:       #8b2020;
+  --text:        #c8c8c8;
+  --text-muted:  #707070;
+  --text-faint:  #404040;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 html {
   color-scheme: dark;
@@ -18,40 +30,169 @@ html {
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: 'Inter', 'Roboto', ui-sans-serif, system-ui, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', 'Helvetica Neue', ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  /* Subtle noise texture overlay via pseudo element would need a wrapper;
+     here we use a repeating-radial-gradient to mimic very faint grain */
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(26,58,42,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 100%, rgba(26,58,42,0.05) 0%, transparent 50%);
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #111311;
-}
-::-webkit-scrollbar-thumb {
-  background: #2d342d;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #3a433a;
+/* ─── Typography ─────────────────────────────────────────────────────────── */
+h1, h2, h3 {
+  font-family: 'Playfair Display', 'Georgia', serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
-/* Neon green focus ring */
+h4, h5, h6 {
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────────────────────── */
+::-webkit-scrollbar        { width: 7px; height: 7px; }
+::-webkit-scrollbar-track  { background: #0a0a0a; }
+::-webkit-scrollbar-thumb  { background: #1a3a2a; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #2d5a3d; }
+
+/* ─── Focus ring ─────────────────────────────────────────────────────────── */
 *:focus-visible {
-  outline: 2px solid var(--jungle-neon);
+  outline: 2px solid var(--amber);
   outline-offset: 2px;
+  border-radius: 3px;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+/* ─── Card primitive ─────────────────────────────────────────────────────── */
+@layer components {
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .card:hover {
+    border-color: var(--border-hover);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.6), 0 0 12px rgba(45,90,61,0.12);
   }
 
-  .jungle-glow {
-    box-shadow: 0 0 12px rgba(57, 255, 20, 0.35);
+  /* Button primitives */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.25rem;
+    border-radius: 0.5rem;
+    background: linear-gradient(135deg, #2d5a3d, #3a7a52);
+    color: #e8d090;
+    font-weight: 600;
+    font-size: 0.875rem;
+    letter-spacing: 0.02em;
+    transition: filter 0.2s, box-shadow 0.2s;
+    border: 1px solid rgba(74,154,104,0.3);
+  }
+  .btn-primary:hover {
+    filter: brightness(1.15);
+    box-shadow: 0 0 14px rgba(45,90,61,0.5);
+  }
+
+  .btn-amber {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.25rem;
+    border-radius: 0.5rem;
+    background: linear-gradient(135deg, #7a5a1e, #c9a84c);
+    color: #0a0a0a;
+    font-weight: 700;
+    font-size: 0.875rem;
+    letter-spacing: 0.02em;
+    transition: filter 0.2s, box-shadow 0.2s;
+  }
+  .btn-amber:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 0 14px rgba(201,168,76,0.4);
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+  .btn-ghost:hover {
+    border-color: var(--border-hover);
+    color: var(--text);
+    background: rgba(45,90,61,0.08);
+  }
+
+  /* Section divider */
+  .section-divider {
+    border-top: 1px solid var(--border);
   }
 }
+
+/* ─── Prose (rich-text renderer) ─────────────────────────────────────────── */
+.isle-prose {
+  color: var(--text);
+  line-height: 1.75;
+  font-size: 1rem;
+}
+.isle-prose h1, .isle-prose h2, .isle-prose h3 {
+  color: #e8d090;
+  margin-top: 1.75em;
+  margin-bottom: 0.6em;
+}
+.isle-prose p   { margin-bottom: 1em; }
+.isle-prose a   { color: var(--jungle-light); text-decoration: underline; }
+.isle-prose a:hover { color: var(--amber); }
+.isle-prose blockquote {
+  border-left: 3px solid var(--jungle);
+  padding-left: 1rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin: 1.25em 0;
+}
+.isle-prose code {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--bg-raised);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  font-size: 0.875em;
+  color: #c9a84c;
+}
+.isle-prose ul, .isle-prose ol { padding-left: 1.5rem; margin-bottom: 1em; }
+.isle-prose li { margin-bottom: 0.35em; }
+.isle-prose img {
+  border-radius: 0.5rem;
+  margin: 1.5rem 0;
+  max-width: 100%;
+}
+
+/* ─── Badge ──────────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.375rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.badge-jungle  { background: rgba(45,90,61,0.25); color: #5cb87e; border: 1px solid rgba(45,90,61,0.4); }
+.badge-amber   { background: rgba(201,168,76,0.15); color: #d9bc70; border: 1px solid rgba(201,168,76,0.3); }
+.badge-blood   { background: rgba(139,32,32,0.25); color: #c05050; border: 1px solid rgba(139,32,32,0.4); }
+.badge-neutral { background: rgba(80,80,80,0.2); color: #909090; border: 1px solid rgba(80,80,80,0.3); }

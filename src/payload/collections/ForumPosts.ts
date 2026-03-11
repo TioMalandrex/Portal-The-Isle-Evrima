@@ -5,10 +5,23 @@ export const ForumPosts: CollectionConfig = {
   slug: 'forum-posts',
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'category', 'authorName', 'createdAt'],
+    defaultColumns: ['title', 'category', 'authorName', 'createdAt', 'isPinned'],
   },
   access: {
-    read: () => true,
+    read: () => true, // visitors can read
+    create: ({ req }) => {
+      // Must be logged in (any role)
+      const user = req.user as { role?: string } | null
+      return !!user?.role
+    },
+    update: ({ req }) => {
+      const user = req.user as { role?: string } | null
+      return ['MODERATOR', 'ADMIN'].includes(user?.role ?? '')
+    },
+    delete: ({ req }) => {
+      const user = req.user as { role?: string } | null
+      return ['MODERATOR', 'ADMIN'].includes(user?.role ?? '')
+    },
   },
   fields: [
     {
@@ -26,12 +39,10 @@ export const ForumPosts: CollectionConfig = {
       name: 'category',
       type: 'select',
       required: true,
+      defaultValue: 'geral',
       options: [
-        { label: 'Geral', value: 'general' },
-        { label: 'Ajuda / Suporte', value: 'support' },
-        { label: 'Sugestões', value: 'suggestions' },
-        { label: 'Denúncias', value: 'reports' },
-        { label: 'Off-Topic', value: 'off-topic' },
+        { label: '💬 Discussão Geral', value: 'geral' },
+        { label: '📖 Dicas & Guias', value: 'guias' },
       ],
     },
     {
@@ -44,9 +55,7 @@ export const ForumPosts: CollectionConfig = {
       name: 'authorId',
       type: 'text',
       required: true,
-      admin: {
-        description: 'Prisma User ID',
-      },
+      admin: { description: 'Prisma User ID' },
     },
     {
       name: 'authorName',
@@ -68,6 +77,11 @@ export const ForumPosts: CollectionConfig = {
     },
     {
       name: 'viewCount',
+      type: 'number',
+      defaultValue: 0,
+    },
+    {
+      name: 'replyCount',
       type: 'number',
       defaultValue: 0,
     },

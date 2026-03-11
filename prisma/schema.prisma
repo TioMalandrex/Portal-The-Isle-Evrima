@@ -1,5 +1,5 @@
-// This Prisma schema is used exclusively for NextAuth session management.
-// Application data (servers, news, forum) lives in Payload CMS collections.
+// NextAuth session management.
+// Community data (news, forum) lives in Payload CMS collections.
 
 generator client {
   provider = "prisma-client-js"
@@ -44,7 +44,8 @@ model User {
   emailVerified DateTime?
   image         String?
   discordId     String?   @unique
-  role          Role      @default(PLAYER)
+  username      String?
+  role          Role      @default(USER)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -61,8 +62,8 @@ model VerificationToken {
 }
 
 enum Role {
-  PLAYER
-  OWNER
-  STAFF
-  ADMIN
+  USER        // logged-in, can post + submit news for approval
+  VERIFIED    // trusted user, can publish news directly
+  MODERATOR   // can approve news, moderate forum
+  ADMIN       // full access
 }

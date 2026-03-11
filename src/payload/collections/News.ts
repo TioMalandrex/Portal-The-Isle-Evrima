@@ -5,10 +5,25 @@ export const News: CollectionConfig = {
   slug: 'news',
   admin: {
     useAsTitle: 'title',
-    defaultColumns: ['title', 'category', 'publishedAt', 'status'],
+    defaultColumns: ['title', 'category', 'approvalStatus', 'publishedAt'],
   },
   access: {
-    read: () => true,
+    read: ({ req }) => {
+      // Public can read published articles
+      // Staff/admin/moderators can read all
+      const user = req.user as { role?: string } | null
+      if (user && ['MODERATOR', 'ADMIN', 'VERIFIED'].includes(user.role ?? '')) return true
+      return { approvalStatus: { equals: 'published' } }
+    },
+    create: () => true, // anyone can submit
+    update: ({ req }) => {
+      const user = req.user as { role?: string } | null
+      return ['MODERATOR', 'ADMIN'].includes(user?.role ?? '')
+    },
+    delete: ({ req }) => {
+      const user = req.user as { role?: string } | null
+      return user?.role === 'ADMIN'
+    },
   },
   fields: [
     {
@@ -22,7 +37,7 @@ export const News: CollectionConfig = {
       required: true,
       unique: true,
       admin: {
-        description: 'URL-friendly identifier (e.g., "atualizacao-patch-0-12")',
+        description: 'URL amigável (ex: "patch-notes-0-12")',
       },
     },
     {
@@ -32,8 +47,9 @@ export const News: CollectionConfig = {
       options: [
         { label: 'DevBlog', value: 'devblog' },
         { label: 'Patch Notes', value: 'patch-notes' },
+        { label: 'Notícia da Comunidade', value: 'community' },
         { label: 'Aviso do Portal', value: 'portal-notice' },
-        { label: 'Evento', value: 'event' },
+        { label: 'Guia', value: 'guide' },
       ],
     },
     {
@@ -41,7 +57,7 @@ export const News: CollectionConfig = {
       type: 'textarea',
       required: true,
       admin: {
-        description: 'Short description shown in listings (max 200 chars)',
+        description: 'Resumo exibido nos cards (máx. 200 chars)',
       },
     },
     {
@@ -56,23 +72,61 @@ export const News: CollectionConfig = {
       relationTo: 'media',
     },
     {
-      name: 'publishedAt',
-      type: 'date',
-      required: true,
-      admin: {
-        date: {
-          pickerAppearance: 'dayAndTime',
+      name: 'tags',
+      type: 'array',
+      fields: [
+        {
+          name: 'tag',
+          type: 'text',
         },
+      ],
+    },
+    // Authorship (may differ from Payload CMS user)
+    {
+      name: 'authorId',
+      type: 'text',
+      admin: {
+        description: 'Prisma User ID do autor',
+        readOnly: false,
       },
     },
     {
-      name: 'status',
+      name: 'authorName',
+      type: 'text',
+    },
+    {
+      name: 'authorAvatar',
+      type: 'text',
+    },
+    // Approval workflow
+    {
+      name: 'approvalStatus',
       type: 'select',
-      defaultValue: 'draft',
+      defaultValue: 'pending',
+      required: true,
       options: [
-        { label: 'Rascunho', value: 'draft' },
+        { label: 'Pendente', value: 'pending' },
         { label: 'Publicado', value: 'published' },
+        { label: 'Rejeitado', value: 'rejected' },
       ],
+      admin: {
+        description: 'Usuários comuns enviam como "pending". Verificados/Admins publicam direto.',
+      },
+    },
+    {
+      name: 'rejectionReason',
+      type: 'textarea',
+      admin: {
+        description: 'Motivo de rejeição (opcional, visível ao autor)',
+        condition: (data) => data?.approvalStatus === 'rejected',
+      },
+    },
+    {
+      name: 'publishedAt',
+      type: 'date',
+      admin: {
+        date: { pickerAppearance: 'dayAndTime' },
+      },
     },
   ],
 }
