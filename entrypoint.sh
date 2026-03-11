@@ -16,4 +16,14 @@ node ./node_modules/prisma/build/index.js db push --skip-generate 2>&1 \
   || echo "⚠️   Prisma schema push failed — the server will start anyway."
 
 echo "🚀  Starting Next.js server…"
-exec node server.js
+# ─── Path resolution ────────────────────────────────────────────────────────
+# Docker (standalone):  Dockerfile copies .next/standalone/ contents into
+#                       WORKDIR, so server.js ends up at the root → use it.
+# Nixpacks:             The full directory tree is preserved, so the standalone
+#                       server lives at .next/standalone/server.js.
+# ────────────────────────────────────────────────────────────────────────────
+if [ -f "server.js" ]; then
+  exec node server.js
+else
+  exec node .next/standalone/server.js
+fi
