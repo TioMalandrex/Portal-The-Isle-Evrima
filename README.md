@@ -2,6 +2,24 @@
 
 Hub centralizado da comunidade latino-americana de **The Isle: Evrima**. Descubra servidores com baixo ping, leia notícias traduzidas e participe do fórum.
 
+## 📚 Documentação
+
+Consulte a pasta [`docs/`](./docs/README.md) para guias detalhados de cada funcionalidade:
+
+| Guia | Descrição |
+|------|-----------|
+| [Início Rápido](./docs/01-inicio-rapido.md) | Instalação e configuração local |
+| [Autenticação Discord](./docs/02-autenticacao-discord.md) | Configurar OAuth Discord |
+| [Servidores](./docs/03-servidores.md) | Cadastrar e gerenciar servidores |
+| [Notícias](./docs/04-noticias.md) | Publicar e moderar artigos |
+| [Fórum](./docs/05-forum.md) | Criar e moderar tópicos |
+| [Admin CMS](./docs/06-painel-admin.md) | Painel Payload CMS |
+| [Papéis e Permissões](./docs/07-roles-permissoes.md) | Controle de acesso |
+| [Deploy Coolify](./docs/08-deploy-coolify.md) | Deploy com Docker Compose |
+| [Variáveis de Ambiente](./docs/09-variaveis-ambiente.md) | Referência completa `.env` |
+
+---
+
 ## Funcionalidades
 
 - 🎮 **Listagem de Servidores** — Filtro por região (🇧🇷 BR, 🇦🇷 AR, 🇨🇱 CL...), status em tempo real via gamedig, barra de ocupação
