@@ -30,7 +30,7 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL,
     },
-    // Força o Payload a sincronizar o schema e criar as tabelas no banco de dados automaticamente
+    // Mantemos o push: true para ele criar as tabelas no banco de dados automaticamente
     push: true, 
   }),
   upload: {
@@ -38,8 +38,6 @@ export default buildConfig({
       fileSize: 5000000, // 5MB
     },
   },
-  // Executa uma vez após a inicialização do Payload (primeira requisição após deploy).
-  // Semeia notícias iniciais se a coleção estiver vazia.
   onInit: async (payload) => {
     try {
       await seedNewsIfEmpty(payload)
