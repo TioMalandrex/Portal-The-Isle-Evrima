@@ -37,3 +37,7 @@ next-env.d.ts
 
 # Payload CMS generated
 /src/payload-types.ts
+
+# User-uploaded files (tracked via .gitkeep, actual uploads ignored)
+/public/uploads/*
+!/public/uploads/.gitkeep
