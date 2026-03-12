@@ -23,6 +23,7 @@ declare module 'gamedig' {
     port?: number
     maxRetries?: number
     socketTimeout?: number
+    attemptTimeout?: number
   }
 
   export class GameDig {

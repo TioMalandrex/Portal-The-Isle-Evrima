@@ -11,14 +11,20 @@ export interface ServerStatus {
 
 /**
  * Query a The Isle: Evrima server using gamedig.
+ * Uses the 'tie' game type which invokes the EOS (Epic Online Services)
+ * matchmaking protocol — the only protocol Evrima servers support.
+ * ('theisle' is the old pre-Evrima game and uses the Valve/UDP protocol.)
  * Returns live status or an offline status object on failure.
  */
 export async function queryServer(ip: string, port: number): Promise<ServerStatus> {
   try {
     const result: QueryResult = await GameDig.query({
-      type: 'theisle',
+      type: 'tie',
       host: ip,
       port: port,
+      // Give the Epic API enough time to respond
+      attemptTimeout: 15000,
+      maxRetries: 2,
     })
 
     return {
