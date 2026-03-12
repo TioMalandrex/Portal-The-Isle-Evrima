@@ -1,49 +1,129 @@
 # Portal The Isle LATAM 🦖
 
-Hub centralizado da comunidade latino-americana de **The Isle: Evrima**. Descubra servidores com baixo ping, leia notícias traduzidas e participe do fórum.
+> Hub centralizado da comunidade latino-americana de **The Isle: Evrima** — o game de sobrevivência de dinossauros da Afterthought LLC.
 
-## 📚 Documentação
+---
 
-Consulte a pasta [`docs/`](./docs/README.md) para guias detalhados de cada funcionalidade:
+## O que é?
 
-| Guia | Descrição |
-|------|-----------|
-| [Início Rápido](./docs/01-inicio-rapido.md) | Instalação e configuração local |
-| [Autenticação Discord](./docs/02-autenticacao-discord.md) | Configurar OAuth Discord |
-| [Servidores](./docs/03-servidores.md) | Cadastrar e gerenciar servidores |
-| [Notícias](./docs/04-noticias.md) | Publicar e moderar artigos |
-| [Fórum](./docs/05-forum.md) | Criar e moderar tópicos |
-| [Admin CMS](./docs/06-painel-admin.md) | Painel Payload CMS |
-| [Papéis e Permissões](./docs/07-roles-permissoes.md) | Controle de acesso |
-| [Deploy Coolify](./docs/08-deploy-coolify.md) | Deploy com Docker Compose |
-| [Variáveis de Ambiente](./docs/09-variaveis-ambiente.md) | Referência completa `.env` |
+**Portal The Isle LATAM** é uma plataforma web comunitária voltada exclusivamente para os jogadores de **The Isle: Evrima** da América Latina. O objetivo é reunir em um único lugar tudo o que a comunidade precisa:
+
+- **Encontrar servidores** com ping baixo e status em tempo real
+- **Ler notícias e DevBlogs** traduzidos ou escritos pela staff da comunidade
+- **Participar do fórum** — tirar dúvidas, compartilhar guias, anunciar clãs, reportar bugs, e muito mais
+- **Cadastrar e gerenciar** o próprio servidor na listagem pública
+
+Não é uma ferramenta oficial da Afterthought LLC. É feita pela comunidade, para a comunidade.
+
+---
+
+## Para quem é?
+
+| Perfil | O que encontra aqui |
+|---|---|
+| 🦕 **Jogador casual** | Servidores com vagas, regras traduzidas, dicas de sobrevivência |
+| 🏆 **Jogador competitivo / clã** | Servidores dedicados, fórum de clãs, notícias de patches |
+| 🖥️ **Owner de servidor** | Ferramenta para cadastrar e divulgar o servidor para toda a comunidade LATAM |
+| ✍️ **Criador de conteúdo** | Espaço para publicar guias, tutoriais e artigos no fórum |
+| 🛡️ **Staff / moderador** | Painel CMS para publicar notícias, moderar o fórum e gerenciar servidores |
+
+---
+
+## Como funciona?
+
+O portal é uma aplicação **Next.js 15** com **Payload CMS 3** integrado — tudo em um único processo Node.js. O banco de dados é PostgreSQL. O status de servidores é consultado em tempo real via **gamedig** e cacheado no **Redis**. Imagens são armazenadas no **MinIO** (S3-compatível). O login é 100% via **Discord OAuth** — sem senhas.
+
+```
+Usuário (browser)
+     │
+     ▼
+Next.js 15 (App Router)
+     ├── Páginas públicas: /servidores · /noticias · /forum
+     ├── Payload CMS Admin: /admin
+     └── API Routes
+          ├── /api/auth          ← NextAuth + Discord OAuth
+          ├── /api/servidores    ← CRUD + gamedig (status em tempo real)
+          └── /api/forum         ← Tópicos + Respostas
+                │
+                ▼
+          PostgreSQL ← Payload CMS (notícias, fórum, servidores)
+          PostgreSQL ← Prisma (sessões NextAuth)
+          Redis      ← Cache de status dos servidores
+          MinIO      ← Upload de imagens
+```
 
 ---
 
 ## Funcionalidades
 
-- 🎮 **Listagem de Servidores** — Filtro por região (🇧🇷 BR, 🇦🇷 AR, 🇨🇱 CL...), status em tempo real via gamedig, barra de ocupação
-- 📰 **Notícias / DevBlogs** — Publicadas pela Staff via Payload CMS com ISR (revalidação automática)
-- 💬 **Fórum** — Tópicos por categoria (Discussão Geral, Dicas & Guias)
-- 🔐 **Login via Discord** — 100% via OAuth, sem senhas
-- 📱 **Mobile-First** — Responsivo com tema dark obrigatório
+### 🎮 Servidores
+- Listagem pública com filtro por região (🇧🇷 BR, 🇦🇷 AR, 🇨🇱 CL, 🇲🇽 MX, 🌎 LATAM)
+- Status em tempo real via gamedig (online/offline, jogadores/max, mapa)
+- Barra de ocupação visual
+- Cadastro de servidor via formulário — revisão pela staff antes de publicar
+- Painel "Meus Servidores" para o owner acompanhar e editar
 
-## Stack
+### 📰 Notícias & DevBlogs
+- Publicadas pela staff via Payload CMS
+- Suporte a rich-text (Lexical) e HTML personalizado
+- Categorias: DevBlog, Patch Notes, Comunidade, Portal Notice, Guia
+- ISR (Incremental Static Regeneration) — páginas rápidas sem abrir mão de dados frescos
+- 7 artigos de exemplo (Nov 2025 – Mar 2026) carregados automaticamente na primeira execução
 
-| Camada | Tecnologia |
-|--------|-----------|
-| Frontend/API | Next.js 15 (App Router) |
-| CMS/Admin | Payload CMS 3 |
-| Banco de dados | PostgreSQL (via Prisma + Payload) |
-| Cache/Status | Redis (ioredis) |
-| Auth | NextAuth v4 + Discord OAuth |
-| Server Query | gamedig |
-| Imagens | MinIO / S3 |
-| Deploy | Docker + Coolify |
+### 💬 Fórum Comunitário
+- Tópicos organizados por categoria:
+  - 💬 Discussão Geral
+  - 📖 Dicas & Guias
+  - 🐛 Bugs & Problemas
+  - 🦕 Clãs & Grupos
+  - 👋 Apresentações
+- Sistema de respostas — qualquer usuário logado pode responder a tópicos
+- Contador de visualizações e de respostas por tópico
+- Tópicos fixados (📌) e bloqueados (🔒) pela moderação
+- Paginação (20 tópicos por página)
+- Avatares do Discord nos posts e respostas
 
-## Início Rápido
+### 🔐 Autenticação
+- Login exclusivo via Discord OAuth — sem formulário de senha
+- Sessão gerenciada pelo NextAuth v4
+- Papéis: `staff` e `admin` para acesso ao CMS; qualquer usuário Discord para o fórum
 
-### 1. Clone e instale as dependências
+### 📱 Interface
+- Design dark-first com tema The Isle (verde floresta, âmbar, preto profundo)
+- Responsivo e mobile-first
+- Fonte Playfair Display (títulos) + Inter (corpo)
+
+---
+
+## Stack Técnica
+
+| Camada | Tecnologia | Versão |
+|---|---|---|
+| Framework | Next.js (App Router) | 15 |
+| CMS / Admin | Payload CMS | 3 |
+| Banco de dados | PostgreSQL | 16 |
+| ORM (CMS) | Drizzle (via Payload) | — |
+| ORM (Auth) | Prisma | 6 |
+| Cache / Status | Redis (ioredis) | 7 |
+| Autenticação | NextAuth | v4 |
+| OAuth | Discord | — |
+| Query de Servidores | gamedig | — |
+| Upload / Imagens | MinIO (S3-compatível) | — |
+| Estilo | Tailwind CSS | v4 |
+| Deploy | Docker + Coolify | — |
+| Runtime | Node.js | 20 LTS |
+
+---
+
+## Início Rápido (desenvolvimento local)
+
+### Pré-requisitos
+
+- Node.js 20 LTS
+- Docker 24+
+- Uma aplicação criada no [Discord Developer Portal](https://discord.com/developers)
+
+### 1. Clone e instale
 
 ```bash
 git clone https://github.com/TioMalandrex/Portal-The-Isle-Evrima.git
@@ -51,237 +131,142 @@ cd Portal-The-Isle-Evrima
 npm install --legacy-peer-deps
 ```
 
-### 2. Configure as variáveis de ambiente
+> A flag `--legacy-peer-deps` é necessária por compatibilidade do Payload CMS 3 com algumas dependências transitivas.
+
+### 2. Suba os serviços de suporte com Docker
+
+```bash
+docker compose up -d postgres redis minio minio-init
+```
+
+### 3. Configure o ambiente
 
 ```bash
 cp .env.example .env
 ```
 
-Edite `.env` com suas credenciais:
-- `DISCORD_CLIENT_ID` e `DISCORD_CLIENT_SECRET` — Crie um app em https://discord.com/developers
-- `NEXTAUTH_SECRET` — Gere com `openssl rand -base64 32`
-- `PAYLOAD_SECRET` — Gere com `openssl rand -base64 32`
-- `DATABASE_URL` — Conexão PostgreSQL
+Preencha no `.env`:
 
-### 3. Configure o banco de dados
+| Variável | Descrição |
+|---|---|
+| `DATABASE_URL` | `postgresql://postgres:changeme@localhost:5432/portal_isle` |
+| `NEXTAUTH_SECRET` | `openssl rand -base64 32` |
+| `NEXTAUTH_URL` | `http://localhost:3000` |
+| `DISCORD_CLIENT_ID` | Client ID do seu app Discord |
+| `DISCORD_CLIENT_SECRET` | Client Secret do seu app Discord |
+| `PAYLOAD_SECRET` | `openssl rand -base64 32` |
+
+### 4. Configure o banco de dados
 
 ```bash
-# Rodar migrations do Prisma (NextAuth)
+# Migrations do Prisma (tabelas de sessão NextAuth)
 npx prisma migrate dev --name init
-
-# O Payload CMS criará suas próprias tabelas automaticamente no primeiro boot
-# e populará a coleção de notícias com 7 artigos de exemplo (Nov 2025–Mar 2026)
-# via o hook onInit configurado em src/payload.config.ts
 ```
 
-### 4. Desenvolvimento
+> O Payload CMS cria suas próprias tabelas automaticamente no primeiro boot.
+
+### 5. Rode em modo desenvolvimento
 
 ```bash
 npm run dev
 ```
 
 Acesse:
-- **Portal**: http://localhost:3000
-- **Admin CMS**: http://localhost:3000/admin
+- **Portal**: [http://localhost:3000](http://localhost:3000)
+- **Admin CMS**: [http://localhost:3000/admin](http://localhost:3000/admin)
 
-### 5. Deploy com Docker
+Na primeira execução, o CMS popula automaticamente 7 artigos de notícias de exemplo.
 
-```bash
-# Copie e edite as variáveis de ambiente
-cp .env.example .env
+### 6. Configure o Discord OAuth
 
-# Suba os containers
-docker compose up -d
-
-# Rode as migrations
-docker compose exec app npx prisma migrate deploy
-```
+1. Acesse [discord.com/developers](https://discord.com/developers/applications)
+2. Crie um app → **OAuth2 → Redirects**
+3. Adicione: `http://localhost:3000/api/auth/callback/discord`
+4. Copie Client ID e Client Secret para o `.env`
 
 ---
 
-## 🚀 Deploy via Coolify
+## Deploy com Coolify
 
-[Coolify](https://coolify.io) é uma plataforma self-hosted de PaaS. Com o tipo de deploy **Docker Compose**, todos os serviços (PostgreSQL, Redis e MinIO) sobem juntos em uma rede interna isolada — sem necessidade de configurar recursos externos separados.
+[Coolify](https://coolify.io) é a plataforma self-hosted recomendada para o deploy. Com o tipo **Docker Compose**, todos os serviços sobem juntos em rede interna isolada.
 
-### Pré-requisitos
+### Variáveis obrigatórias no Coolify
 
-- Servidor VPS/Dedicated com Coolify instalado ([guia de instalação](https://coolify.io/docs/installation))
-- Repositório no GitHub / GitLab / Gitea conectado ao Coolify
-- Domínio configurado apontando para o IP do servidor
-
----
-
-### Passo 1 — Criar o projeto no Coolify
-
-1. Acesse o painel do Coolify → **Projects → New Project**
-2. Dê um nome ao projeto (ex: `portal-isle-latam`) e clique em **Create**
-
----
-
-### Passo 2 — Criar a aplicação via Docker Compose
-
-1. Clique em **New Resource → Application**
-2. Selecione o repositório Git conectado
-3. Em **Build Pack**, escolha **Docker Compose**
-4. Coolify detectará o `docker-compose.yml` automaticamente
-5. Configure:
-   - **Port**: `3000`
-   - **Branch**: `main` (ou a branch desejada)
-6. Ative **Auto Deploy** se quiser deploy automático a cada push
-
-> ✅ Com Docker Compose, o Coolify sobe **todos os serviços em uma única rede interna**: `app`, `postgres`, `redis`, `minio` e `minio-init` (que cria o bucket automaticamente). Nenhum deles precisa ser adicionado como recurso separado.
-
----
-
-### Passo 3 — Configurar as variáveis de ambiente
-
-Em **Environment Variables**, adicione apenas as variáveis que precisam ser personalizadas. As URLs internas (banco, Redis, MinIO) já estão pré-configuradas no `docker-compose.yml`.
-
-| Variável | Descrição | Como gerar |
-|---|---|---|
-| `NEXTAUTH_URL` | URL pública do portal com `https://` | Ex: `https://portal.seudominio.com` |
-| `NEXTAUTH_SECRET` | Secret aleatório para NextAuth | `openssl rand -base64 32` |
-| `DISCORD_CLIENT_ID` | Client ID do app Discord | [discord.com/developers](https://discord.com/developers) |
-| `DISCORD_CLIENT_SECRET` | Client Secret do app Discord | [discord.com/developers](https://discord.com/developers) |
-| `PAYLOAD_SECRET` | Secret do Payload CMS | `openssl rand -base64 32` |
-| `POSTGRES_PASSWORD` | Senha do PostgreSQL | `openssl rand -base64 24` |
-| `MINIO_ROOT_USER` | Usuário admin do MinIO | Ex: `admin` |
-| `MINIO_ROOT_PASSWORD` | Senha admin do MinIO | `openssl rand -base64 24` |
-
-> 💡 As variáveis `DATABASE_URL`, `REDIS_URL` e `S3_*` **não precisam ser configuradas** — elas são montadas automaticamente pelo `docker-compose.yml` apontando para os serviços internos.
-
----
-
-### Passo 4 — Configurar o domínio
-
-1. Em **Domains**, adicione seu domínio (ex: `portal.seudominio.com`)
-2. Ative **HTTPS** — o Coolify provisiona certificado Let's Encrypt automaticamente
-3. Atualize o **Redirect URI** no Discord Developer Portal:
-   ```
-   https://portal.seudominio.com/api/auth/callback/discord
-   ```
-
----
-
-### Passo 5 — Fazer o deploy
-
-1. Clique em **Deploy** (ou aguarde o deploy automático via push)
-2. Acompanhe os logs em tempo real na aba **Deployments**
-3. O `minio-init` cria o bucket `portal-isle` e configura acesso público de leitura automaticamente no primeiro boot
-4. Assim que o container `app` subir, rode as migrations do banco:
-
-   No painel do Coolify, acesse **Terminal** da aplicação ou execute via SSH:
-   ```bash
-   # Executar migrations do Prisma (NextAuth)
-   npx prisma migrate deploy
-   ```
-
-   > O Payload CMS cria suas próprias tabelas automaticamente no primeiro boot.
-
----
-
-### Passo 6 — Criar o primeiro usuário Admin no Payload CMS
-
-1. Acesse `https://portal.seudominio.com/admin`
-2. Na primeira visita, você será redirecionado para criar o usuário admin inicial
-3. Preencha e-mail e senha — este usuário terá acesso total ao CMS
-
----
-
-### Arquitetura interna
-
-Todos os serviços comunicam-se pela rede Docker `portal-network`, sem expor portas para a internet (exceto o `app` na porta 3000 e o console MinIO na 9001 para administração inicial):
-
-```
-Coolify — Docker Compose (portal-isle-latam)
-│
-├── app (porta 3000) ──────────────────────────────────────────────────────────────────────┐
-│   Next.js 15 + Payload CMS 3                                                             │
-│                                                                                           │
-├── postgres (interno, sem porta exposta)                                                   │
-│   PostgreSQL 16 · volume: postgres_data                                                   │
-│                                                                                           │
-├── redis (interno, sem porta exposta)                                                      │
-│   Redis 7 · volume: redis_data                                                            │
-│                                                                                           │
-├── minio (API: interno · console: porta 9001)                                             │
-│   MinIO · volume: minio_data                                                              │
-│                                                                                           │
-└── minio-init (one-shot, cria bucket portal-isle com política public-read)                │
-                                                                                            │
-Reverse Proxy (Traefik) → HTTPS + domínio ─────────────────────────────────────────────────┘
-```
-
----
-
-### Variáveis internas pré-configuradas
-
-| Variável | Valor no compose |
+| Variável | Descrição |
 |---|---|
-| `DATABASE_URL` | `postgresql://postgres:...@postgres:5432/portal_isle` |
-| `REDIS_URL` | `redis://redis:6379` |
-| `S3_ENDPOINT` | `http://minio:9000` |
-| `S3_BUCKET` | `portal-isle` |
-| `S3_ACCESS_KEY_ID` | valor de `MINIO_ROOT_USER` |
-| `S3_SECRET_ACCESS_KEY` | valor de `MINIO_ROOT_PASSWORD` |
+| `NEXTAUTH_URL` | `https://portal.seudominio.com` |
+| `NEXTAUTH_SECRET` | `openssl rand -base64 32` |
+| `DISCORD_CLIENT_ID` | Client ID do app Discord |
+| `DISCORD_CLIENT_SECRET` | Client Secret do app Discord |
+| `PAYLOAD_SECRET` | `openssl rand -base64 32` |
+| `POSTGRES_PASSWORD` | `openssl rand -base64 24` |
+| `MINIO_ROOT_USER` | Ex: `admin` |
+| `MINIO_ROOT_PASSWORD` | `openssl rand -base64 24` |
 
-> ⚠️ **Atenção:** PostgreSQL, Redis e a API do MinIO (porta 9000) nunca ficam expostos na internet. Toda comunicação é interna à rede Docker.
+> As variáveis `DATABASE_URL`, `REDIS_URL` e `S3_*` são configuradas automaticamente pelo `docker-compose.yml`.
+
+Após o deploy, rode as migrations e crie o primeiro usuário admin em `/admin`.
+
+Consulte o guia detalhado: [`docs/08-deploy-coolify.md`](./docs/08-deploy-coolify.md)
 
 ---
-
-### Solução de Problemas
-
-**Build falha com erro de `prisma generate`**
-
-O `Dockerfile` já executa `npx prisma generate` durante o build. Certifique-se de que a variável `POSTGRES_PASSWORD` está configurada antes de fazer o deploy.
-
-**Erro `NEXTAUTH_URL` inválido**
-
-Deve conter `https://` e corresponder exatamente ao domínio configurado, incluindo o mesmo valor no Discord Developer Portal como Redirect URI.
-
-**MinIO: upload de imagens não funciona**
-
-Verifique nos logs do container `minio-init` se o bucket foi criado com sucesso. Se necessário, acesse o console MinIO (`https://seudominio.com:9001`) e crie o bucket `portal-isle` manualmente com política **Public Read**.
 
 ## Estrutura do Projeto
 
 ```
 src/
 ├── app/
-│   ├── (frontend)/          # Páginas públicas
-│   │   ├── servidores/      # Lista e detalhe de servidores
-│   │   ├── noticias/        # News listing + artigo
-│   │   ├── forum/           # Fórum com categorias
-│   │   ├── cadastrar-servidor/  # Formulário de cadastro
-│   │   └── meus-servidores/ # Gerenciamento do owner
-│   ├── (payload)/           # Admin CMS (Payload)
-│   │   ├── admin/           # Interface admin
-│   │   └── api/             # API do Payload
-│   └── api/                 # API Routes (Next.js)
-│       ├── auth/            # NextAuth
-│       ├── servidores/      # CRUD + status em tempo real
-│       └── forum/           # Criação de tópicos
+│   ├── (frontend)/              # Páginas públicas
+│   │   ├── servidores/          # Listagem e detalhe de servidores
+│   │   ├── noticias/            # Feed de notícias e artigos
+│   │   ├── forum/               # Fórum comunitário
+│   │   │   ├── [slug]/          # Tópico com respostas
+│   │   │   └── novo/            # Criar novo tópico
+│   │   ├── cadastrar-servidor/  # Formulário de cadastro de servidor
+│   │   └── meus-servidores/     # Painel do owner
+│   ├── (payload)/               # Admin CMS (Payload CMS 3)
+│   └── api/                     # API Routes (Next.js)
+│       ├── auth/                # NextAuth (Discord OAuth)
+│       ├── servidores/          # CRUD + status em tempo real
+│       └── forum/               # Criação de tópicos e respostas
 ├── components/
-│   ├── layout/              # Header, Footer
-│   └── ui/                  # ServerCard, NewsCard
+│   ├── forum/                   # ReplyForm, ViewTracker
+│   ├── layout/                  # Header, Footer
+│   └── ui/                      # ServerCard, NewsCard
 ├── lib/
-│   ├── auth.ts              # NextAuth config
-│   ├── redis.ts             # Cache Redis
-│   └── gamedig.ts           # Server query
+│   ├── auth.ts                  # Configuração NextAuth
+│   ├── redis.ts                 # Cliente Redis
+│   └── gamedig.ts               # Query de servidores de jogo
+├── migrations/                  # Migrações de banco (Payload)
 ├── payload/
-│   └── collections/         # Payload CMS schemas
-├── seed/
-│   ├── index.ts             # Seed runner (idempotente)
-│   └── news-data.ts         # 7 artigos PT-BR (Nov 2025–Mar 2026)
-└── payload.config.ts        # Config do Payload CMS
+│   └── collections/             # Schemas do Payload CMS
+│       ├── ForumPosts.ts
+│       ├── ForumReplies.ts
+│       ├── News.ts
+│       ├── Servers.ts
+│       ├── Media.ts
+│       └── Users.ts
+├── seed/                        # Dados iniciais de notícias
+└── payload.config.ts            # Configuração do Payload CMS
 ```
 
-## Discord OAuth Setup
+---
 
-1. Acesse https://discord.com/developers/applications
-2. Crie um novo app → "OAuth2"
-3. Adicione Redirect URI: `http://localhost:3000/api/auth/callback/discord`
-4. Copie Client ID e Client Secret para `.env`
+## 📚 Documentação
+
+| Guia | Descrição |
+|---|---|
+| [Início Rápido](./docs/01-inicio-rapido.md) | Instalação e configuração local |
+| [Autenticação Discord](./docs/02-autenticacao-discord.md) | Configurar OAuth Discord |
+| [Servidores](./docs/03-servidores.md) | Cadastrar e gerenciar servidores |
+| [Notícias](./docs/04-noticias.md) | Publicar e moderar artigos |
+| [Fórum](./docs/05-forum.md) | Criar tópicos, responder e moderar |
+| [Admin CMS](./docs/06-painel-admin.md) | Painel Payload CMS |
+| [Papéis e Permissões](./docs/07-roles-permissoes.md) | Controle de acesso |
+| [Deploy Coolify](./docs/08-deploy-coolify.md) | Deploy com Docker Compose |
+| [Variáveis de Ambiente](./docs/09-variaveis-ambiente.md) | Referência completa `.env` |
+
+---
 
 ## Licença
 
