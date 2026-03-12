@@ -17,6 +17,24 @@ export const authOptions: NextAuthOptions = {
           scope: 'identify email',
         },
       },
+      profile(profile) {
+        // Use global_name (Discord display name) when available; fall back to username (@ handle)
+        const displayName = (profile.global_name as string | null) ?? profile.username
+        let imageUrl: string
+        if (profile.avatar === null) {
+          const defaultAvatarNumber = parseInt(profile.discriminator) % 5
+          imageUrl = `https://cdn.discordapp.com/embed/avatars/${defaultAvatarNumber}.png`
+        } else {
+          const format = profile.avatar.startsWith('a_') ? 'gif' : 'png'
+          imageUrl = `https://cdn.discordapp.com/avatars/${profile.id}/${profile.avatar}.${format}`
+        }
+        return {
+          id: profile.id,
+          name: displayName,
+          email: profile.email,
+          image: imageUrl,
+        }
+      },
     }),
   ],
   callbacks: {
@@ -32,13 +50,15 @@ export const authOptions: NextAuthOptions = {
     async signIn({ user, account, profile }) {
       if (account?.provider === 'discord' && profile) {
         try {
-          const discordProfile = profile as { id?: string; username?: string }
+          const discordProfile = profile as { id?: string; username?: string; global_name?: string | null }
           if (user.id && discordProfile.id) {
+            const displayName = discordProfile.global_name ?? discordProfile.username
             await prisma.user.update({
               where: { id: user.id },
               data: {
                 discordId: discordProfile.id,
                 username: discordProfile.username,
+                name: displayName,
               },
             })
           }
