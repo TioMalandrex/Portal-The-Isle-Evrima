@@ -10,7 +10,9 @@ import { seedNewsFromSteam } from './steam-news'
  *  2. Real The Isle news fetched from the Steam GetNewsForApp API
  *     (App ID 376210 by default; override via the STEAM_APP_ID env var).
  *
- * Safe to call on every startup — skips entirely if any news already exist.
+ * Safe to call on every startup — skips entirely if any news already exist,
+ * UNLESS FORCE_RESEED_NEWS=true, in which case Steam articles are re-translated
+ * and updated in-place (useful when a prior run produced untranslated content).
  *
  * In production, Payload applies `prodMigrations` during `db.connect()`, which
  * runs BEFORE `onInit` fires. Therefore, all tables should already exist by the
@@ -22,23 +24,27 @@ import { seedNewsFromSteam } from './steam-news'
  */
 
 const MAX_RETRIES = 3
+const FORCE_RESEED = process.env.FORCE_RESEED_NEWS === 'true'
 
 export async function seedNewsIfEmpty(payload: Payload, attempt = 0): Promise<void> {
   try {
     const { totalDocs } = await payload.count({ collection: 'news' })
-    if (totalDocs > 0) return // already seeded — nothing to do
 
-    payload.logger.info('🌱  Seeding news collection…')
+    if (totalDocs > 0 && !FORCE_RESEED) return // already seeded — nothing to do
 
-    // 1. Static welcome notice (always first)
-    for (const article of NEWS_SEED) {
-      // The seed data is runtime-compatible but the strict generated types require
-      // an exact direction literal — cast via unknown to satisfy the compiler.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await payload.create({ collection: 'news', data: article as unknown as any })
+    if (totalDocs === 0) {
+      payload.logger.info('🌱  Seeding news collection…')
+
+      // 1. Static welcome notice (always first)
+      for (const article of NEWS_SEED) {
+        // The seed data is runtime-compatible but the strict generated types require
+        // an exact direction literal — cast via unknown to satisfy the compiler.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        await payload.create({ collection: 'news', data: article as unknown as any })
+      }
     }
 
-    // 2. Fetch real The Isle news from Steam
+    // 2. Fetch real The Isle news from Steam (creates new or updates existing)
     await seedNewsFromSteam(payload)
 
     payload.logger.info('✅  News seed complete.')
