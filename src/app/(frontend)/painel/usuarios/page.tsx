@@ -120,7 +120,7 @@ export default async function UsuariosPage({ searchParams }: PageProps) {
 
       {/* Table */}
       <UserTable
-        users={users as UserRow[]}
+        users={users.map((u) => ({ ...u, createdAt: u.createdAt.toISOString() }))}
         currentUserId={session.user.id}
       />
 
