@@ -1,9 +1,10 @@
 import React from 'react'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Users, Map, Wifi, WifiOff, ExternalLink, Shield, Calendar } from 'lucide-react'
+import { ArrowLeft, ExternalLink, Shield, Calendar } from 'lucide-react'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import { ServerLiveStatus } from '@/components/ui/ServerLiveStatus'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,13 +33,6 @@ export default async function ServerDetailPage({ params }: PageProps) {
 
   if (!server) notFound()
 
-  const isOnline = server.status === 'active'
-  const occupancyPct = server.maxPlayers > 0
-    ? Math.min(100, Math.round(((server.currentPlayers ?? 0) / server.maxPlayers) * 100))
-    : 0
-
-  const barColor = occupancyPct >= 90 ? 'bg-red-500' : occupancyPct >= 70 ? 'bg-yellow-500' : 'bg-jungle-500'
-
   return (
     <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-8">
       {/* Back */}
@@ -62,12 +56,14 @@ export default async function ServerDetailPage({ params }: PageProps) {
                   <span className="text-sm text-gray-500">
                     {REGION_FLAGS[server.region] ?? '🌎'} {server.region}
                   </span>
-                  <span className={`flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${
-                    isOnline ? 'bg-jungle-600/30 text-jungle-400' : 'bg-red-600/30 text-red-400'
-                  }`}>
-                    {isOnline ? <Wifi size={10} /> : <WifiOff size={10} />}
-                    {isOnline ? 'Online' : 'Offline'}
-                  </span>
+                  {/* Live status badge + stats rendered client-side with auto-refresh */}
+                  <ServerLiveStatus
+                    serverId={String(server.id)}
+                    initialPlayers={server.currentPlayers ?? 0}
+                    initialMaxPlayers={server.maxPlayers}
+                    initialMap={server.map ?? undefined}
+                    initialOnline={server.status === 'active'}
+                  />
                 </div>
               </div>
             </div>
@@ -75,40 +71,6 @@ export default async function ServerDetailPage({ params }: PageProps) {
             {server.description && (
               <p className="text-sm text-gray-400 leading-relaxed mb-4">{server.description}</p>
             )}
-
-            {/* Stats */}
-            <div className="grid grid-cols-2 gap-4 mb-4">
-              <div className="rounded-lg bg-charcoal-700/50 p-3">
-                <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1">
-                  <Users size={12} />
-                  Jogadores
-                </div>
-                <div className="text-lg font-bold text-white">
-                  {server.currentPlayers ?? 0}
-                  <span className="text-sm font-normal text-gray-500">/{server.maxPlayers}</span>
-                </div>
-              </div>
-              {server.map && (
-                <div className="rounded-lg bg-charcoal-700/50 p-3">
-                  <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1">
-                    <Map size={12} />
-                    Mapa Atual
-                  </div>
-                  <div className="text-sm font-semibold text-white truncate">{server.map}</div>
-                </div>
-              )}
-            </div>
-
-            {/* Occupancy bar */}
-            <div className="mb-1">
-              <div className="flex justify-between text-xs text-gray-500 mb-1.5">
-                <span>Ocupação</span>
-                <span>{occupancyPct}%</span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-charcoal-600 overflow-hidden">
-                <div className={`h-full rounded-full transition-all ${barColor}`} style={{ width: `${occupancyPct}%` }} />
-              </div>
-            </div>
           </div>
 
           {/* Rules */}

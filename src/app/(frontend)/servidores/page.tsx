@@ -56,6 +56,9 @@ export default function ServidoresPage() {
 
   useEffect(() => {
     fetchServers()
+    // Auto-refresh every 60 seconds so updated player counts appear
+    const interval = setInterval(fetchServers, 60_000)
+    return () => clearInterval(interval)
   }, [])
 
   const filtered = servers.filter((s) => {
