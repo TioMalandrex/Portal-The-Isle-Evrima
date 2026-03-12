@@ -15,6 +15,13 @@ cmds = [
   "npx prisma generate",
   # 2. Build the Next.js app (produces .next/standalone/)
   "npm run build",
+  # 3. Copy static assets into the standalone directory.
+  #    next build with output:'standalone' puts CSS/JS bundles in .next/static/ but the
+  #    standalone server (server.js) serves them from .next/standalone/.next/static/.
+  #    Without this copy every /_next/static/… request returns 404 → unstyled page.
+  "cp -r .next/static .next/standalone/.next/static",
+  # 4. Copy public/ so the standalone server can serve favicon, robots.txt, etc.
+  "cp -r public .next/standalone/public",
 ]
 
 [start]

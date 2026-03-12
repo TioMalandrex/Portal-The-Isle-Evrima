@@ -308,6 +308,13 @@ cmds = [
   "npx prisma generate",
   # 2. Compila o Next.js e gera .next/standalone/
   "npm run build",
+  # 3. Copia os bundles CSS/JS para dentro do diretório standalone.
+  #    O next build com output:'standalone' coloca os assets em .next/static/
+  #    mas o servidor standalone (server.js) serve de .next/standalone/.next/static/.
+  #    Sem esta cópia, toda requisição /_next/static/… retorna 404 → página sem CSS.
+  "cp -r .next/static .next/standalone/.next/static",
+  # 4. Copia public/ para que o servidor standalone sirva favicon, robots.txt, etc.
+  "cp -r public .next/standalone/public",
 ]
 
 [start]
@@ -315,12 +322,18 @@ cmds = [
 cmd = "sh entrypoint.sh"
 ```
 
+> ⚠️ **Os passos 3 e 4 do build são obrigatórios.** Sem eles, o servidor standalone não consegue servir os arquivos CSS/JS e a página fica completamente sem estilo.
+
+
 **Resumo das fases:**
 
 ```
 Phase 1 — setup    Node.js 20 + OpenSSL instalados via Nix
 Phase 2 — install  npm ci --legacy-peer-deps
-Phase 3 — build    npx prisma generate && npm run build
+Phase 3 — build    npx prisma generate
+                   npm run build
+                   cp -r .next/static .next/standalone/.next/static   ← CSS/JS
+                   cp -r public .next/standalone/public               ← arquivos públicos
 Phase 4 — image    Nixpacks empacota em imagem Docker (automático)
 Phase 5 — start    sh entrypoint.sh  (na hora de iniciar o container)
 ```
@@ -520,6 +533,28 @@ npm ERR! ERESOLVE unable to resolve dependency tree
 
 Já tratado pelo `nixpacks.toml` com `npm ci --legacy-peer-deps`.  
 Se ainda acontecer, verifique se o arquivo `nixpacks.toml` está na raiz do repositório e se o campo **Install Command** da Application no Coolify está **vazio** (não sobrescreva o nixpacks.toml).
+
+---
+
+### Página fica sem estilo (só texto, fundo branco)
+
+**Sintoma:** O portal carrega com fundo branco, fontes padrão do navegador e sem nenhuma cor — como se o CSS não existisse.
+
+**Causa:** O `next build` com `output: 'standalone'` coloca os bundles CSS/JS em `.next/static/`, mas o servidor standalone (`node .next/standalone/server.js`) procura esses arquivos em `.next/standalone/.next/static/`. Como a cópia não acontece automaticamente, todas as requisições `/_next/static/…` retornam 404 e o navegador não carrega o CSS.
+
+**Solução:** Verifique se o `nixpacks.toml` contém as linhas de cópia após o `npm run build`:
+
+```toml
+[phases.build]
+cmds = [
+  "npx prisma generate",
+  "npm run build",
+  "cp -r .next/static .next/standalone/.next/static",   ← obrigatório
+  "cp -r public .next/standalone/public",               ← obrigatório
+]
+```
+
+Se o `nixpacks.toml` estiver correto e o problema persistir, verifique os logs do build no Coolify — procure por erros no `cp` ou no `npm run build`. Depois faça um **Redeploy**.
 
 ---
 

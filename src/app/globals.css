@@ -1,10 +1,10 @@
+/* ─── Fonts ──────────────────────────────────────────────────────────────── */
+/* @import must come before any other rules (CSS spec). Playfair Display + Inter */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* ─── Fonts ──────────────────────────────────────────────────────────────── */
-/* Playfair Display — serif for titles */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600;700&display=swap');
 
 :root {
   --bg:          #0a0a0a;
