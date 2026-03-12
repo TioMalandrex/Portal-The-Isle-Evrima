@@ -7,6 +7,7 @@ import { Servers } from './payload/collections/Servers'
 import { ForumPosts } from './payload/collections/ForumPosts'
 import { Media } from './payload/collections/Media'
 import { seedNewsIfEmpty } from './seed'
+import { migrations } from './migrations'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -30,8 +31,13 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL,
     },
-    // Mantemos o push: true para ele criar as tabelas no banco de dados automaticamente
-    push: true, 
+    // Development: push schema changes automatically (ignored in production).
+    // Production: tables are created/updated via prodMigrations below.
+    push: true,
+    // prodMigrations: applied automatically during payload.db.connect() in production
+    // (NODE_ENV === 'production'), before onInit fires. This ensures all Payload
+    // tables exist by the time the seed runs.
+    prodMigrations: migrations,
   }),
   upload: {
     limits: {

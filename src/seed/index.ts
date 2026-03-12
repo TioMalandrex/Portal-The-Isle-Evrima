@@ -5,12 +5,18 @@ import { NEWS_SEED } from './news-data'
  * Seeds the `news` collection with pre-written articles about The Isle Evrima.
  * Safe to call on every startup — skips entirely if any news already exist.
  *
- * On the very first deployment Payload's `onInit` hook fires before the CMS
- * has finished creating its own tables (the migration runs concurrently).
- * If we hit a "relation does not exist" error we schedule a single retry
- * 5 seconds later — by then the DB sync will have completed.
+ * In production, Payload applies `prodMigrations` during `db.connect()`, which
+ * runs BEFORE `onInit` fires. Therefore, all tables should already exist by the
+ * time this function is called.
+ *
+ * The retry logic below is a safety net for unexpected edge cases (e.g. a
+ * transient DB error during the migration step). It gives up after MAX_ATTEMPTS
+ * to prevent infinite log spam.
  */
-export async function seedNewsIfEmpty(payload: Payload): Promise<void> {
+
+const MAX_RETRIES = 3
+
+export async function seedNewsIfEmpty(payload: Payload, attempt = 0): Promise<void> {
   try {
     const { totalDocs } = await payload.count({ collection: 'news' })
     if (totalDocs > 0) return // already seeded — nothing to do
@@ -18,22 +24,28 @@ export async function seedNewsIfEmpty(payload: Payload): Promise<void> {
     payload.logger.info('🌱  Seeding news collection with The Isle Evrima articles…')
 
     for (const article of NEWS_SEED) {
-      await payload.create({
-        collection: 'news',
-        data: article,
-      })
+      // The seed data is runtime-compatible but the strict generated types require
+      // an exact direction literal — cast via unknown to satisfy the compiler.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await payload.create({ collection: 'news', data: article as unknown as any })
     }
 
     payload.logger.info(`✅  Seeded ${NEWS_SEED.length} news articles successfully.`)
   } catch (err) {
     if (isUndefinedTableError(err)) {
-      // Tables haven't been created yet — Payload is still running migrations.
-      // Schedule a single retry; by that time the DB sync will be complete.
+      if (attempt >= MAX_RETRIES) {
+        payload.logger.warn(
+          `⚠️  News seed skipped: Payload tables not ready after ${MAX_RETRIES} retries. ` +
+          'Ensure DATABASE_URL is correct and that prodMigrations ran successfully.',
+        )
+        return
+      }
       payload.logger.warn(
-        '⏳  News seed deferred: database tables not ready yet. Retrying in 5 s…',
+        `⏳  News seed deferred: database tables not ready. ` +
+        `Scheduling retry ${attempt + 1} of ${MAX_RETRIES} in 5 s…`,
       )
       setTimeout(() => {
-        seedNewsIfEmpty(payload).catch((retryErr) => {
+        seedNewsIfEmpty(payload, attempt + 1).catch((retryErr) => {
           payload.logger.warn(
             { err: retryErr },
             '⚠️  News seed retry also failed — will attempt again on next startup.',
