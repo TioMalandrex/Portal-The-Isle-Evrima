@@ -15,11 +15,13 @@ export async function POST(request: NextRequest) {
   }
 
   const body = await request.json()
-  const { title, category, summary, content, slug } = body
+  const { title, category, summary, content, contentHtml, contentType, slug } = body
 
-  if (!title || !category || !summary || !content || !slug) {
+  // At least one content field must be present
+  const hasContent = content || contentHtml
+  if (!title || !category || !summary || !hasContent || !slug) {
     return NextResponse.json(
-      { error: 'Campos obrigatórios: title, category, summary, content, slug' },
+      { error: 'Campos obrigatórios: title, category, summary, content (ou contentHtml), slug' },
       { status: 400 },
     )
   }
@@ -40,6 +42,44 @@ export async function POST(request: NextRequest) {
   const canPublishDirectly = ['VERIFIED', 'MODERATOR', 'ADMIN'].includes(role)
   const approvalStatus = canPublishDirectly ? 'published' : 'pending'
 
+  // Determine the stored content type: if contentHtml is provided it takes priority
+  const resolvedContentType: 'html' | 'text' = contentType === 'html' && contentHtml ? 'html' : 'text'
+
+  // Build data for the correct content type
+  const contentData =
+    resolvedContentType === 'html'
+      ? {
+          contentType: 'html' as const,
+          contentHtml: String(contentHtml),
+        }
+      : {
+          contentType: 'text' as const,
+          // Accept either a pre-formatted Lexical JSON object (from programmatic
+          // callers) or a plain text string (from the submission form textarea).
+          content:
+            content !== null && typeof content === 'object'
+              ? content
+              : {
+                  root: {
+                    type: 'root',
+                    children: [
+                      {
+                        type: 'paragraph',
+                        version: 1,
+                        children: [{ type: 'text', text: String(content ?? ''), version: 1 }],
+                        direction: 'ltr',
+                        format: '',
+                        indent: 0,
+                      },
+                    ],
+                    direction: 'ltr',
+                    format: '',
+                    indent: 0,
+                    version: 1,
+                  },
+                },
+        }
+
   const article = await payload.create({
     collection: 'news',
     data: {
@@ -52,30 +92,7 @@ export async function POST(request: NextRequest) {
       authorId: session.user.id,
       authorName: session.user.name ?? 'Anônimo',
       authorAvatar: session.user.image ?? '',
-      // Accept either a pre-formatted Lexical JSON object (from programmatic
-      // callers) or a plain text string (from the submission form textarea).
-      content:
-        content !== null && typeof content === 'object'
-          ? content
-          : {
-              root: {
-                type: 'root',
-                children: [
-                  {
-                    type: 'paragraph',
-                    version: 1,
-                    children: [{ type: 'text', text: String(content), version: 1 }],
-                    direction: 'ltr',
-                    format: '',
-                    indent: 0,
-                  },
-                ],
-                direction: 'ltr',
-                format: '',
-                indent: 0,
-                version: 1,
-              },
-            },
+      ...contentData,
     },
   })
 

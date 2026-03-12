@@ -5,6 +5,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
    CREATE TYPE "public"."enum_payload_users_role" AS ENUM('staff', 'admin');
   CREATE TYPE "public"."enum_news_category" AS ENUM('devblog', 'patch-notes', 'community', 'portal-notice', 'guide');
   CREATE TYPE "public"."enum_news_approval_status" AS ENUM('pending', 'published', 'rejected');
+  CREATE TYPE "public"."enum_news_content_type" AS ENUM('text', 'html');
   CREATE TYPE "public"."enum_servers_region" AS ENUM('BR', 'AR', 'CL', 'MX', 'LATAM');
   CREATE TYPE "public"."enum_servers_status" AS ENUM('pending', 'active', 'offline', 'banned');
   CREATE TYPE "public"."enum_forum_posts_category" AS ENUM('geral', 'guias');
@@ -44,7 +45,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"slug" varchar NOT NULL,
   	"category" "enum_news_category" NOT NULL,
   	"summary" varchar NOT NULL,
-  	"content" jsonb NOT NULL,
+  	"content_type" "enum_news_content_type" NOT NULL DEFAULT 'text',
+  	"content_html" varchar,
+  	"content" jsonb,
   	"cover_image_id" integer,
   	"author_id" varchar,
   	"author_name" varchar,
@@ -245,6 +248,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "payload_preferences" CASCADE;
   DROP TABLE "payload_preferences_rels" CASCADE;
   DROP TABLE "payload_migrations" CASCADE;
+  DROP TYPE "public"."enum_news_content_type";
   DROP TYPE "public"."enum_payload_users_role";
   DROP TYPE "public"."enum_news_category";
   DROP TYPE "public"."enum_news_approval_status";

@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useSession, signIn } from 'next-auth/react'
-import { Newspaper, ArrowLeft, CheckCircle } from 'lucide-react'
+import { Newspaper, ArrowLeft, CheckCircle, Code2, FileText, Eye } from 'lucide-react'
 import Link from 'next/link'
 
 const CATEGORIES = [
@@ -15,16 +15,39 @@ const CATEGORIES = [
 ]
 
 type State = 'idle' | 'loading' | 'success' | 'error'
+type ContentMode = 'text' | 'html'
+type HtmlTab = 'edit' | 'preview'
+
+const HTML_PLACEHOLDER = `<h2>Título da seção</h2>
+<p>Seu texto aqui. Você pode usar <strong>negrito</strong>, <em>itálico</em> e outros elementos HTML.</p>
+
+<h3>Subtítulo</h3>
+<ul>
+  <li>Item 1</li>
+  <li>Item 2</li>
+  <li>Item 3</li>
+</ul>
+
+<blockquote>
+  Uma citação em destaque.
+</blockquote>
+
+<p>Links: <a href="https://exemplo.com" target="_blank" rel="noopener noreferrer">exemplo.com</a></p>
+`
 
 export default function SubmeterNoticiaPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
-  const [title, setTitle] = useState('')
-  const [category, setCategory] = useState('community')
-  const [summary, setSummary] = useState('')
-  const [content, setContent] = useState('')
-  const [state, setState] = useState<State>('idle')
-  const [error, setError] = useState('')
+
+  const [title, setTitle]             = useState('')
+  const [category, setCategory]       = useState('community')
+  const [summary, setSummary]         = useState('')
+  const [contentMode, setContentMode] = useState<ContentMode>('text')
+  const [content, setContent]         = useState('')
+  const [contentHtml, setContentHtml] = useState('')
+  const [htmlTab, setHtmlTab]         = useState<HtmlTab>('edit')
+  const [state, setState]             = useState<State>('idle')
+  const [error, setError]             = useState('')
 
   if (status === 'loading') {
     return (
@@ -54,44 +77,64 @@ export default function SubmeterNoticiaPage() {
           Sua notícia foi enviada para revisão. Um moderador irá analisá-la em breve.
         </p>
         <div className="flex justify-center gap-3">
-          <button onClick={() => { setState('idle'); setTitle(''); setSummary(''); setContent('') }}
-            className="btn-ghost text-sm">Enviar outra</button>
+          <button
+            onClick={() => { setState('idle'); setTitle(''); setSummary(''); setContent(''); setContentHtml('') }}
+            className="btn-ghost text-sm"
+          >
+            Enviar outra
+          </button>
           <Link href="/noticias" className="btn-primary text-sm">Ver notícias</Link>
         </div>
       </div>
     )
   }
 
-  const isVerified = session?.user?.role === 'VERIFIED' || session?.user?.role === 'ADMIN' || session?.user?.role === 'MODERATOR'
+  const isVerified =
+    session?.user?.role === 'VERIFIED' ||
+    session?.user?.role === 'ADMIN' ||
+    session?.user?.role === 'MODERATOR'
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!title.trim() || !summary.trim() || !content.trim()) {
+
+    const bodyContent = contentMode === 'html' ? contentHtml : content
+    if (!title.trim() || !summary.trim() || !bodyContent.trim()) {
       setError('Preencha todos os campos obrigatórios.')
       return
     }
     setState('loading')
     setError('')
 
-    const slug = title
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9\s-]/g, '')
-      .replace(/\s+/g, '-')
-      .slice(0, 60)
-      + '-' + Date.now().toString(36)
+    const slug =
+      title
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .slice(0, 60) +
+      '-' +
+      Date.now().toString(36)
 
     try {
+      const payload: Record<string, unknown> = { title, category, summary, slug, contentType: contentMode }
+      if (contentMode === 'html') {
+        payload.contentHtml = contentHtml
+      } else {
+        payload.content = content
+      }
+
       const res = await fetch('/api/noticias', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, category, summary, content, slug }),
+        body: JSON.stringify(payload),
       })
+
       if (!res.ok) {
         const data = await res.json()
         throw new Error(data.error ?? 'Erro ao enviar notícia')
       }
+
       const data = await res.json()
       if (isVerified && data.slug) {
         router.push(`/noticias/${data.slug}`)
@@ -105,8 +148,11 @@ export default function SubmeterNoticiaPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 sm:px-6 py-10">
-      <Link href="/noticias" className="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-stone-300 transition-colors mb-6">
+    <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      <Link
+        href="/noticias"
+        className="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-stone-300 transition-colors mb-6"
+      >
         <ArrowLeft size={14} /> Notícias
       </Link>
 
@@ -133,6 +179,7 @@ export default function SubmeterNoticiaPage() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Categoria */}
           <div>
             <label className="block text-xs font-semibold text-stone-400 uppercase tracking-wider mb-1.5">
               Categoria <span className="text-blood-500">*</span>
@@ -148,6 +195,7 @@ export default function SubmeterNoticiaPage() {
             </select>
           </div>
 
+          {/* Título */}
           <div>
             <label className="block text-xs font-semibold text-stone-400 uppercase tracking-wider mb-1.5">
               Título <span className="text-blood-500">*</span>
@@ -163,6 +211,7 @@ export default function SubmeterNoticiaPage() {
             />
           </div>
 
+          {/* Resumo */}
           <div>
             <label className="block text-xs font-semibold text-stone-400 uppercase tracking-wider mb-1.5">
               Resumo <span className="text-blood-500">*</span>
@@ -178,18 +227,124 @@ export default function SubmeterNoticiaPage() {
             />
           </div>
 
+          {/* Conteúdo com seletor de modo */}
           <div>
-            <label className="block text-xs font-semibold text-stone-400 uppercase tracking-wider mb-1.5">
-              Conteúdo <span className="text-blood-500">*</span>
-            </label>
-            <textarea
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder="Escreva o conteúdo completo da notícia aqui..."
-              rows={12}
-              className="w-full px-4 py-3 rounded-lg border border-jungle-900/50 bg-void-900 text-stone-200 text-sm placeholder-stone-700 focus:outline-none focus:border-jungle-600/60 transition-colors resize-vertical font-sans"
-              required
-            />
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-xs font-semibold text-stone-400 uppercase tracking-wider">
+                Conteúdo <span className="text-blood-500">*</span>
+              </label>
+
+              {/* Mode toggle */}
+              <div className="flex items-center rounded-lg border border-jungle-900/50 bg-void-900 overflow-hidden text-xs">
+                <button
+                  type="button"
+                  onClick={() => setContentMode('text')}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 transition-colors ${
+                    contentMode === 'text'
+                      ? 'bg-jungle-800/60 text-jungle-300'
+                      : 'text-stone-500 hover:text-stone-300'
+                  }`}
+                >
+                  <FileText size={12} />
+                  Texto
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setContentMode('html')}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 transition-colors ${
+                    contentMode === 'html'
+                      ? 'bg-jungle-800/60 text-jungle-300'
+                      : 'text-stone-500 hover:text-stone-300'
+                  }`}
+                >
+                  <Code2 size={12} />
+                  HTML
+                </button>
+              </div>
+            </div>
+
+            {/* Plain text mode */}
+            {contentMode === 'text' && (
+              <textarea
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                placeholder="Escreva o conteúdo completo da notícia aqui..."
+                rows={12}
+                className="w-full px-4 py-3 rounded-lg border border-jungle-900/50 bg-void-900 text-stone-200 text-sm placeholder-stone-700 focus:outline-none focus:border-jungle-600/60 transition-colors resize-vertical font-sans"
+                required={contentMode === 'text'}
+              />
+            )}
+
+            {/* HTML mode */}
+            {contentMode === 'html' && (
+              <div className="rounded-lg border border-jungle-900/50 overflow-hidden">
+                {/* Sub-tabs: code / preview */}
+                <div className="flex items-center border-b border-jungle-900/50 bg-void-950">
+                  <button
+                    type="button"
+                    onClick={() => setHtmlTab('edit')}
+                    className={`flex items-center gap-1.5 px-4 py-2 text-xs transition-colors border-b-2 ${
+                      htmlTab === 'edit'
+                        ? 'border-jungle-500 text-jungle-300'
+                        : 'border-transparent text-stone-500 hover:text-stone-300'
+                    }`}
+                  >
+                    <Code2 size={11} />
+                    Código HTML
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHtmlTab('preview')}
+                    className={`flex items-center gap-1.5 px-4 py-2 text-xs transition-colors border-b-2 ${
+                      htmlTab === 'preview'
+                        ? 'border-jungle-500 text-jungle-300'
+                        : 'border-transparent text-stone-500 hover:text-stone-300'
+                    }`}
+                  >
+                    <Eye size={11} />
+                    Pré-visualização
+                  </button>
+                </div>
+
+                {htmlTab === 'edit' ? (
+                  <textarea
+                    value={contentHtml}
+                    onChange={(e) => setContentHtml(e.target.value)}
+                    placeholder={HTML_PLACEHOLDER}
+                    rows={16}
+                    spellCheck={false}
+                    className="w-full px-4 py-3 bg-void-900 text-stone-200 text-sm placeholder-stone-700 focus:outline-none transition-colors resize-vertical font-mono leading-relaxed"
+                    required={contentMode === 'html'}
+                  />
+                ) : (
+                  <div className="min-h-[20rem] max-h-[40rem] overflow-y-auto p-6 bg-void-900">
+                    {contentHtml.trim() ? (
+                      <div
+                        className="isle-prose"
+                        /* Preview only — content goes through server sanitization before storage/rendering */
+                        dangerouslySetInnerHTML={{ __html: contentHtml }}
+                      />
+                    ) : (
+                      <p className="text-stone-600 text-sm italic">
+                        Nenhum conteúdo HTML para pré-visualizar.
+                        Escreva HTML na aba &quot;Código HTML&quot;.
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* Tag reference */}
+                <div className="border-t border-jungle-900/50 bg-void-950 px-4 py-2.5">
+                  <p className="text-[10px] text-stone-600 leading-relaxed">
+                    <span className="text-stone-500 font-medium">Tags suportadas:</span>{' '}
+                    {['h2', 'h3', 'p', 'strong', 'em', 'ul', 'ol', 'li', 'blockquote', 'a', 'img', 'code', 'pre', 'hr'].map((tag) => (
+                      <code key={tag} className="text-jungle-600 mr-1">&lt;{tag}&gt;</code>
+                    ))}
+                    — <code className="text-blood-500">&lt;script&gt;</code> e event handlers são removidos automaticamente.
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-2">

@@ -8,6 +8,8 @@ import { ArrowLeft, Calendar, User, Clock } from 'lucide-react'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 
+import { sanitizeHtml } from '@/lib/sanitize'
+
 type ArticleDoc = {
   title: string
   summary: string
@@ -16,6 +18,8 @@ type ArticleDoc = {
   authorName?: string
   coverImage?: unknown
   content?: unknown
+  contentType?: string
+  contentHtml?: string
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -120,7 +124,14 @@ function RichText({ content }: { content: unknown }) {
 }
 
 /** Rough reading-time estimate: ~200 words per minute. */
-function readingTimeMin(content: unknown): number {
+function readingTimeMin(article: ArticleDoc): number {
+  if (article.contentType === 'html' && article.contentHtml) {
+    // Strip tags and count words in HTML
+    const text = article.contentHtml.replace(/<[^>]+>/g, ' ')
+    const words = text.split(/\s+/).filter(Boolean).length
+    return Math.max(1, Math.round(words / 200))
+  }
+  const content = article.content
   if (!content || typeof content !== 'object') return 1
   const root = (content as Record<string, unknown>).root as Record<string, unknown> | undefined
   if (!root || !Array.isArray(root.children)) return 1
@@ -162,7 +173,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
 
   const catLabel = CATEGORY_LABELS[article.category] ?? article.category
   const catBadge = CATEGORY_BADGE[article.category] ?? 'badge-jungle'
-  const readTime = readingTimeMin(article.content)
+  const readTime = readingTimeMin(article)
 
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
@@ -232,7 +243,14 @@ export default async function NewsArticlePage({ params }: PageProps) {
         </div>
 
         {/* Body */}
-        <RichText content={article.content} />
+        {article.contentType === 'html' && article.contentHtml ? (
+          <div
+            className="isle-prose"
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(article.contentHtml) }}
+          />
+        ) : (
+          <RichText content={article.content} />
+        )}
       </article>
     </div>
   )

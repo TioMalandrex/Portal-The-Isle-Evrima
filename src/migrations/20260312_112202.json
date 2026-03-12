@@ -343,11 +343,24 @@
           "primaryKey": false,
           "notNull": true
         },
+        "content_type": {
+          "name": "content_type",
+          "type": "enum_news_content_type",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "text"
+        },
+        "content_html": {
+          "name": "content_html",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "content": {
           "name": "content",
           "type": "jsonb",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "cover_image_id": {
           "name": "cover_image_id",
@@ -1839,6 +1852,14 @@
       "values": [
         "geral",
         "guias"
+      ]
+    },
+    "public.enum_news_content_type": {
+      "name": "enum_news_content_type",
+      "schema": "public",
+      "values": [
+        "text",
+        "html"
       ]
     }
   },
