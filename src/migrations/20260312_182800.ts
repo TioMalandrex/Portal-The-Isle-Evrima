@@ -2,7 +2,11 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
 export async function up({ db }: MigrateUpArgs): Promise<void> {
   // Recreate the forum_posts category enum with the new values.
-  // This approach works on all PostgreSQL versions and inside transactions.
+  // We must DROP DEFAULT before ALTER COLUMN ... TYPE because PostgreSQL
+  // cannot cast an existing column default of the old enum type automatically.
+  await db.execute(sql`
+    ALTER TABLE "forum_posts" ALTER COLUMN "category" DROP DEFAULT;
+  `)
   await db.execute(sql`
     ALTER TYPE "public"."enum_forum_posts_category" RENAME TO "enum_forum_posts_category_old";
   `)
@@ -13,6 +17,10 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
     ALTER TABLE "forum_posts"
       ALTER COLUMN "category" TYPE "public"."enum_forum_posts_category"
       USING category::text::"public"."enum_forum_posts_category";
+  `)
+  await db.execute(sql`
+    ALTER TABLE "forum_posts"
+      ALTER COLUMN "category" SET DEFAULT 'geral'::"public"."enum_forum_posts_category";
   `)
   await db.execute(sql`
     DROP TYPE "public"."enum_forum_posts_category_old";
@@ -43,6 +51,10 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`DROP TABLE IF EXISTS "forum_replies";`)
 
   // Revert the category enum to only the original two values.
+  // Drop default before ALTER COLUMN ... TYPE for the same reason as in `up`.
+  await db.execute(sql`
+    ALTER TABLE "forum_posts" ALTER COLUMN "category" DROP DEFAULT;
+  `)
   await db.execute(sql`
     ALTER TYPE "public"."enum_forum_posts_category" RENAME TO "enum_forum_posts_category_old";
   `)
@@ -56,6 +68,10 @@ export async function down({ db }: MigrateDownArgs): Promise<void> {
         WHEN category::text IN ('geral', 'guias') THEN category::text
         ELSE 'geral'
       END::"public"."enum_forum_posts_category";
+  `)
+  await db.execute(sql`
+    ALTER TABLE "forum_posts"
+      ALTER COLUMN "category" SET DEFAULT 'geral'::"public"."enum_forum_posts_category";
   `)
   await db.execute(sql`
     DROP TYPE "public"."enum_forum_posts_category_old";
