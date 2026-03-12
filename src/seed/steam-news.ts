@@ -461,14 +461,16 @@ export async function seedNewsFromSteam(payload: Payload): Promise<void> {
       ? `${item.author} (trad. Portal LATAM)`
       : 'Equipe The Isle (trad. Portal LATAM)'
 
-    const articleData = {
+    // Content fields shared between create and update.
+    // approvalStatus is intentionally NOT included here so that FORCE_RESEED
+    // updates preserve any moderation decision already made by an admin.
+    const contentData = {
       title: translatedTitle,
       slug,
       category,
       summary,
       content: nodesToLexical(translatedNodes),
       authorName,
-      approvalStatus: 'published' as const,
       publishedAt: new Date(item.date * 1000).toISOString(),
       tags: [{ tag: 'the-isle' }, { tag: category }],
     }
@@ -483,24 +485,30 @@ export async function seedNewsFromSteam(payload: Payload): Promise<void> {
 
       if (existing.totalDocs > 0) {
         if (FORCE_RESEED) {
-          // Re-translate and reformat the existing article in-place
+          // Re-translate and reformat the existing article in-place.
+          // approvalStatus is preserved so we don't undo a moderator's decision.
           await payload.update({
             collection: 'news',
             id: existing.docs[0].id,
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            data: articleData as unknown as any,
+            data: contentData as unknown as any,
           })
           updated++
-          payload.logger.info(`  ↻ "${translatedTitle}" (updated)`)
+          payload.logger.info(`  ↻ "${translatedTitle}" (updated, status preserved)`)
         }
         // else: silently skip duplicate
         continue
       }
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await payload.create({ collection: 'news', data: articleData as unknown as any })
+      // New articles are imported as 'pending' so a moderator can review and
+      // edit the translation before the article goes live.
+      await payload.create({
+        collection: 'news',
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        data: { ...contentData, approvalStatus: 'pending' } as unknown as any,
+      })
       seeded++
-      payload.logger.info(`  ✓ "${translatedTitle}"`)
+      payload.logger.info(`  ✓ "${translatedTitle}" (pending review)`)
     } catch (itemErr: unknown) {
       const msg = itemErr instanceof Error ? itemErr.message : String(itemErr)
       // Silently skip duplicate-key errors (article already exists from a previous deploy)
@@ -515,7 +523,7 @@ export async function seedNewsFromSteam(payload: Payload): Promise<void> {
   }
 
   const summary = FORCE_RESEED
-    ? `✅  Steam news: ${seeded} inserted, ${updated} updated.`
-    : `✅  Seeded ${seeded} translated news articles from Steam.`
+    ? `✅  Steam news: ${seeded} inserted (pending), ${updated} updated (status preserved).`
+    : `✅  Imported ${seeded} Steam news articles as pending (awaiting moderation).`
   payload.logger.info(summary)
 }
