@@ -10,11 +10,13 @@ import { seedNewsIfEmpty } from './seed'
 import { migrations } from './migrations'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import sharp from 'sharp'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export default buildConfig({
+  sharp,
   admin: {
     user: PayloadUsers.slug,
     meta: {
