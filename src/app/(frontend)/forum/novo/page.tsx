@@ -7,8 +7,11 @@ import { PenSquare, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 
 const CATEGORIES = [
-  { value: 'geral', label: '💬 Discussão Geral' },
-  { value: 'guias', label: '📖 Dicas & Guias' },
+  { value: 'geral',        label: '💬 Discussão Geral' },
+  { value: 'guias',        label: '📖 Dicas & Guias' },
+  { value: 'bugs',         label: '🐛 Bugs & Problemas' },
+  { value: 'clans',        label: '🦕 Clãs & Grupos' },
+  { value: 'apresentacao', label: '👋 Apresentações' },
 ]
 
 export default function NovoTopicoPage() {
@@ -99,7 +102,7 @@ export default function NovoTopicoPage() {
             <label className="block text-xs font-semibold text-stone-400 uppercase tracking-wider mb-1.5">
               Categoria
             </label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {CATEGORIES.map((cat) => (
                 <button
                   key={cat.value}

@@ -5,6 +5,7 @@ import { PayloadUsers } from './payload/collections/Users'
 import { News } from './payload/collections/News'
 import { Servers } from './payload/collections/Servers'
 import { ForumPosts } from './payload/collections/ForumPosts'
+import { ForumReplies } from './payload/collections/ForumReplies'
 import { Media } from './payload/collections/Media'
 import { seedNewsIfEmpty } from './seed'
 import { migrations } from './migrations'
@@ -24,7 +25,7 @@ export default buildConfig({
     },
   },
   editor: lexicalEditor({}),
-  collections: [PayloadUsers, News, Servers, ForumPosts, Media],
+  collections: [PayloadUsers, News, Servers, ForumPosts, ForumReplies, Media],
   secret: process.env.PAYLOAD_SECRET ?? 'payload-secret-change-me',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

@@ -43,6 +43,9 @@ export const ForumPosts: CollectionConfig = {
       options: [
         { label: '💬 Discussão Geral', value: 'geral' },
         { label: '📖 Dicas & Guias', value: 'guias' },
+        { label: '🐛 Bugs & Problemas', value: 'bugs' },
+        { label: '🦕 Clãs & Grupos', value: 'clans' },
+        { label: '👋 Apresentações', value: 'apresentacao' },
       ],
     },
     {

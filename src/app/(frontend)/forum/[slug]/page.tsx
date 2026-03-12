@@ -7,6 +7,8 @@ import Image from 'next/image'
 import { ArrowLeft, Eye, Lock, Pin, MessageSquare } from 'lucide-react'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import ReplyForm, { type Reply } from '@/components/forum/ReplyForm'
+import ViewTracker from '@/components/forum/ViewTracker'
 
 type ForumPost = {
   title: string
@@ -15,14 +17,19 @@ type ForumPost = {
   authorAvatar?: string
   createdAt: string
   viewCount?: number
+  replyCount?: number
   isPinned?: boolean
   isLocked?: boolean
   content?: unknown
+  slug?: string
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
-  geral:  '💬 Discussão Geral',
-  guias:  '📖 Dicas & Guias',
+  geral:        '💬 Discussão Geral',
+  guias:        '📖 Dicas & Guias',
+  bugs:         '🐛 Bugs & Problemas',
+  clans:        '🦕 Clãs & Grupos',
+  apresentacao: '👋 Apresentações',
 }
 
 interface PageProps {
@@ -32,15 +39,27 @@ interface PageProps {
 export default async function ForumPostPage({ params }: PageProps) {
   const { slug } = await params
   let post: ForumPost | null = null
+  let initialReplies: Reply[] = []
 
   try {
     const payload = await getPayload({ config: configPromise })
-    const { docs } = await payload.find({
-      collection: 'forum-posts',
-      where: { slug: { equals: slug } },
-      limit: 1,
-    })
-    post = docs[0] as unknown as ForumPost | null
+
+    const [postResult, repliesResult] = await Promise.all([
+      payload.find({
+        collection: 'forum-posts',
+        where: { slug: { equals: slug } },
+        limit: 1,
+      }),
+      payload.find({
+        collection: 'forum-replies',
+        where: { postId: { equals: slug } },
+        sort: 'createdAt',
+        limit: 200,
+      }),
+    ])
+
+    post = postResult.docs[0] as unknown as ForumPost | null
+    initialReplies = repliesResult.docs as unknown as Reply[]
   } catch {
     notFound()
   }
@@ -69,6 +88,9 @@ export default async function ForumPostPage({ params }: PageProps) {
 
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
+      {/* Silently increment view count on client */}
+      <ViewTracker slug={slug} />
+
       {/* Back */}
       <Link href="/forum" className="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-stone-300 transition-colors mb-6">
         <ArrowLeft size={14} /> Fórum
@@ -110,8 +132,13 @@ export default async function ForumPostPage({ params }: PageProps) {
             <div className="text-sm font-medium text-stone-300">{post.authorName ?? 'Anônimo'}</div>
             <div className="text-[10px] text-stone-600">{date}</div>
           </div>
-          <div className="ml-auto flex items-center gap-1 text-[10px] text-stone-600">
-            <Eye size={10} /> {post.viewCount ?? 0} visualizações
+          <div className="ml-auto flex items-center gap-3 text-[10px] text-stone-600">
+            <span className="flex items-center gap-1">
+              <Eye size={10} /> {post.viewCount ?? 0}
+            </span>
+            <span className="flex items-center gap-1">
+              <MessageSquare size={10} /> {post.replyCount ?? initialReplies.length}
+            </span>
           </div>
         </div>
 
@@ -121,23 +148,13 @@ export default async function ForumPostPage({ params }: PageProps) {
         </div>
       </article>
 
-      {/* Locked notice */}
-      {post.isLocked && (
-        <div className="mt-4 px-5 py-4 rounded-xl border border-blood-800/40 bg-blood-900/20 flex items-center gap-3">
-          <Lock size={14} className="text-blood-500 shrink-0" />
-          <p className="text-sm text-stone-500">Este tópico está fechado para novas respostas.</p>
-        </div>
-      )}
-
-      {/* Reply placeholder (Phase 2) */}
-      {!post.isLocked && (
-        <div className="mt-6 card p-5">
-          <h3 className="text-sm font-semibold text-stone-400 flex items-center gap-2 mb-3">
-            <MessageSquare size={14} className="text-jungle-400" /> Respostas
-          </h3>
-          <p className="text-xs text-stone-600">Sistema de respostas em breve. Participe do Discord enquanto isso!</p>
-        </div>
-      )}
+      {/* Reply section */}
+      <ReplyForm
+        slug={slug}
+        isLocked={post.isLocked ?? false}
+        initialReplies={initialReplies}
+      />
     </div>
   )
 }
+
