@@ -1,8 +1,15 @@
 import type { Payload } from 'payload'
 import { NEWS_SEED } from './news-data'
+import { seedNewsFromSteam } from './steam-news'
 
 /**
- * Seeds the `news` collection with pre-written articles about The Isle Evrima.
+ * Seeds the `news` collection on first startup.
+ *
+ * Seeding order:
+ *  1. Portal welcome notice (static, always seeded first).
+ *  2. Real The Isle news fetched from the Steam GetNewsForApp API
+ *     (App ID 376210 by default; override via the STEAM_APP_ID env var).
+ *
  * Safe to call on every startup — skips entirely if any news already exist.
  *
  * In production, Payload applies `prodMigrations` during `db.connect()`, which
@@ -21,8 +28,9 @@ export async function seedNewsIfEmpty(payload: Payload, attempt = 0): Promise<vo
     const { totalDocs } = await payload.count({ collection: 'news' })
     if (totalDocs > 0) return // already seeded — nothing to do
 
-    payload.logger.info('🌱  Seeding news collection with The Isle Evrima articles…')
+    payload.logger.info('🌱  Seeding news collection…')
 
+    // 1. Static welcome notice (always first)
     for (const article of NEWS_SEED) {
       // The seed data is runtime-compatible but the strict generated types require
       // an exact direction literal — cast via unknown to satisfy the compiler.
@@ -30,7 +38,10 @@ export async function seedNewsIfEmpty(payload: Payload, attempt = 0): Promise<vo
       await payload.create({ collection: 'news', data: article as unknown as any })
     }
 
-    payload.logger.info(`✅  Seeded ${NEWS_SEED.length} news articles successfully.`)
+    // 2. Fetch real The Isle news from Steam
+    await seedNewsFromSteam(payload)
+
+    payload.logger.info('✅  News seed complete.')
   } catch (err) {
     if (isUndefinedTableError(err)) {
       if (attempt >= MAX_RETRIES) {
