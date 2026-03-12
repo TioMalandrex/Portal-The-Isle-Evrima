@@ -7,7 +7,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
-import { Shield, CheckCircle, Clock } from 'lucide-react'
+import { Shield, CheckCircle, Clock, Users } from 'lucide-react'
 import { PainelActions } from '@/components/painel/PainelActions'
 
 type NewsDoc = {
@@ -57,12 +57,31 @@ export default async function PainelPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-10">
-      <div className="flex items-center gap-3 mb-8">
+      <div className="flex items-center gap-3 mb-6">
         <Shield size={22} className="text-amber-500" />
         <div>
           <h1 className="font-serif text-2xl text-stone-100">Painel de Moderação</h1>
           <p className="text-sm text-stone-500">Gerencie notícias pendentes e conteúdo do portal</p>
         </div>
+      </div>
+
+      {/* Tab navigation */}
+      <div className="flex items-center gap-1 mb-8 border-b border-jungle-900/40">
+        <Link
+          href="/painel"
+          className="px-4 py-2 text-sm text-amber-400 border-b-2 border-amber-500 font-medium"
+        >
+          Notícias Pendentes
+        </Link>
+        {role === 'ADMIN' && (
+          <Link
+            href="/painel/usuarios"
+            className="px-4 py-2 text-sm text-stone-400 hover:text-stone-200 transition-colors flex items-center gap-1.5"
+          >
+            <Users size={13} />
+            Usuários
+          </Link>
+        )}
       </div>
 
       {/* Pending news */}
