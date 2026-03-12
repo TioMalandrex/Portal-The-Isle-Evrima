@@ -32,6 +32,14 @@ type NewsDoc = {
   coverImage?: unknown
 }
 
+/** Extract the cover-image URL from a Payload media field. */
+function coverUrl(item: NewsDoc): string | undefined {
+  if (item.coverImage && typeof item.coverImage === 'object' && 'url' in item.coverImage) {
+    return (item.coverImage as { url?: string }).url
+  }
+  return undefined
+}
+
 export default async function NoticiasPage({ searchParams }: PageProps) {
   const { categoria } = await searchParams
 
@@ -53,6 +61,10 @@ export default async function NoticiasPage({ searchParams }: PageProps) {
   } catch {
     news = []
   }
+
+  const [featured, ...rest] = news
+  const secondary = rest.slice(0, 2)
+  const compact   = rest.slice(2)
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10">
@@ -98,24 +110,69 @@ export default async function NoticiasPage({ searchParams }: PageProps) {
           <Link href="/noticias/submeter" className="btn-primary text-xs">Submeter notícia</Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {news.map((item) => (
-            <NewsCard
-              key={String(item.id)}
-              slug={item.slug}
-              title={item.title}
-              summary={item.summary}
-              category={item.category}
-              publishedAt={item.publishedAt}
-              authorName={item.authorName}
-              coverImageUrl={
-                item.coverImage && typeof item.coverImage === 'object' && 'url' in item.coverImage
-                  ? (item.coverImage as { url?: string }).url
-                  : undefined
-              }
-            />
-          ))}
-        </div>
+        <>
+          {/* ── Featured article (index 0) ── */}
+          {featured && (
+            <div className="mb-6">
+              <NewsCard
+                variant="featured"
+                slug={featured.slug}
+                title={featured.title}
+                summary={featured.summary}
+                category={featured.category}
+                publishedAt={featured.publishedAt}
+                authorName={featured.authorName}
+                coverImageUrl={coverUrl(featured)}
+              />
+            </div>
+          )}
+
+          {/* ── Secondary articles (index 1–2) ── */}
+          {secondary.length > 0 && (
+            <div className={`grid gap-5 mb-6 ${secondary.length === 1 ? 'grid-cols-1 max-w-lg' : 'grid-cols-1 sm:grid-cols-2'}`}>
+              {secondary.map((item) => (
+                <NewsCard
+                  key={String(item.id)}
+                  variant="secondary"
+                  slug={item.slug}
+                  title={item.title}
+                  summary={item.summary}
+                  category={item.category}
+                  publishedAt={item.publishedAt}
+                  authorName={item.authorName}
+                  coverImageUrl={coverUrl(item)}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* ── Remaining compact grid (index 3+) ── */}
+          {compact.length > 0 && (
+            <>
+              {/* section divider */}
+              <div className="flex items-center gap-3 mb-6">
+                <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-stone-600">
+                  Mais notícias
+                </span>
+                <div className="flex-1 border-t border-jungle-900/40" />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {compact.map((item) => (
+                  <NewsCard
+                    key={String(item.id)}
+                    slug={item.slug}
+                    title={item.title}
+                    summary={item.summary}
+                    category={item.category}
+                    publishedAt={item.publishedAt}
+                    authorName={item.authorName}
+                    coverImageUrl={coverUrl(item)}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </>
       )}
     </div>
   )
