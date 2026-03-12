@@ -56,6 +56,8 @@ const config: Config = {
           700: '#6a1a1a',
           600: '#8b2020',
           500: '#a83030',
+          400: '#c05050',
+          300: '#d97070',
         },
         // Neutral gray
         stone: {
