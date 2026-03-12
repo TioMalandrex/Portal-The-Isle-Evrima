@@ -3,26 +3,64 @@ import { after } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { queryServer } from '@/lib/gamedig'
-import { cacheSet, SERVER_STATUS_KEY, SERVER_STATUS_TTL } from '@/lib/redis'
+import { cacheSet, cacheGetMany, SERVER_STATUS_KEY, SERVER_STATUS_TTL } from '@/lib/redis'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 
 /** How many seconds until a server's status is considered stale and needs a live refresh */
 const STALE_THRESHOLD_SECONDS = 120
 
-/** GET /api/servidores — List all active servers, triggering background status refresh for stale ones */
+interface CachedStatus {
+  online: boolean
+  players: number
+  maxPlayers: number
+  ping: number
+  map: string
+}
+
+/** GET /api/servidores — List all registered servers, merging live status from Redis cache */
 export async function GET() {
   const payload = await getPayload({ config: configPromise })
 
+  // Fetch all non-banned servers — including offline ones so they remain visible
   const { docs } = await payload.find({
     collection: 'servers',
     where: {
       status: {
-        in: ['active', 'pending'],
+        in: ['active', 'pending', 'offline'],
       },
     },
     sort: '-isFeatured',
     limit: 100,
+  })
+
+  // Bulk-fetch cached statuses from Redis in one round-trip
+  const cacheKeys = docs.map((s) => SERVER_STATUS_KEY(String(s.id)))
+  const cachedStatuses = await cacheGetMany<CachedStatus>(cacheKeys)
+
+  // Merge cache data into each server's record so callers get fresh player counts
+  const servers = docs.map((server, i) => {
+    const cached = cachedStatuses[i]
+    if (!cached) return server
+
+    // Decide the display status based on cache:
+    // - 'pending' can only move to 'active' (never force it to 'offline' from cache alone)
+    // - 'active' / 'offline' follow the live result
+    const mergedStatus =
+      server.status === 'pending'
+        ? cached.online
+          ? 'active'
+          : 'pending'
+        : cached.online
+          ? 'active'
+          : 'offline'
+
+    return {
+      ...server,
+      currentPlayers: cached.players,
+      map: cached.map || server.map,
+      status: mergedStatus,
+    }
   })
 
   // Identify servers whose status is stale (not checked recently)
@@ -40,12 +78,21 @@ export async function GET() {
         staleServers.map(async (server) => {
           const id = String(server.id)
           const status = await queryServer(server.ip, server.port)
+
+          // Only promote pending→active; never demote pending→offline.
+          // active and offline transition freely based on live query.
+          const newStatus = status.online
+            ? 'active'
+            : server.status === 'pending'
+              ? 'pending'
+              : 'offline'
+
           await refreshPayload.update({
             collection: 'servers',
             id,
             data: {
               currentPlayers: status.players,
-              status: status.online ? 'active' : 'offline',
+              status: newStatus,
               map: status.map || server.map,
               lastCheckedAt: new Date().toISOString(),
             },
@@ -66,7 +113,7 @@ export async function GET() {
     })
   }
 
-  return NextResponse.json({ servers: docs })
+  return NextResponse.json({ servers })
 }
 
 /** POST /api/servidores — Register a new server */

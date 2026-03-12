@@ -27,6 +27,21 @@ export async function cacheGet<T>(key: string): Promise<T | null> {
   }
 }
 
+/** Retrieve multiple cached values in a single Redis round-trip */
+export async function cacheGetMany<T>(keys: string[]): Promise<(T | null)[]> {
+  if (keys.length === 0) return []
+  const client = getRedisClient()
+  const raws = await client.mget(...keys)
+  return raws.map((raw) => {
+    if (!raw) return null
+    try {
+      return JSON.parse(raw) as T
+    } catch {
+      return null
+    }
+  })
+}
+
 /** Delete a cached value */
 export async function cacheDel(key: string): Promise<void> {
   const client = getRedisClient()
