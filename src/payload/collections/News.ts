@@ -9,20 +9,21 @@ export const News: CollectionConfig = {
   },
   access: {
     read: ({ req }) => {
-      // Public can read published articles
-      // Staff/admin/moderators can read all
+      // Public can read published articles.
+      // Payload-native users (staff/admin) and frontend moderators/admins can read all
+      // (including pending and rejected), so the Payload admin panel works correctly.
       const user = req.user as { role?: string } | null
-      if (user && ['MODERATOR', 'ADMIN', 'VERIFIED'].includes(user.role ?? '')) return true
+      if (user && ['staff', 'admin', 'MODERATOR', 'ADMIN', 'VERIFIED'].includes(user.role ?? '')) return true
       return { approvalStatus: { equals: 'published' } }
     },
     create: () => true, // anyone can submit
     update: ({ req }) => {
       const user = req.user as { role?: string } | null
-      return ['MODERATOR', 'ADMIN'].includes(user?.role ?? '')
+      return ['staff', 'admin', 'MODERATOR', 'ADMIN'].includes(user?.role ?? '')
     },
     delete: ({ req }) => {
       const user = req.user as { role?: string } | null
-      return user?.role === 'ADMIN'
+      return ['admin', 'ADMIN'].includes(user?.role ?? '')
     },
   },
   fields: [
