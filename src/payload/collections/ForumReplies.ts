@@ -5,6 +5,7 @@ export const ForumReplies: CollectionConfig = {
   admin: {
     useAsTitle: 'authorName',
     defaultColumns: ['postId', 'authorName', 'createdAt'],
+    group: 'Fórum',
   },
   access: {
     read: () => true,

@@ -22,6 +22,8 @@ import { UnderlineFeatureClient } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient } from '@payloadcms/richtext-lexical/client'
 import { CollectionCards } from '@payloadcms/next/rsc'
+import { DashboardView } from '@/app/(payload)/admin/views/DashboardView'
+import { Logo, Icon } from '@/app/(payload)/admin/components/Logo'
 import type { ImportMap } from 'payload'
 
 export const importMap: ImportMap = {
@@ -49,4 +51,7 @@ export const importMap: ImportMap = {
   '@payloadcms/richtext-lexical/client#BoldFeatureClient': BoldFeatureClient,
   '@payloadcms/richtext-lexical/client#ItalicFeatureClient': ItalicFeatureClient,
   '@payloadcms/next/rsc#CollectionCards': CollectionCards,
+  '@/app/(payload)/admin/views/DashboardView#DashboardView': DashboardView,
+  '@/app/(payload)/admin/components/Logo#Logo': Logo,
+  '@/app/(payload)/admin/components/Logo#Icon': Icon,
 }

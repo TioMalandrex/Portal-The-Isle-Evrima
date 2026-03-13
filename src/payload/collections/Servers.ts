@@ -5,6 +5,7 @@ export const Servers: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'region', 'status', 'ip', 'port'],
+    group: 'Servidores',
   },
   access: {
     read: () => true,

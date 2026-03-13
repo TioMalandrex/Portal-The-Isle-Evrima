@@ -6,6 +6,7 @@ export const News: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'approvalStatus', 'publishedAt'],
+    group: 'Conteúdo',
   },
   access: {
     read: ({ req }) => {

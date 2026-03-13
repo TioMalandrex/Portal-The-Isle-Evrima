@@ -5,6 +5,7 @@ export const ForumPosts: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'authorName', 'createdAt', 'isPinned'],
+    group: 'Fórum',
   },
   access: {
     read: () => true, // visitors can read

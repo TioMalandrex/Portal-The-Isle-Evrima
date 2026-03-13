@@ -23,6 +23,17 @@ export default buildConfig({
     meta: {
       titleSuffix: '— Portal The Isle LATAM',
     },
+    components: {
+      graphics: {
+        Logo: '@/app/(payload)/admin/components/Logo#Logo',
+        Icon: '@/app/(payload)/admin/components/Logo#Icon',
+      },
+      views: {
+        Dashboard: {
+          Component: '@/app/(payload)/admin/views/DashboardView#DashboardView',
+        },
+      },
+    },
   },
   editor: lexicalEditor({}),
   collections: [PayloadUsers, News, Servers, ForumPosts, ForumReplies, Media],

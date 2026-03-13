@@ -12,6 +12,7 @@ export const PayloadUsers: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'email',
+    group: 'Administração',
   },
   fields: [
     {
