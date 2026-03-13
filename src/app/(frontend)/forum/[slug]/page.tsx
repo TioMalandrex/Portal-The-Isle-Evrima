@@ -55,7 +55,12 @@ export default async function ForumPostPage({ params }: PageProps) {
       }),
       payload.find({
         collection: 'forum-replies',
-        where: { postId: { equals: slug } },
+        where: {
+          and: [
+            { postId: { equals: slug } },
+            { deletedAt: { exists: false } },
+          ],
+        },
         sort: 'createdAt',
         limit: 200,
       }),
@@ -68,6 +73,8 @@ export default async function ForumPostPage({ params }: PageProps) {
   }
 
   if (!post) notFound()
+  // If the post was soft-deleted, treat as not found
+  if ((post as unknown as { deletedAt?: string | null }).deletedAt) notFound()
 
   const catLabel = CATEGORY_LABELS[post.category] ?? post.category
   const date = new Date(post.createdAt).toLocaleDateString('pt-BR', {

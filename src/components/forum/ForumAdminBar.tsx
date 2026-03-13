@@ -3,7 +3,7 @@
 import React, { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
-import { Lock, Unlock, Pin, PinOff, FolderInput, Trash2, Loader2, AlertTriangle, X, ShieldAlert, Flag } from 'lucide-react'
+import { Lock, Unlock, Pin, PinOff, FolderInput, Trash2, Loader2, AlertTriangle, X, ShieldAlert } from 'lucide-react'
 
 const CATEGORIES = [
   { value: 'geral',        label: '💬 Discussão Geral' },

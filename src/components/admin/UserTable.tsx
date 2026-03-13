@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { ChevronDown, Check, Loader2, User, ShieldAlert, ShieldCheck, Clock } from 'lucide-react'
 
 const ROLES = ['USER', 'VERIFIED', 'EDITOR', 'MODERATOR', 'ADMIN'] as const
+// EDITOR: can publish/edit news directly without forum moderation power
 type Role = (typeof ROLES)[number]
 
 const ROLE_LABEL: Record<Role, string> = {
