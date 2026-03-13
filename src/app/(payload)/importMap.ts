@@ -24,7 +24,6 @@ import { ItalicFeatureClient } from '@payloadcms/richtext-lexical/client'
 import { CollectionCards } from '@payloadcms/next/rsc'
 import { DashboardView } from '@/app/(payload)/admin/views/DashboardView'
 import { Logo, Icon } from '@/app/(payload)/admin/components/Logo'
-import { StyleProvider } from '@/app/(payload)/admin/components/StyleProvider'
 import type { ImportMap } from 'payload'
 
 export const importMap: ImportMap = {
@@ -55,5 +54,4 @@ export const importMap: ImportMap = {
   '@/app/(payload)/admin/views/DashboardView#DashboardView': DashboardView,
   '@/app/(payload)/admin/components/Logo#Logo': Logo,
   '@/app/(payload)/admin/components/Logo#Icon': Icon,
-  '@/app/(payload)/admin/components/StyleProvider#StyleProvider': StyleProvider,
 }
