@@ -4,6 +4,7 @@ import type { ServerFunctionClient } from 'payload'
 import { importMap } from '@/app/(payload)/importMap'
 import configPromise from '@payload-config'
 import '@payloadcms/next/css'
+import '@/styles/payload-theme.css'
 
 const serverFunction: ServerFunctionClient = async function (args) {
   'use server'
