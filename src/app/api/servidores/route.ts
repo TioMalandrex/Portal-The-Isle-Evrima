@@ -3,6 +3,7 @@ import { after } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { queryServer } from '@/lib/gamedig'
+import { queryServerFromGameMonitoring } from '@/lib/gamemonitoring'
 import { cacheSet, cacheGetMany, SERVER_STATUS_KEY, SERVER_STATUS_TTL } from '@/lib/redis'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
@@ -77,7 +78,9 @@ export async function GET() {
       await Promise.allSettled(
         staleServers.map(async (server) => {
           const id = String(server.id)
-          const status = await queryServer(server.ip, server.port)
+          const status = server.gamemonitoringId
+            ? await queryServerFromGameMonitoring(server.gamemonitoringId)
+            : await queryServer(server.ip, server.port)
 
           // Only promote pending→active; never demote pending→offline.
           // active and offline transition freely based on live query.
@@ -124,7 +127,7 @@ export async function POST(request: NextRequest) {
   }
 
   const body = await request.json()
-  const { name, ip, port, region, maxPlayers, description, rules, discordUrl, website } = body
+  const { name, ip, port, region, maxPlayers, description, rules, discordUrl, website, gamemonitoringId } = body
 
   if (!name || !ip || !port || !region) {
     return NextResponse.json({ error: 'Campos obrigatórios: name, ip, port, region' }, { status: 400 })
@@ -135,8 +138,16 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Porta inválida (1–65535)' }, { status: 400 })
   }
 
-  // Query server to verify it exists
-  const status = await queryServer(ip, Number(port))
+  // Validate gamemonitoringId if provided
+  const parsedGmId = gamemonitoringId ? Number(gamemonitoringId) : undefined
+  if (gamemonitoringId !== undefined && gamemonitoringId !== '' && (!parsedGmId || isNaN(parsedGmId))) {
+    return NextResponse.json({ error: 'ID do gamemonitoring.net inválido (deve ser um número)' }, { status: 400 })
+  }
+
+  // Query server to verify it exists — prefer gamemonitoring.net when ID is provided
+  const status = parsedGmId
+    ? await queryServerFromGameMonitoring(parsedGmId)
+    : await queryServer(ip, Number(port))
 
   const payload = await getPayload({ config: configPromise })
 
@@ -155,6 +166,7 @@ export async function POST(request: NextRequest) {
       rules: rules ?? '',
       discordUrl: discordUrl ?? '',
       website: website ?? '',
+      ...(parsedGmId ? { gamemonitoringId: parsedGmId } : {}),
       ownerId: session.user.id,
       ownerName: session.user.name ?? 'Desconhecido',
       lastCheckedAt: new Date().toISOString(),

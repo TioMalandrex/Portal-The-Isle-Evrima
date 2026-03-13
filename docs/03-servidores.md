@@ -14,8 +14,11 @@ flowchart TD
     D -->|Clica| E[Detalhe do Servidor]
     E -->|GET /api/servidores/:id/status| F{Redis Cache?}
     F -->|HIT 60s| G[Status em cache]
-    F -->|MISS| H[gamedig query]
-    H --> G
+    F -->|MISS| H{gamemonitoringId?}
+    H -->|Sim| I[gamemonitoring.net API]
+    H -->|Não| J[gamedig query]
+    I --> G
+    J --> G
 
     U[Usuário logado] -->|Acessa /cadastrar-servidor| I[Formulário de Cadastro]
     I -->|POST /api/servidores| J{Servidor online?}
@@ -65,7 +68,7 @@ GET /api/servidores/{id}/status
 **Fluxo de cache:**
 1. Verifica Redis com chave `server:status:{id}` (TTL: 60 segundos)
 2. Se cache válido → retorna imediatamente (campo `cached: true`)
-3. Se expirado → consulta servidor via gamedig, atualiza PostgreSQL e Redis
+3. Se expirado → consulta servidor via **gamemonitoring.net** (quando `gamemonitoringId` está definido) ou **gamedig**, atualiza PostgreSQL e Redis
 
 **Resposta:**
 ```json
@@ -131,16 +134,28 @@ GET /api/servidores/{id}/status
 | `port` | Número entre 1 e 65535 (padrão: 7777) |
 | `region` | Um de: `BR`, `AR`, `CL`, `MX`, `LATAM` |
 
+### Campo Opcional — gamemonitoring.net
+
+| Campo | Validação |
+|-------|-----------|
+| `gamemonitoringId` | ID numérico do servidor em [gamemonitoring.net](https://gamemonitoring.net) |
+
+Quando informado, o sistema usa a API `https://api.gamemonitoring.net/servers/{id}` como **fonte primária de status** (jogadores online, mapa, versão) em vez do gamedig. Útil para servidores que já estejam cadastrados no gamemonitoring.net.
+
 ### O que acontece após o cadastro
 
 ```mermaid
 flowchart LR
     A[Formulário enviado] --> B[Valida campos]
-    B --> C[Consulta servidor via gamedig]
-    C -->|Online| D[status: active\nCache criado]
-    C -->|Offline / timeout| E[status: pending\nAguarda verificação]
-    D --> F[Redireciona para /meus-servidores]
+    B --> C{gamemonitoringId?}
+    C -->|Sim| D[gamemonitoring.net API]
+    C -->|Não| E[Consulta via gamedig]
+    D --> F{Online?}
     E --> F
+    F -->|Sim| G[status: active\nCache criado]
+    F -->|Não| H[status: pending\nAguarda verificação]
+    G --> I[Redireciona para /meus-servidores]
+    H --> I
 ```
 
 ---

@@ -67,7 +67,7 @@ export const Servers: CollectionConfig = {
       name: 'map',
       type: 'text',
       admin: {
-        description: 'Current map name (filled by gamedig)',
+        description: 'Current map name (filled by gamedig or gamemonitoring.net)',
       },
     },
     {
@@ -115,6 +115,14 @@ export const Servers: CollectionConfig = {
     {
       name: 'ownerName',
       type: 'text',
+    },
+    {
+      name: 'gamemonitoringId',
+      type: 'number',
+      admin: {
+        description:
+          'ID numérico do servidor no gamemonitoring.net (ex: 10771775). Quando preenchido, este ID é usado como fonte primária de status em vez do gamedig.',
+      },
     },
     {
       name: 'lastCheckedAt',

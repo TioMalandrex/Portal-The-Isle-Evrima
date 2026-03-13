@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { queryServer } from '@/lib/gamedig'
+import { queryServerFromGameMonitoring } from '@/lib/gamemonitoring'
 import { cacheGet, cacheSet, SERVER_STATUS_KEY, SERVER_STATUS_TTL } from '@/lib/redis'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
@@ -32,7 +33,9 @@ export async function GET(
     return NextResponse.json({ error: 'Servidor não encontrado' }, { status: 404 })
   }
 
-  const status = await queryServer(server.ip, server.port)
+  const status = server.gamemonitoringId
+    ? await queryServerFromGameMonitoring(server.gamemonitoringId)
+    : await queryServer(server.ip, server.port)
 
   // Update Payload record
   await payload.update({

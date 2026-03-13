@@ -30,6 +30,7 @@ export default function CadastrarServidorPage() {
     rules: '',
     discordUrl: '',
     website: '',
+    gamemonitoringId: '',
   })
   const [submitState, setSubmitState] = useState<SubmitState>('idle')
   const [errorMsg, setErrorMsg] = useState('')
@@ -236,6 +237,29 @@ export default function CadastrarServidorPage() {
               placeholder="https://..."
               className={inputCls}
             />
+          </Field>
+
+          <Field label="ID no gamemonitoring.net (opcional)">
+            <input
+              type="number"
+              value={form.gamemonitoringId}
+              onChange={(e) => update('gamemonitoringId', e.target.value)}
+              placeholder="Ex: 10771775"
+              min={1}
+              className={inputCls}
+            />
+            <p className="mt-1 text-xs text-gray-600">
+              Encontre o ID na URL do seu servidor em{' '}
+              <a
+                href="https://gamemonitoring.net"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-jungle-400 hover:underline"
+              >
+                gamemonitoring.net
+              </a>
+              . Quando informado, o status é consultado via esta API em vez de gamedig.
+            </p>
           </Field>
         </div>
 

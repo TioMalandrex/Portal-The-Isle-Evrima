@@ -6,6 +6,20 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ---
 
+## [Unreleased]
+
+### Adicionado
+
+#### 🎮 Servidores — Integração gamemonitoring.net
+- Suporte ao **gamemonitoring.net** como fonte alternativa/primária de status de servidores
+  - Novo campo opcional `gamemonitoringId` na coleção de servidores (Payload CMS)
+  - Novo módulo `src/lib/gamemonitoring.ts` com função `queryServerFromGameMonitoring(id)`
+  - Quando `gamemonitoringId` está preenchido, o status é obtido via `https://api.gamemonitoring.net/servers/{id}` em vez do gamedig — retornando jogadores online, mapa, nome e status
+  - Lógica de fallback: se `gamemonitoringId` não estiver definido, o sistema continua usando gamedig normalmente
+  - Formulário `/cadastrar-servidor` atualizado com campo opcional de ID do gamemonitoring.net
+
+---
+
 ## [0.1.0] — 2026-03-13
 
 ### Adicionado
