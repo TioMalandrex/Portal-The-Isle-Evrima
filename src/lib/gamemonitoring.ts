@@ -18,13 +18,18 @@ interface GameMonitoringResponse {
   }
 }
 
+export interface GameMonitoringServerInfo extends ServerStatus {
+  ip: string
+  port: number
+}
+
 /**
  * Query a The Isle: Evrima server using the gamemonitoring.net API.
- * Returns live status or an offline status object on failure.
+ * Returns live status (including ip/port) or an offline status object on failure.
  */
 export async function queryServerFromGameMonitoring(
   gamemonitoringId: number | string,
-): Promise<ServerStatus> {
+): Promise<GameMonitoringServerInfo> {
   try {
     const res = await fetch(`${GAMEMONITORING_API}/${gamemonitoringId}`, {
       next: { revalidate: 0 },
@@ -45,13 +50,15 @@ export async function queryServerFromGameMonitoring(
       map: response.map ?? '',
       ping: 0,
       name: response.name ?? '',
+      ip: response.ip ?? '',
+      port: response.port ?? 0,
     }
   } catch {
     return offlineStatus()
   }
 }
 
-function offlineStatus(): ServerStatus {
+function offlineStatus(): GameMonitoringServerInfo {
   return {
     online: false,
     players: 0,
@@ -59,5 +66,7 @@ function offlineStatus(): ServerStatus {
     map: '',
     ping: 0,
     name: '',
+    ip: '',
+    port: 0,
   }
 }

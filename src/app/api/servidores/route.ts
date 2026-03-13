@@ -127,15 +127,11 @@ export async function POST(request: NextRequest) {
   }
 
   const body = await request.json()
-  const { name, ip, port, region, maxPlayers, description, rules, discordUrl, website, gamemonitoringId } = body
+  const { name, region, maxPlayers, description, rules, discordUrl, website, gamemonitoringId } = body
+  let { ip, port } = body
 
-  if (!name || !ip || !port || !region) {
-    return NextResponse.json({ error: 'Campos obrigatórios: name, ip, port, region' }, { status: 400 })
-  }
-
-  // Validate port range
-  if (port < 1 || port > 65535) {
-    return NextResponse.json({ error: 'Porta inválida (1–65535)' }, { status: 400 })
+  if (!name || !region) {
+    return NextResponse.json({ error: 'Campos obrigatórios: name, region' }, { status: 400 })
   }
 
   // Validate gamemonitoringId if provided
@@ -145,9 +141,23 @@ export async function POST(request: NextRequest) {
   }
 
   // Query server to verify it exists — prefer gamemonitoring.net when ID is provided
-  const status = parsedGmId
-    ? await queryServerFromGameMonitoring(parsedGmId)
-    : await queryServer(ip, Number(port))
+  const gmStatus = parsedGmId ? await queryServerFromGameMonitoring(parsedGmId) : null
+  const status = gmStatus ?? (await queryServer(ip, Number(port)))
+
+  // When using gamemonitoring.net integration, auto-fill ip/port from the API response
+  if (gmStatus) {
+    if (!ip) ip = gmStatus.ip
+    if (!port) port = gmStatus.port
+  }
+
+  if (!ip || !port) {
+    return NextResponse.json({ error: 'Campos obrigatórios: ip, port (ou informe o ID do gamemonitoring.net)' }, { status: 400 })
+  }
+
+  // Validate port range
+  if (Number(port) < 1 || Number(port) > 65535) {
+    return NextResponse.json({ error: 'Porta inválida (1–65535)' }, { status: 400 })
+  }
 
   const payload = await getPayload({ config: configPromise })
 
