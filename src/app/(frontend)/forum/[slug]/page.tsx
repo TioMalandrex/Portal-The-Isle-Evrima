@@ -9,10 +9,13 @@ import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import ReplyForm, { type Reply } from '@/components/forum/ReplyForm'
 import ViewTracker from '@/components/forum/ViewTracker'
+import ForumAdminBar from '@/components/forum/ForumAdminBar'
 
 type ForumPost = {
+  id: string | number
   title: string
   category: string
+  authorId?: string
   authorName?: string
   authorAvatar?: string
   createdAt: string
@@ -95,6 +98,15 @@ export default async function ForumPostPage({ params }: PageProps) {
       <Link href="/forum" className="inline-flex items-center gap-1.5 text-sm text-stone-500 hover:text-stone-300 transition-colors mb-6">
         <ArrowLeft size={14} /> Fórum
       </Link>
+
+      {/* Admin actions (only visible to MODERATOR/ADMIN) */}
+      <ForumAdminBar
+        slug={slug}
+        isLocked={post.isLocked ?? false}
+        isPinned={post.isPinned ?? false}
+        category={post.category}
+        authorId={post.authorId ?? ''}
+      />
 
       <article className="card p-6 sm:p-8">
         {/* Category + flags */}

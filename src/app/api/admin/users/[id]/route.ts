@@ -6,9 +6,13 @@ import { PrismaClient } from '@prisma/client'
 const prisma = new PrismaClient()
 
 const VALID_ROLES = ['USER', 'VERIFIED', 'MODERATOR', 'ADMIN'] as const
-type ValidRole = typeof VALID_ROLES[number]
+type ValidRole = (typeof VALID_ROLES)[number]
 
-/** PATCH /api/admin/users/[id] — Update a user's role (ADMIN only) */
+/**
+ * PATCH /api/admin/users/[id]
+ * - Change role: { role: 'ADMIN' | ... }  (ADMIN only)
+ * - Toggle forum ban: { forumBanned: true | false }  (MODERATOR or ADMIN)
+ */
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
@@ -17,39 +21,62 @@ export async function PATCH(
   if (!session?.user?.id) {
     return NextResponse.json({ error: 'Não autorizado.' }, { status: 401 })
   }
-  if (session.user.role !== 'ADMIN') {
-    return NextResponse.json({ error: 'Apenas administradores podem alterar cargos.' }, { status: 403 })
+  const actorRole = session.user.role ?? 'USER'
+  if (!['MODERATOR', 'ADMIN'].includes(actorRole)) {
+    return NextResponse.json({ error: 'Acesso negado.' }, { status: 403 })
   }
 
   const { id } = await params
   const body = await request.json()
-  const { role } = body as { role: ValidRole }
-
-  if (!VALID_ROLES.includes(role)) {
-    return NextResponse.json(
-      { error: `Cargo inválido. Use: ${VALID_ROLES.join(', ')}` },
-      { status: 400 },
-    )
-  }
-
-  // Prevent demoting yourself
-  if (id === session.user.id && role !== 'ADMIN') {
-    return NextResponse.json(
-      { error: 'Você não pode alterar o seu próprio cargo.' },
-      { status: 400 },
-    )
-  }
 
   const user = await prisma.user.findUnique({ where: { id } })
   if (!user) {
     return NextResponse.json({ error: 'Usuário não encontrado.' }, { status: 404 })
   }
 
-  const updated = await prisma.user.update({
-    where: { id },
-    data: { role },
-    select: { id: true, name: true, email: true, role: true },
-  })
+  // --- Handle role change (ADMIN only) ---
+  if ('role' in body) {
+    if (actorRole !== 'ADMIN') {
+      return NextResponse.json({ error: 'Apenas administradores podem alterar cargos.' }, { status: 403 })
+    }
+    const { role } = body as { role: ValidRole }
+    if (!VALID_ROLES.includes(role)) {
+      return NextResponse.json(
+        { error: `Cargo inválido. Use: ${VALID_ROLES.join(', ')}` },
+        { status: 400 },
+      )
+    }
+    if (id === session.user.id && role !== 'ADMIN') {
+      return NextResponse.json(
+        { error: 'Você não pode alterar o seu próprio cargo.' },
+        { status: 400 },
+      )
+    }
+    const updated = await prisma.user.update({
+      where: { id },
+      data: { role },
+      select: { id: true, name: true, email: true, role: true, forumBanned: true },
+    })
+    return NextResponse.json({ user: updated })
+  }
 
-  return NextResponse.json({ user: updated })
+  // --- Handle forum ban toggle (MODERATOR or ADMIN) ---
+  if ('forumBanned' in body) {
+    const { forumBanned } = body as { forumBanned: boolean }
+    if (typeof forumBanned !== 'boolean') {
+      return NextResponse.json({ error: 'forumBanned deve ser true ou false.' }, { status: 400 })
+    }
+    // Prevent banning yourself
+    if (id === session.user.id) {
+      return NextResponse.json({ error: 'Você não pode alterar seu próprio status.' }, { status: 400 })
+    }
+    const updated = await prisma.user.update({
+      where: { id },
+      data: { forumBanned },
+      select: { id: true, name: true, email: true, role: true, forumBanned: true },
+    })
+    return NextResponse.json({ user: updated })
+  }
+
+  return NextResponse.json({ error: 'Nenhum campo válido fornecido.' }, { status: 400 })
 }

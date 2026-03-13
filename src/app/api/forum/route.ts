@@ -3,11 +3,26 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import { PrismaClient } from '@prisma/client'
+
+const prisma = new PrismaClient()
 
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions)
   if (!session?.user?.id) {
     return NextResponse.json({ error: 'Não autorizado. Faça login com Discord.' }, { status: 401 })
+  }
+
+  // Check if user is banned from the forum
+  const dbUser = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { forumBanned: true },
+  })
+  if (dbUser?.forumBanned) {
+    return NextResponse.json(
+      { error: 'Você está impedido de criar tópicos no fórum.' },
+      { status: 403 },
+    )
   }
 
   const body = await request.json()

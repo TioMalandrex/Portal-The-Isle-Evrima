@@ -82,6 +82,13 @@ export default async function PainelPage() {
             Usuários
           </Link>
         )}
+        <Link
+          href="/painel/forum"
+          className="px-4 py-2 text-sm text-stone-400 hover:text-stone-200 transition-colors flex items-center gap-1.5"
+        >
+          <span className="text-sm">💬</span>
+          Fórum
+        </Link>
       </div>
 
       {/* Pending news */}

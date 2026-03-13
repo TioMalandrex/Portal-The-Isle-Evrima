@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import { useSession, signIn } from 'next-auth/react'
 import Image from 'next/image'
-import { MessageSquare, Send } from 'lucide-react'
+import { MessageSquare, Send, Trash2, Loader2 } from 'lucide-react'
 
 export type Reply = {
   id: string | number
@@ -28,6 +28,9 @@ export default function ReplyForm({ slug, isLocked, initialReplies }: ReplyFormP
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
+  const userRole = session?.user?.role ?? 'USER'
+  const canModerate = ['MODERATOR', 'ADMIN'].includes(userRole)
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!content.trim()) return
@@ -50,6 +53,19 @@ export default function ReplyForm({ slug, isLocked, initialReplies }: ReplyFormP
     }
   }
 
+  async function handleDeleteReply(replyId: string | number) {
+    try {
+      const res = await fetch(`/api/forum/${slug}/replies/${replyId}`, { method: 'DELETE' })
+      if (!res.ok) {
+        const data = await res.json()
+        throw new Error(data.error ?? 'Erro ao apagar comentário')
+      }
+      setReplies((prev) => prev.filter((r) => String(r.id) !== String(replyId)))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro desconhecido')
+    }
+  }
+
   return (
     <div className="mt-6">
       <h3 className="text-sm font-semibold text-stone-400 flex items-center gap-2 mb-4">
@@ -64,8 +80,20 @@ export default function ReplyForm({ slug, isLocked, initialReplies }: ReplyFormP
       {replies.length > 0 && (
         <div className="space-y-3 mb-6">
           {replies.map((reply) => (
-            <ReplyCard key={String(reply.id)} reply={reply} />
+            <ReplyCard
+              key={String(reply.id)}
+              reply={reply}
+              canDelete={canModerate}
+              onDelete={handleDeleteReply}
+            />
           ))}
+        </div>
+      )}
+
+      {/* Error */}
+      {error && (
+        <div className="mb-4 px-3 py-2 rounded-lg bg-blood-900/30 border border-blood-700/40 text-xs text-blood-400">
+          {error}
         </div>
       )}
 
@@ -88,11 +116,6 @@ export default function ReplyForm({ slug, isLocked, initialReplies }: ReplyFormP
         </div>
       ) : status === 'authenticated' ? (
         <div className="card p-4">
-          {error && (
-            <div className="mb-3 px-3 py-2 rounded bg-blood-900/30 border border-blood-700/40 text-xs text-blood-400">
-              {error}
-            </div>
-          )}
           <form onSubmit={handleSubmit} className="space-y-3">
             <div className="flex gap-3">
               <div className="w-8 h-8 rounded-full bg-jungle-900 border border-jungle-800/50 flex items-center justify-center text-xs text-jungle-300 font-bold shrink-0 uppercase mt-1">
@@ -134,7 +157,17 @@ export default function ReplyForm({ slug, isLocked, initialReplies }: ReplyFormP
   )
 }
 
-function ReplyCard({ reply }: { reply: Reply }) {
+function ReplyCard({
+  reply,
+  canDelete,
+  onDelete,
+}: {
+  reply: Reply
+  canDelete: boolean
+  onDelete: (id: string | number) => void
+}) {
+  const [deleting, setDeleting] = useState(false)
+
   const date = new Date(reply.createdAt).toLocaleDateString('pt-BR', {
     day: '2-digit',
     month: 'short',
@@ -142,6 +175,13 @@ function ReplyCard({ reply }: { reply: Reply }) {
     hour: '2-digit',
     minute: '2-digit',
   })
+
+  async function handleDelete() {
+    setDeleting(true)
+    await onDelete(reply.id)
+    setDeleting(false)
+  }
+
   return (
     <div className="card p-4 flex gap-3">
       {reply.authorAvatar ? (
@@ -161,9 +201,21 @@ function ReplyCard({ reply }: { reply: Reply }) {
         <div className="flex items-center gap-2 mb-1.5">
           <span className="text-xs font-medium text-stone-300">{reply.authorName ?? 'Anônimo'}</span>
           <span className="text-[10px] text-stone-600">{date}</span>
+          {canDelete && (
+            <button
+              onClick={handleDelete}
+              disabled={deleting}
+              className="ml-auto flex items-center gap-1 px-2 py-1 rounded-lg border border-blood-800/40 bg-blood-900/20 text-blood-400 text-[10px] hover:bg-blood-800/30 transition-colors disabled:opacity-50"
+              title="Apagar comentário"
+            >
+              {deleting ? <Loader2 size={9} className="animate-spin" /> : <Trash2 size={9} />}
+              Apagar
+            </button>
+          )}
         </div>
         <p className="text-sm text-stone-400 whitespace-pre-wrap break-words">{reply.content}</p>
       </div>
     </div>
   )
 }
+

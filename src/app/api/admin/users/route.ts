@@ -41,6 +41,7 @@ export async function GET(request: NextRequest) {
         image: true,
         username: true,
         role: true,
+        forumBanned: true,
         createdAt: true,
       },
       orderBy: { createdAt: 'desc' },

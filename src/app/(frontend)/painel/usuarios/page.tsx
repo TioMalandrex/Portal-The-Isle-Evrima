@@ -55,6 +55,7 @@ export default async function UsuariosPage({ searchParams }: PageProps) {
         image: true,
         username: true,
         role: true,
+        forumBanned: true,
         createdAt: true,
       },
       orderBy: { createdAt: 'desc' },
@@ -120,7 +121,7 @@ export default async function UsuariosPage({ searchParams }: PageProps) {
 
       {/* Table */}
       <UserTable
-        users={users.map((u) => ({ ...u, createdAt: u.createdAt.toISOString() }))}
+        users={users.map((u) => ({ ...u, forumBanned: u.forumBanned, createdAt: u.createdAt.toISOString() }))}
         currentUserId={session.user.id}
       />
 
