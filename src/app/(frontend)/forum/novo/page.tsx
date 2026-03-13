@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useSession, signIn } from 'next-auth/react'
 import { PenSquare, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
+import MarkdownEditor from '@/components/forum/MarkdownEditor'
 
 const CATEGORIES = [
   { value: 'geral',        label: '💬 Discussão Geral' },
@@ -139,14 +140,16 @@ export default function NovoTopicoPage() {
             <label className="block text-xs font-semibold text-stone-400 uppercase tracking-wider mb-1.5">
               Conteúdo <span className="text-blood-500">*</span>
             </label>
-            <textarea
+            <MarkdownEditor
               value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder="Escreva seu tópico aqui..."
-              rows={10}
-              className="w-full px-4 py-3 rounded-lg border border-jungle-900/50 bg-void-900 text-stone-200 text-sm placeholder-stone-700 focus:outline-none focus:border-jungle-600/60 transition-colors resize-vertical font-sans"
-              required
+              onChange={setContent}
+              placeholder="Escreva seu tópico aqui... Suporta **negrito**, *itálico*, `código`, > citações, listas e tabelas."
+              rows={12}
+              maxLength={10000}
             />
+            <p className="mt-1 text-[10px] text-stone-700">
+              Suporta Markdown: **negrito**, *itálico*, `código`, ## títulos, - listas, &gt; citações, | tabelas |
+            </p>
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-2">

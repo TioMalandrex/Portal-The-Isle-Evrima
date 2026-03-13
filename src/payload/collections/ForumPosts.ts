@@ -1,5 +1,4 @@
 import type { CollectionConfig } from 'payload'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
 
 export const ForumPosts: CollectionConfig = {
   slug: 'forum-posts',
@@ -50,9 +49,9 @@ export const ForumPosts: CollectionConfig = {
     },
     {
       name: 'content',
-      type: 'richText',
-      editor: lexicalEditor({}),
+      type: 'textarea',
       required: true,
+      admin: { description: 'Markdown content' },
     },
     {
       name: 'authorId',

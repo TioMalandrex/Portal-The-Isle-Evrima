@@ -10,6 +10,8 @@ import configPromise from '@payload-config'
 import ReplyForm, { type Reply } from '@/components/forum/ReplyForm'
 import ViewTracker from '@/components/forum/ViewTracker'
 import ForumAdminBar from '@/components/forum/ForumAdminBar'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 
 type ForumPost = {
   id: string | number
@@ -23,7 +25,7 @@ type ForumPost = {
   replyCount?: number
   isPinned?: boolean
   isLocked?: boolean
-  content?: unknown
+  content?: string
   slug?: string
 }
 
@@ -82,19 +84,6 @@ export default async function ForumPostPage({ params }: PageProps) {
     month: 'long',
     year: 'numeric',
   })
-
-  // Simple rich-text content flattener
-  function renderContent(content: unknown): string {
-    if (!content || typeof content !== 'object') return ''
-    const node = content as Record<string, unknown>
-    if (node.text) return String(node.text)
-    const children = node.children
-    if (Array.isArray(children)) return children.map(renderContent).join('\n')
-    if (node.root) return renderContent(node.root)
-    return ''
-  }
-
-  const textContent = renderContent(post.content)
 
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
@@ -162,8 +151,8 @@ export default async function ForumPostPage({ params }: PageProps) {
         </div>
 
         {/* Content */}
-        <div className="isle-prose whitespace-pre-wrap">
-          {textContent}
+        <div className="isle-prose">
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content ?? ''}</ReactMarkdown>
         </div>
       </article>
 

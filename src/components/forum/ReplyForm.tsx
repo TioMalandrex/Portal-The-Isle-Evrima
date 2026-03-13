@@ -3,7 +3,10 @@
 import React, { useState } from 'react'
 import { useSession, signIn } from 'next-auth/react'
 import Image from 'next/image'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import { MessageSquare, Send, Trash2, Loader2, Pencil, X, Flag, Check } from 'lucide-react'
+import MarkdownEditor from '@/components/forum/MarkdownEditor'
 
 export type Reply = {
   id: string | number
@@ -145,18 +148,17 @@ export default function ReplyForm({ slug, isLocked, initialReplies }: ReplyFormP
               <div className="w-8 h-8 rounded-full bg-jungle-900 border border-jungle-800/50 flex items-center justify-center text-xs text-jungle-300 font-bold shrink-0 uppercase mt-1">
                 {(session.user?.name ?? '?').charAt(0)}
               </div>
-              <textarea
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                placeholder="Escreva sua resposta..."
-                rows={3}
-                maxLength={2000}
-                className="flex-1 px-3 py-2 rounded-lg border border-jungle-900/50 bg-void-900 text-stone-200 text-sm placeholder-stone-700 focus:outline-none focus:border-jungle-600/60 transition-colors resize-none"
-                required
-              />
+              <div className="flex-1">
+                <MarkdownEditor
+                  value={content}
+                  onChange={setContent}
+                  placeholder="Escreva sua resposta... Suporta **Markdown**"
+                  rows={4}
+                  maxLength={2000}
+                />
+              </div>
             </div>
-            <div className="flex items-center justify-between pl-11">
-              <span className="text-[10px] text-stone-700">{content.length}/2000</span>
+            <div className="flex items-center justify-end pl-11">
               <button
                 type="submit"
                 disabled={submitting || !content.trim()}
@@ -332,12 +334,11 @@ function ReplyCard({
         {/* Inline edit form */}
         {editing ? (
           <div className="space-y-2 mt-1">
-            <textarea
+            <MarkdownEditor
               value={editContent}
-              onChange={(e) => setEditContent(e.target.value)}
-              rows={3}
+              onChange={setEditContent}
+              rows={4}
               maxLength={2000}
-              className="w-full px-3 py-2 rounded-lg border border-jungle-900/50 bg-void-900 text-stone-200 text-sm placeholder-stone-700 focus:outline-none focus:border-jungle-600/60 resize-none"
             />
             {editError && <p className="text-[10px] text-blood-400">{editError}</p>}
             <div className="flex items-center gap-2 justify-end">
@@ -358,7 +359,9 @@ function ReplyCard({
             </div>
           </div>
         ) : (
-          <p className="text-sm text-stone-400 whitespace-pre-wrap break-words">{reply.content}</p>
+          <div className="isle-prose text-sm">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{reply.content}</ReactMarkdown>
+          </div>
         )}
 
         {/* Report form */}

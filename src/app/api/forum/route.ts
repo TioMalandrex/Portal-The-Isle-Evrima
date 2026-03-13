@@ -56,25 +56,7 @@ export async function POST(request: NextRequest) {
       title,
       slug,
       category,
-      content: {
-        root: {
-          type: 'root',
-          children: [
-            {
-              type: 'paragraph',
-              version: 1,
-              children: [{ type: 'text', text: content, version: 1 }],
-              direction: 'ltr',
-              format: '',
-              indent: 0,
-            },
-          ],
-          direction: 'ltr',
-          format: '',
-          indent: 0,
-          version: 1,
-        },
-      },
+      content,
       authorId: session.user.id,
       authorName: session.user.name ?? 'Anônimo',
       authorAvatar: session.user.image ?? '',
