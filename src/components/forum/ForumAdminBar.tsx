@@ -3,7 +3,7 @@
 import React, { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
-import { Lock, Unlock, Pin, PinOff, FolderInput, Trash2, Loader2, AlertTriangle, X, ShieldAlert } from 'lucide-react'
+import { Lock, Unlock, Pin, PinOff, FolderInput, Trash2, Loader2, AlertTriangle, X, ShieldAlert, Flag } from 'lucide-react'
 
 const CATEGORIES = [
   { value: 'geral',        label: '💬 Discussão Geral' },
@@ -11,6 +11,15 @@ const CATEGORIES = [
   { value: 'bugs',         label: '🐛 Bugs & Problemas' },
   { value: 'clans',        label: '🦕 Clãs & Grupos' },
   { value: 'apresentacao', label: '👋 Apresentações' },
+]
+
+const BAN_DURATIONS = [
+  { label: '3 dias',  days: 3 },
+  { label: '7 dias',  days: 7 },
+  { label: '30 dias', days: 30 },
+  { label: '60 dias', days: 60 },
+  { label: '90 dias', days: 90 },
+  { label: 'Permanente', days: 0 },
 ]
 
 interface ForumAdminBarProps {
@@ -37,9 +46,13 @@ export default function ForumAdminBar({
   const [currentCategory, setCurrentCategory] = useState(category)
   const [showMoveDropdown, setShowMoveDropdown] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
-  const [showBanConfirm, setShowBanConfirm] = useState(false)
+  const [showBanModal, setShowBanModal] = useState(false)
+  const [banDays, setBanDays] = useState(7)
+  const [banReason, setBanReason] = useState('')
+  const [deleteReason, setDeleteReason] = useState('')
   const [actionLoading, setActionLoading] = useState<string | null>(null)
   const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
 
   const role = session?.user?.role ?? 'USER'
   if (!['MODERATOR', 'ADMIN'].includes(role)) return null
@@ -49,6 +62,7 @@ export default function ForumAdminBar({
   async function callTopicAction(action: string, extra?: Record<string, unknown>) {
     setActionLoading(action)
     setError('')
+    setSuccess('')
     try {
       const res = await fetch(`/api/forum/${slug}`, {
         method: 'PATCH',
@@ -89,8 +103,13 @@ export default function ForumAdminBar({
     setShowDeleteConfirm(false)
     setActionLoading('delete')
     setError('')
+    setSuccess('')
     try {
-      const res = await fetch(`/api/forum/${slug}`, { method: 'DELETE' })
+      const res = await fetch(`/api/forum/${slug}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason: deleteReason.trim() || undefined }),
+      })
       if (!res.ok) {
         const data = await res.json()
         throw new Error(data.error ?? 'Erro ao apagar tópico')
@@ -103,23 +122,42 @@ export default function ForumAdminBar({
   }
 
   async function handleBanAuthor() {
-    setShowBanConfirm(false)
+    setShowBanModal(false)
     setActionLoading('ban')
     setError('')
+    setSuccess('')
     try {
-      const res = await fetch(`/api/admin/users/${authorId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ forumBanned: true }),
-      })
-      if (!res.ok) {
-        const data = await res.json()
-        throw new Error(data.error ?? 'Erro ao banir usuário do fórum')
+      if (banDays === 0) {
+        // Permanent ban
+        const res = await fetch(`/api/admin/users/${authorId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ forumBanned: true }),
+        })
+        if (!res.ok) {
+          const data = await res.json()
+          throw new Error(data.error ?? 'Erro ao banir usuário do fórum')
+        }
+        setSuccess('Usuário banido permanentemente do fórum.')
+      } else {
+        // Temporary ban
+        const until = new Date(Date.now() + banDays * 24 * 60 * 60 * 1000).toISOString()
+        const res = await fetch(`/api/admin/users/${authorId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ bannedUntil: until, reason: banReason.trim() || undefined }),
+        })
+        if (!res.ok) {
+          const data = await res.json()
+          throw new Error(data.error ?? 'Erro ao suspender usuário do fórum')
+        }
+        setSuccess(`Usuário suspenso por ${banDays} dias.`)
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro desconhecido')
     } finally {
       setActionLoading(null)
+      setBanReason('')
     }
   }
 
@@ -209,9 +247,9 @@ export default function ForumAdminBar({
           )}
         </div>
 
-        {/* Ban author from forum */}
+        {/* Suspend/Ban author from forum */}
         <button
-          onClick={() => setShowBanConfirm(true)}
+          onClick={() => setShowBanModal(true)}
           disabled={isAnyLoading}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-700/40 bg-amber-900/20 text-amber-400 text-xs font-medium hover:bg-amber-800/30 transition-colors disabled:opacity-50"
         >
@@ -220,7 +258,7 @@ export default function ForumAdminBar({
           ) : (
             <ShieldAlert size={11} />
           )}
-          Banir do Fórum
+          Suspender do Fórum
         </button>
 
         {/* Delete Topic */}
@@ -248,6 +286,16 @@ export default function ForumAdminBar({
         </div>
       )}
 
+      {/* Success */}
+      {success && (
+        <div className="mt-2 px-3 py-2 rounded-lg bg-jungle-900/30 border border-jungle-700/40 text-xs text-jungle-400 flex items-center justify-between">
+          {success}
+          <button onClick={() => setSuccess('')} className="ml-2 shrink-0">
+            <X size={11} />
+          </button>
+        </div>
+      )}
+
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
@@ -256,14 +304,18 @@ export default function ForumAdminBar({
               <AlertTriangle size={20} className="text-blood-400 shrink-0" />
               <h2 className="font-serif text-lg text-stone-100">Apagar Tópico?</h2>
             </div>
-            <p className="text-sm text-stone-400 mb-6">
-              Esta ação é irreversível. O tópico e todas as suas respostas serão apagados permanentemente.
+            <p className="text-sm text-stone-400 mb-3">
+              O tópico e todas as suas respostas serão marcados como removidos (soft delete).
             </p>
+            <textarea
+              value={deleteReason}
+              onChange={(e) => setDeleteReason(e.target.value)}
+              placeholder="Motivo da remoção (opcional)..."
+              rows={2}
+              className="w-full px-3 py-2 rounded-lg border border-jungle-900/50 bg-void-900 text-stone-200 text-sm placeholder-stone-700 focus:outline-none focus:border-jungle-600/60 resize-none mb-4"
+            />
             <div className="flex items-center gap-3 justify-end">
-              <button
-                onClick={() => setShowDeleteConfirm(false)}
-                className="btn-ghost text-sm"
-              >
+              <button onClick={() => setShowDeleteConfirm(false)} className="btn-ghost text-sm">
                 Cancelar
               </button>
               <button
@@ -277,29 +329,56 @@ export default function ForumAdminBar({
         </div>
       )}
 
-      {/* Ban Author Confirmation Modal */}
-      {showBanConfirm && (
+      {/* Ban/Suspend Author Modal */}
+      {showBanModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
           <div className="rounded-2xl border border-jungle-800/60 bg-void-900 shadow-soft-lg p-6 max-w-sm w-full mx-4">
             <div className="flex items-center gap-3 mb-4">
               <ShieldAlert size={20} className="text-amber-400 shrink-0" />
-              <h2 className="font-serif text-lg text-stone-100">Banir Autor do Fórum?</h2>
+              <h2 className="font-serif text-lg text-stone-100">Suspender Autor do Fórum</h2>
             </div>
-            <p className="text-sm text-stone-400 mb-6">
-              O autor deste tópico ficará impedido de criar novos tópicos e responder no fórum. O ban pode ser removido pela página de usuários no painel.
+            <p className="text-sm text-stone-400 mb-4">
+              Escolha a duração da suspensão. O usuário ficará impedido de criar tópicos e responder.
             </p>
+            <div className="mb-3">
+              <label className="block text-xs text-stone-500 mb-1.5">Duração</label>
+              <div className="flex flex-wrap gap-2">
+                {BAN_DURATIONS.map((d) => (
+                  <button
+                    key={d.days}
+                    onClick={() => setBanDays(d.days)}
+                    className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
+                      banDays === d.days
+                        ? 'border-amber-500/60 bg-amber-900/40 text-amber-300'
+                        : 'border-stone-700/40 bg-stone-900/20 text-stone-400 hover:text-stone-300'
+                    }`}
+                  >
+                    {d.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="mb-4">
+              <label className="block text-xs text-stone-500 mb-1.5">Motivo (opcional)</label>
+              <input
+                type="text"
+                value={banReason}
+                onChange={(e) => setBanReason(e.target.value)}
+                placeholder="Ex: Comportamento tóxico..."
+                maxLength={200}
+                className="w-full px-3 py-2 rounded-lg border border-jungle-900/50 bg-void-900 text-stone-200 text-sm placeholder-stone-700 focus:outline-none focus:border-jungle-600/60"
+              />
+            </div>
             <div className="flex items-center gap-3 justify-end">
-              <button
-                onClick={() => setShowBanConfirm(false)}
-                className="btn-ghost text-sm"
-              >
+              <button onClick={() => setShowBanModal(false)} className="btn-ghost text-sm">
                 Cancelar
               </button>
               <button
                 onClick={handleBanAuthor}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-700/30 border border-amber-600/40 text-amber-300 text-sm font-medium hover:bg-amber-700/50 transition-colors"
               >
-                <ShieldAlert size={13} /> Banir
+                <ShieldAlert size={13} />
+                {banDays === 0 ? 'Banir Permanentemente' : `Suspender por ${banDays} dias`}
               </button>
             </div>
           </div>

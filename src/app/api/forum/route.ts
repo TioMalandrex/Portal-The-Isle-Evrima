@@ -3,9 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
-import { PrismaClient } from '@prisma/client'
-
-const prisma = new PrismaClient()
+import { checkPostRateLimit, getForumBanStatus } from '@/lib/moderation'
 
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions)
@@ -13,15 +11,22 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Não autorizado. Faça login com Discord.' }, { status: 401 })
   }
 
-  // Check if user is banned from the forum
-  const dbUser = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { forumBanned: true },
-  })
-  if (dbUser?.forumBanned) {
+  // Check if user is banned from the forum (permanent or temporary)
+  const banStatus = await getForumBanStatus(session.user.id)
+  if (banStatus) {
+    const msg =
+      banStatus.reason === 'temporary'
+        ? `Você está suspenso do fórum até ${banStatus.until.toLocaleDateString('pt-BR')}.`
+        : 'Você está impedido de criar tópicos no fórum.'
+    return NextResponse.json({ error: msg }, { status: 403 })
+  }
+
+  // Rate limit: 1 topic per 60 seconds
+  const rl = await checkPostRateLimit(session.user.id, 'topic')
+  if (!rl.allowed) {
     return NextResponse.json(
-      { error: 'Você está impedido de criar tópicos no fórum.' },
-      { status: 403 },
+      { error: `Aguarde ${rl.retryAfter}s antes de criar outro tópico.` },
+      { status: 429 },
     )
   }
 

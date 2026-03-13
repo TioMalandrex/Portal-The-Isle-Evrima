@@ -56,6 +56,7 @@ export default async function UsuariosPage({ searchParams }: PageProps) {
         username: true,
         role: true,
         forumBanned: true,
+        bannedUntil: true,
         createdAt: true,
       },
       orderBy: { createdAt: 'desc' },
@@ -121,7 +122,7 @@ export default async function UsuariosPage({ searchParams }: PageProps) {
 
       {/* Table */}
       <UserTable
-        users={users.map((u) => ({ ...u, forumBanned: u.forumBanned, createdAt: u.createdAt.toISOString() }))}
+        users={users.map((u) => ({ ...u, bannedUntil: u.bannedUntil?.toISOString() ?? null, forumBanned: u.forumBanned, createdAt: u.createdAt.toISOString() }))}
         currentUserId={session.user.id}
       />
 
@@ -158,17 +159,19 @@ export default async function UsuariosPage({ searchParams }: PageProps) {
           <Users size={12} />
           Legenda de Cargos
         </h3>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           {[
             { role: 'USER', label: 'Usuário', desc: 'Membro padrão. Pode criar tópicos e enviar notícias para aprovação.' },
             { role: 'VERIFIED', label: 'Verificado', desc: 'Membro de confiança. Notícias publicadas diretamente.' },
-            { role: 'MODERATOR', label: 'Moderador', desc: 'Pode aprovar notícias e moderar o fórum.' },
+            { role: 'EDITOR', label: 'Editor', desc: 'Publica e edita notícias diretamente. Sem poder no fórum.' },
+            { role: 'MODERATOR', label: 'Moderador', desc: 'Aprova notícias, modera fórum, suspende usuários.' },
             { role: 'ADMIN', label: 'Administrador', desc: 'Acesso completo, incluindo o CMS e gestão de usuários.' },
           ].map(({ role, label, desc }) => (
             <div key={role} className="p-3 rounded-lg bg-void-900 border border-jungle-900/30">
               <div className={`text-xs font-semibold mb-1 ${
                 role === 'USER' ? 'text-stone-400' :
                 role === 'VERIFIED' ? 'text-amber-400' :
+                role === 'EDITOR' ? 'text-sky-400' :
                 role === 'MODERATOR' ? 'text-blue-400' : 'text-blood-400'
               }`}>
                 {label}

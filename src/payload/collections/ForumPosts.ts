@@ -88,5 +88,10 @@ export const ForumPosts: CollectionConfig = {
       type: 'number',
       defaultValue: 0,
     },
+    {
+      name: 'deletedAt',
+      type: 'date',
+      admin: { description: 'Set to soft-delete this post' },
+    },
   ],
 }

@@ -3,9 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
-import { PrismaClient } from '@prisma/client'
-
-const prisma = new PrismaClient()
+import { checkPostRateLimit, getForumBanStatus } from '@/lib/moderation'
 
 interface RouteContext {
   params: Promise<{ slug: string }>
@@ -20,7 +18,12 @@ export async function GET(
     const payload = await getPayload({ config: configPromise })
     const result = await payload.find({
       collection: 'forum-replies',
-      where: { postId: { equals: slug } },
+      where: {
+        and: [
+          { postId: { equals: slug } },
+          { deletedAt: { exists: false } },
+        ],
+      },
       sort: 'createdAt',
       limit: 200,
     })
@@ -39,15 +42,22 @@ export async function POST(
     return NextResponse.json({ error: 'Não autorizado. Faça login com Discord.' }, { status: 401 })
   }
 
-  // Check if user is banned from the forum
-  const dbUser = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { forumBanned: true },
-  })
-  if (dbUser?.forumBanned) {
+  // Check if user is banned from the forum (permanent or temporary)
+  const banStatus = await getForumBanStatus(session.user.id)
+  if (banStatus) {
+    const msg =
+      banStatus.reason === 'temporary'
+        ? `Você está suspenso do fórum até ${banStatus.until.toLocaleDateString('pt-BR')}.`
+        : 'Você está impedido de responder tópicos no fórum.'
+    return NextResponse.json({ error: msg }, { status: 403 })
+  }
+
+  // Rate limit: 1 reply per 60 seconds
+  const rl = await checkPostRateLimit(session.user.id, 'reply')
+  if (!rl.allowed) {
     return NextResponse.json(
-      { error: 'Você está impedido de responder tópicos no fórum.' },
-      { status: 403 },
+      { error: `Aguarde ${rl.retryAfter}s antes de postar novamente.` },
+      { status: 429 },
     )
   }
 
@@ -64,7 +74,7 @@ export async function POST(
 
   const payload = await getPayload({ config: configPromise })
 
-  // Verify post exists and is not locked
+  // Verify post exists, is not locked, and is not deleted
   const postResult = await payload.find({
     collection: 'forum-posts',
     where: { slug: { equals: slug } },
@@ -77,8 +87,13 @@ export async function POST(
 
   const post = postResult.docs[0] as {
     isLocked?: boolean
+    deletedAt?: string | null
     id: string | number
     replyCount?: number
+  }
+
+  if (post.deletedAt) {
+    return NextResponse.json({ error: 'Este tópico foi removido.' }, { status: 404 })
   }
 
   if (post.isLocked) {

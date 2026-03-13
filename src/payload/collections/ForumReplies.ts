@@ -46,5 +46,15 @@ export const ForumReplies: CollectionConfig = {
       name: 'authorAvatar',
       type: 'text',
     },
+    {
+      name: 'editedAt',
+      type: 'date',
+      admin: { description: 'Timestamp of last edit by author' },
+    },
+    {
+      name: 'deletedAt',
+      type: 'date',
+      admin: { description: 'Set to soft-delete this reply' },
+    },
   ],
 }

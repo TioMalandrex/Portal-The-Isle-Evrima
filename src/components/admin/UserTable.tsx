@@ -3,14 +3,15 @@
 import React, { useState, useCallback } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ChevronDown, Check, Loader2, User, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { ChevronDown, Check, Loader2, User, ShieldAlert, ShieldCheck, Clock } from 'lucide-react'
 
-const ROLES = ['USER', 'VERIFIED', 'MODERATOR', 'ADMIN'] as const
+const ROLES = ['USER', 'VERIFIED', 'EDITOR', 'MODERATOR', 'ADMIN'] as const
 type Role = (typeof ROLES)[number]
 
 const ROLE_LABEL: Record<Role, string> = {
   USER: 'Usuário',
   VERIFIED: 'Verificado',
+  EDITOR: 'Editor',
   MODERATOR: 'Moderador',
   ADMIN: 'Administrador',
 }
@@ -18,6 +19,7 @@ const ROLE_LABEL: Record<Role, string> = {
 const ROLE_COLOR: Record<Role, string> = {
   USER: 'text-stone-400',
   VERIFIED: 'text-amber-400',
+  EDITOR: 'text-sky-400',
   MODERATOR: 'text-blue-400',
   ADMIN: 'text-blood-400',
 }
@@ -30,6 +32,7 @@ export type UserRow = {
   username?: string | null
   role: Role
   forumBanned: boolean
+  bannedUntil?: string | null
   createdAt: string
 }
 
@@ -96,7 +99,7 @@ function RolePicker({ userId, currentRole, isSelf }: RolePickerProps) {
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-full mt-1 w-40 rounded-xl border border-jungle-800/60 bg-void-900 shadow-soft-lg z-20 overflow-hidden">
+          <div className="absolute right-0 top-full mt-1 w-44 rounded-xl border border-jungle-800/60 bg-void-900 shadow-soft-lg z-20 overflow-hidden">
             {ROLES.map((r) => (
               <button
                 key={r}
@@ -119,52 +122,67 @@ function RolePicker({ userId, currentRole, isSelf }: RolePickerProps) {
 interface ForumBanToggleProps {
   userId: string
   isBanned: boolean
+  bannedUntil?: string | null
   isSelf: boolean
 }
 
-function ForumBanToggle({ userId, isBanned, isSelf }: ForumBanToggleProps) {
+function ForumBanToggle({ userId, isBanned, bannedUntil, isSelf }: ForumBanToggleProps) {
   const [banned, setBanned] = useState(isBanned)
+  const [tempUntil, setTempUntil] = useState(bannedUntil ?? null)
   const [loading, setLoading] = useState(false)
 
-  const handleToggle = useCallback(async () => {
+  const isCurrentlyBanned =
+    banned ||
+    (tempUntil != null && new Date(tempUntil) > new Date())
+
+  const handleUnban = useCallback(async () => {
     if (isSelf) return
     setLoading(true)
     try {
+      // Remove both permanent and temporary bans
       const res = await fetch(`/api/admin/users/${userId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ forumBanned: !banned }),
+        body: JSON.stringify({ forumBanned: false }),
       })
       if (res.ok) {
-        setBanned((v) => !v)
+        setBanned(false)
+        setTempUntil(null)
       }
     } finally {
       setLoading(false)
     }
-  }, [banned, isSelf, userId])
+  }, [isSelf, userId])
 
   if (isSelf) return null
 
+  if (isCurrentlyBanned) {
+    return (
+      <div className="flex flex-col items-end gap-0.5">
+        {tempUntil && new Date(tempUntil) > new Date() && (
+          <span className="flex items-center gap-0.5 text-[9px] text-amber-600">
+            <Clock size={8} />
+            até {new Date(tempUntil).toLocaleDateString('pt-BR')}
+          </span>
+        )}
+        <button
+          onClick={handleUnban}
+          disabled={loading}
+          title="Remover suspensão do fórum"
+          className="flex items-center gap-1 px-2 py-1 rounded-lg border border-jungle-700/40 bg-jungle-900/30 text-jungle-300 text-[10px] font-medium hover:bg-jungle-800/40 transition-colors disabled:opacity-50"
+        >
+          {loading ? <Loader2 size={9} className="animate-spin" /> : <ShieldCheck size={9} />}
+          Desbanir
+        </button>
+      </div>
+    )
+  }
+
   return (
-    <button
-      onClick={handleToggle}
-      disabled={loading}
-      title={banned ? 'Remover ban do fórum' : 'Banir do fórum'}
-      className={`flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-medium transition-colors disabled:opacity-50 ${
-        banned
-          ? 'border-jungle-700/40 bg-jungle-900/30 text-jungle-300 hover:bg-jungle-800/40'
-          : 'border-amber-800/40 bg-amber-900/20 text-amber-500 hover:bg-amber-800/30'
-      }`}
-    >
-      {loading ? (
-        <Loader2 size={9} className="animate-spin" />
-      ) : banned ? (
-        <ShieldCheck size={9} />
-      ) : (
-        <ShieldAlert size={9} />
-      )}
-      {banned ? 'Desbanir' : 'Ban Fórum'}
-    </button>
+    <span className="flex items-center gap-1 px-2 py-1 text-stone-700 text-[10px]">
+      <ShieldAlert size={9} />
+      —
+    </span>
   )
 }
 
@@ -233,6 +251,7 @@ export function UserTable({ users, currentUserId }: UserTableProps) {
               <ForumBanToggle
                 userId={user.id}
                 isBanned={user.forumBanned}
+                bannedUntil={user.bannedUntil}
                 isSelf={isSelf}
               />
 

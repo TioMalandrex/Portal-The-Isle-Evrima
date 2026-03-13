@@ -2,16 +2,18 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { PrismaClient } from '@prisma/client'
+import { logModAction } from '@/lib/moderation'
 
 const prisma = new PrismaClient()
 
-const VALID_ROLES = ['USER', 'VERIFIED', 'MODERATOR', 'ADMIN'] as const
+const VALID_ROLES = ['USER', 'VERIFIED', 'EDITOR', 'MODERATOR', 'ADMIN'] as const
 type ValidRole = (typeof VALID_ROLES)[number]
 
 /**
  * PATCH /api/admin/users/[id]
  * - Change role: { role: 'ADMIN' | ... }  (ADMIN only)
  * - Toggle forum ban: { forumBanned: true | false }  (MODERATOR or ADMIN)
+ * - Temporary forum ban: { bannedUntil: ISO string | null }  (MODERATOR or ADMIN)
  */
 export async function PATCH(
   request: NextRequest,
@@ -55,25 +57,59 @@ export async function PATCH(
     const updated = await prisma.user.update({
       where: { id },
       data: { role },
-      select: { id: true, name: true, email: true, role: true, forumBanned: true },
+      select: { id: true, name: true, email: true, role: true, forumBanned: true, bannedUntil: true },
     })
     return NextResponse.json({ user: updated })
   }
 
-  // --- Handle forum ban toggle (MODERATOR or ADMIN) ---
+  // --- Handle permanent forum ban toggle (MODERATOR or ADMIN) ---
   if ('forumBanned' in body) {
     const { forumBanned } = body as { forumBanned: boolean }
     if (typeof forumBanned !== 'boolean') {
       return NextResponse.json({ error: 'forumBanned deve ser true ou false.' }, { status: 400 })
     }
-    // Prevent banning yourself
     if (id === session.user.id) {
       return NextResponse.json({ error: 'Você não pode alterar seu próprio status.' }, { status: 400 })
     }
     const updated = await prisma.user.update({
       where: { id },
-      data: { forumBanned },
-      select: { id: true, name: true, email: true, role: true, forumBanned: true },
+      data: { forumBanned, bannedUntil: forumBanned ? null : null },
+      select: { id: true, name: true, email: true, role: true, forumBanned: true, bannedUntil: true },
+    })
+    await logModAction({
+      adminId: session.user.id,
+      action: forumBanned ? 'forum_ban_permanent' : 'forum_unban',
+      targetType: 'user',
+      targetId: id,
+    })
+    return NextResponse.json({ user: updated })
+  }
+
+  // --- Handle temporary forum ban (MODERATOR or ADMIN) ---
+  if ('bannedUntil' in body) {
+    if (id === session.user.id) {
+      return NextResponse.json({ error: 'Você não pode alterar seu próprio status.' }, { status: 400 })
+    }
+    const { bannedUntil, reason } = body as { bannedUntil: string | null; reason?: string }
+    const bannedUntilDate = bannedUntil ? new Date(bannedUntil) : null
+    if (bannedUntilDate && isNaN(bannedUntilDate.getTime())) {
+      return NextResponse.json({ error: 'Data inválida para bannedUntil.' }, { status: 400 })
+    }
+    const updated = await prisma.user.update({
+      where: { id },
+      // If setting a future date, also ensure forumBanned is false (temporary takes precedence)
+      data: {
+        bannedUntil: bannedUntilDate,
+        forumBanned: false,
+      },
+      select: { id: true, name: true, email: true, role: true, forumBanned: true, bannedUntil: true },
+    })
+    await logModAction({
+      adminId: session.user.id,
+      action: bannedUntilDate ? 'forum_ban_temporary' : 'forum_unban',
+      targetType: 'user',
+      targetId: id,
+      reason,
     })
     return NextResponse.json({ user: updated })
   }

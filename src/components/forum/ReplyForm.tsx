@@ -3,7 +3,7 @@
 import React, { useState } from 'react'
 import { useSession, signIn } from 'next-auth/react'
 import Image from 'next/image'
-import { MessageSquare, Send, Trash2, Loader2 } from 'lucide-react'
+import { MessageSquare, Send, Trash2, Loader2, Pencil, X, Flag, Check } from 'lucide-react'
 
 export type Reply = {
   id: string | number
@@ -13,6 +13,8 @@ export type Reply = {
   authorName?: string
   authorAvatar?: string
   createdAt: string
+  editedAt?: string | null
+  deletedAt?: string | null
 }
 
 interface ReplyFormProps {
@@ -28,6 +30,7 @@ export default function ReplyForm({ slug, isLocked, initialReplies }: ReplyFormP
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
+  const userId = session?.user?.id ?? ''
   const userRole = session?.user?.role ?? 'USER'
   const canModerate = ['MODERATOR', 'ADMIN'].includes(userRole)
 
@@ -66,6 +69,23 @@ export default function ReplyForm({ slug, isLocked, initialReplies }: ReplyFormP
     }
   }
 
+  async function handleEditReply(replyId: string | number, newContent: string) {
+    const res = await fetch(`/api/forum/${slug}/replies/${replyId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: newContent }),
+    })
+    const data = await res.json()
+    if (!res.ok) throw new Error(data.error ?? 'Erro ao editar comentário')
+    setReplies((prev) =>
+      prev.map((r) =>
+        String(r.id) === String(replyId)
+          ? { ...r, content: newContent, editedAt: new Date().toISOString() }
+          : r,
+      ),
+    )
+  }
+
   return (
     <div className="mt-6">
       <h3 className="text-sm font-semibold text-stone-400 flex items-center gap-2 mb-4">
@@ -83,8 +103,12 @@ export default function ReplyForm({ slug, isLocked, initialReplies }: ReplyFormP
             <ReplyCard
               key={String(reply.id)}
               reply={reply}
-              canDelete={canModerate}
+              slug={slug}
+              currentUserId={userId}
+              canModerate={canModerate}
+              isAuthenticated={status === 'authenticated'}
               onDelete={handleDeleteReply}
+              onEdit={handleEditReply}
             />
           ))}
         </div>
@@ -159,16 +183,38 @@ export default function ReplyForm({ slug, isLocked, initialReplies }: ReplyFormP
 
 function ReplyCard({
   reply,
-  canDelete,
+  slug,
+  currentUserId,
+  canModerate,
+  isAuthenticated,
   onDelete,
+  onEdit,
 }: {
   reply: Reply
-  canDelete: boolean
+  slug: string
+  currentUserId: string
+  canModerate: boolean
+  isAuthenticated: boolean
   onDelete: (id: string | number) => void
+  onEdit: (id: string | number, content: string) => Promise<void>
 }) {
   const [deleting, setDeleting] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [editContent, setEditContent] = useState(reply.content)
+  const [saving, setSaving] = useState(false)
+  const [editError, setEditError] = useState('')
+  const [reporting, setReporting] = useState(false)
+  const [reportReason, setReportReason] = useState('')
+  const [reportSubmitting, setReportSubmitting] = useState(false)
+  const [reportSuccess, setReportSuccess] = useState(false)
 
-  const date = new Date(reply.createdAt).toLocaleDateString('pt-BR', {
+  const createdAt = new Date(reply.createdAt)
+  const minutesSinceCreation = (Date.now() - createdAt.getTime()) / 1000 / 60
+  const canEdit = canModerate || (currentUserId === reply.authorId && minutesSinceCreation <= 30)
+  const canDelete = canModerate
+  const canReport = isAuthenticated && currentUserId !== reply.authorId
+
+  const date = createdAt.toLocaleDateString('pt-BR', {
     day: '2-digit',
     month: 'short',
     year: '2-digit',
@@ -180,6 +226,41 @@ function ReplyCard({
     setDeleting(true)
     await onDelete(reply.id)
     setDeleting(false)
+  }
+
+  async function handleSaveEdit() {
+    if (!editContent.trim()) return
+    setSaving(true)
+    setEditError('')
+    try {
+      await onEdit(reply.id, editContent)
+      setEditing(false)
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'Erro ao salvar edição')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleReport() {
+    if (!reportReason.trim()) return
+    setReportSubmitting(true)
+    try {
+      const res = await fetch(`/api/forum/${slug}/report`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason: reportReason, replyId: String(reply.id) }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error ?? 'Erro ao enviar denúncia')
+      setReportSuccess(true)
+      setReporting(false)
+      setReportReason('')
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'Erro ao enviar denúncia')
+    } finally {
+      setReportSubmitting(false)
+    }
   }
 
   return (
@@ -198,22 +279,118 @@ function ReplyCard({
         </div>
       )}
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-1.5">
+        <div className="flex items-center gap-2 mb-1.5 flex-wrap">
           <span className="text-xs font-medium text-stone-300">{reply.authorName ?? 'Anônimo'}</span>
           <span className="text-[10px] text-stone-600">{date}</span>
-          {canDelete && (
-            <button
-              onClick={handleDelete}
-              disabled={deleting}
-              className="ml-auto flex items-center gap-1 px-2 py-1 rounded-lg border border-blood-800/40 bg-blood-900/20 text-blood-400 text-[10px] hover:bg-blood-800/30 transition-colors disabled:opacity-50"
-              title="Apagar comentário"
-            >
-              {deleting ? <Loader2 size={9} className="animate-spin" /> : <Trash2 size={9} />}
-              Apagar
-            </button>
+          {reply.editedAt && (
+            <span className="text-[10px] text-stone-700 italic">(editado)</span>
           )}
+
+          <div className="ml-auto flex items-center gap-1">
+            {/* Edit */}
+            {canEdit && !editing && (
+              <button
+                onClick={() => { setEditing(true); setEditContent(reply.content) }}
+                className="flex items-center gap-1 px-2 py-1 rounded-lg border border-stone-800/40 bg-stone-900/20 text-stone-500 text-[10px] hover:bg-stone-800/30 hover:text-stone-300 transition-colors"
+                title="Editar comentário"
+              >
+                <Pencil size={9} /> Editar
+              </button>
+            )}
+
+            {/* Report */}
+            {canReport && !reportSuccess && (
+              <button
+                onClick={() => setReporting((v) => !v)}
+                className="flex items-center gap-1 px-2 py-1 rounded-lg border border-stone-800/40 bg-stone-900/20 text-stone-500 text-[10px] hover:bg-amber-900/20 hover:text-amber-400 hover:border-amber-800/40 transition-colors"
+                title="Denunciar comentário"
+              >
+                <Flag size={9} /> Denunciar
+              </button>
+            )}
+            {reportSuccess && (
+              <span className="flex items-center gap-1 px-2 py-1 text-[10px] text-jungle-400">
+                <Check size={9} /> Denúncia enviada
+              </span>
+            )}
+
+            {/* Delete */}
+            {canDelete && (
+              <button
+                onClick={handleDelete}
+                disabled={deleting}
+                className="flex items-center gap-1 px-2 py-1 rounded-lg border border-blood-800/40 bg-blood-900/20 text-blood-400 text-[10px] hover:bg-blood-800/30 transition-colors disabled:opacity-50"
+                title="Apagar comentário"
+              >
+                {deleting ? <Loader2 size={9} className="animate-spin" /> : <Trash2 size={9} />}
+                Apagar
+              </button>
+            )}
+          </div>
         </div>
-        <p className="text-sm text-stone-400 whitespace-pre-wrap break-words">{reply.content}</p>
+
+        {/* Inline edit form */}
+        {editing ? (
+          <div className="space-y-2 mt-1">
+            <textarea
+              value={editContent}
+              onChange={(e) => setEditContent(e.target.value)}
+              rows={3}
+              maxLength={2000}
+              className="w-full px-3 py-2 rounded-lg border border-jungle-900/50 bg-void-900 text-stone-200 text-sm placeholder-stone-700 focus:outline-none focus:border-jungle-600/60 resize-none"
+            />
+            {editError && <p className="text-[10px] text-blood-400">{editError}</p>}
+            <div className="flex items-center gap-2 justify-end">
+              <button
+                onClick={() => { setEditing(false); setEditError('') }}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-700/40 bg-stone-900/20 text-stone-400 text-[10px] hover:text-stone-200 transition-colors"
+              >
+                <X size={9} /> Cancelar
+              </button>
+              <button
+                onClick={handleSaveEdit}
+                disabled={saving || !editContent.trim()}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-jungle-700/40 bg-jungle-900/20 text-jungle-300 text-[10px] hover:bg-jungle-800/30 transition-colors disabled:opacity-50"
+              >
+                {saving ? <Loader2 size={9} className="animate-spin" /> : <Check size={9} />}
+                Salvar
+              </button>
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-stone-400 whitespace-pre-wrap break-words">{reply.content}</p>
+        )}
+
+        {/* Report form */}
+        {reporting && (
+          <div className="mt-2 space-y-2 p-3 rounded-lg border border-amber-900/30 bg-amber-900/10">
+            <p className="text-[10px] text-amber-400 font-medium">Denunciar este comentário</p>
+            <textarea
+              value={reportReason}
+              onChange={(e) => setReportReason(e.target.value)}
+              placeholder="Descreva o motivo da denúncia..."
+              rows={2}
+              maxLength={500}
+              className="w-full px-2.5 py-1.5 rounded-lg border border-jungle-900/50 bg-void-900 text-stone-200 text-xs placeholder-stone-700 focus:outline-none focus:border-amber-600/60 resize-none"
+            />
+            <div className="flex items-center gap-2 justify-end">
+              <button
+                onClick={() => { setReporting(false); setReportReason('') }}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-stone-700/40 bg-stone-900/20 text-stone-400 text-[10px] hover:text-stone-200 transition-colors"
+              >
+                <X size={9} /> Cancelar
+              </button>
+              <button
+                onClick={handleReport}
+                disabled={reportSubmitting || !reportReason.trim()}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-amber-700/40 bg-amber-900/20 text-amber-300 text-[10px] hover:bg-amber-800/30 transition-colors disabled:opacity-50"
+              >
+                {reportSubmitting ? <Loader2 size={9} className="animate-spin" /> : <Flag size={9} />}
+                Enviar Denúncia
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )
