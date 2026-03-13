@@ -39,25 +39,34 @@
 
 ## Dashboard Principal
 
-Após o login, você vê o painel com as coleções disponíveis:
+Após o login, você vê o painel com as coleções disponíveis. O dashboard é totalmente personalizado com cards glassmorphism e ícones do **lucide-react**:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  — Portal The Isle LATAM              [Avatar] admin@...    │
+│  🦖  Portal The Isle  LATAM       [Avatar] admin@...        │
 │                                                             │
-│  ┌──────────┐                                               │
-│  │ Dashboard│                                               │
-│  ├──────────┤  ┌─────────────┐  ┌─────────────┐            │
-│  │ Coleções │  │   Notícias  │  │  Servidores │            │
-│  │          │  │  12 docs    │  │  47 docs    │            │
-│  │ • News   │  └─────────────┘  └─────────────┘            │
-│  │ • Servers│                                               │
-│  │ • Forum  │  ┌─────────────┐  ┌─────────────┐            │
-│  │ • Media  │  │  Forum Posts│  │    Mídia    │            │
-│  │ • Users  │  │  83 docs    │  │  156 docs   │            │
-│  └──────────┘  └─────────────┘  └─────────────┘            │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐         │
+│  │  Conteúdo   │  │    Fórum    │  │  Servidores │         │
+│  │  • News     │  │  • Forum    │  │  • Servers  │         │
+│  └─────────────┘  │    Posts    │  └─────────────┘         │
+│                   │  • Forum    │                           │
+│  ┌─────────────┐  │    Replies  │  ┌─────────────┐         │
+│  │    Mídia    │  └─────────────┘  │Administração│         │
+│  │  • Media    │                   │  • Payload  │         │
+│  └─────────────┘                   │    Users    │         │
+│                                    └─────────────┘         │
 └─────────────────────────────────────────────────────────────┘
 ```
+
+As coleções são organizadas em grupos na barra lateral:
+
+| Grupo | Coleções |
+|-------|---------|
+| **Conteúdo** | News |
+| **Fórum** | Forum Posts, Forum Replies |
+| **Servidores** | Servers |
+| **Mídia** | Media |
+| **Administração** | Payload Users |
 
 > 📸 *Screenshot sugerido: `assets/06-admin-dashboard.png` — dashboard do Payload CMS com todas as coleções.*
 
@@ -98,8 +107,9 @@ Caminho: **Admin → Servers**
 | `status` | Seleção | pending / active / offline / banned |
 | `isFeatured` | Checkbox | Destaca o servidor no topo da lista |
 | `maxPlayers` | Número | Capacidade máxima |
-| `currentPlayers` | Número | Jogadores atuais (atualizado pelo gamedig) |
+| `currentPlayers` | Número | Jogadores atuais (atualizado pelo gamedig/gamemonitoring.net) |
 | `map` | Texto | Mapa atual (preenchido automaticamente) |
+| `gamemonitoringId` | Número | ID no [gamemonitoring.net](https://gamemonitoring.net) (substitui gamedig quando preenchido) |
 | `lastCheckedAt` | Data | Última verificação de status |
 | `ownerId` | Texto | ID do dono (Prisma User) |
 | `bannerImage` | Upload | Banner do servidor |
@@ -118,14 +128,27 @@ Caminho: **Admin → Forum Posts**
 |-------|------|-----------|
 | `title` | Texto | Título do tópico |
 | `slug` | Texto único | URL amigável (`/forum/{slug}`) |
-| `category` | Seleção | geral / guias |
-| `content` | Rich Text | Conteúdo do tópico (editor Lexical) |
+| `category` | Seleção | geral / guias / bugs / clans / apresentações |
+| `content` | Textarea | Conteúdo em **Markdown** |
+| `authorId` | Texto | ID do autor (Prisma User) |
 | `isPinned` | Checkbox | Fixa o tópico no topo |
 | `isLocked` | Checkbox | Bloqueia novas respostas |
+| `deletedAt` | Data | Soft delete — preenchido pela moderação |
 | `viewCount` | Número | Contagem de visualizações |
 | `replyCount` | Número | Contagem de respostas |
 
 > 📸 *Screenshot sugerido: `assets/06-admin-forum-edit.png` — formulário de tópico com campos isPinned e isLocked.*
+
+### 💬 Forum Replies
+
+Caminho: **Admin → Forum Replies**
+
+| Campo | Tipo | Descrição |
+|-------|------|-----------|
+| `content` | Textarea | Resposta em **Markdown** |
+| `authorId` | Texto | ID do autor (Prisma User) |
+| `postId` | Texto | ID do tópico pai |
+| `deletedAt` | Data | Soft delete — preenchido pela moderação |
 
 ### 🖼️ Media (Mídia)
 
@@ -205,20 +228,49 @@ O Payload redimensiona automaticamente para os tamanhos definidos.
 
 ## Configurações do CMS
 
-O arquivo de configuração está em `src/payload.config.ts`:
+O arquivo de configuração está em `src/payload.config.ts`. O trecho abaixo mostra a estrutura atual:
 
 ```typescript
 export default buildConfig({
-  secret: process.env.PAYLOAD_SECRET,
-  db: postgresAdapter({ pool: { connectionString: process.env.DATABASE_URL } }),
-  collections: [PayloadUsers, News, Servers, ForumPosts, Media],
-  editor: lexicalEditor(),
+  sharp,
   admin: {
     user: PayloadUsers.slug,  // 'payload-users'
-    meta: { title: '— Portal The Isle LATAM' }
-  }
+    meta: { titleSuffix: '— Portal The Isle LATAM' },
+    components: {
+      graphics: {
+        // Logo e ícone customizados (PNG + texto "Portal The Isle / LATAM")
+        Logo: '@/app/(payload)/admin/components/Logo#Logo',
+        Icon: '@/app/(payload)/admin/components/Logo#Icon',
+      },
+      views: {
+        // Dashboard customizado com cards glassmorphism e ícones lucide-react
+        Dashboard: {
+          Component: '@/app/(payload)/admin/views/DashboardView#DashboardView',
+        },
+      },
+    },
+  },
+  editor: lexicalEditor({}),
+  collections: [PayloadUsers, News, Servers, ForumPosts, ForumReplies, Media],
+  db: postgresAdapter({
+    pool: { connectionString: process.env.DATABASE_URL },
+    push: true,               // só ativo em desenvolvimento
+    prodMigrations: migrations, // aplicadas automaticamente em produção
+  }),
+  secret: process.env.PAYLOAD_SECRET ?? 'payload-secret-change-me',
+  upload: { limits: { fileSize: 5_000_000 } }, // 5 MB
 })
 ```
+
+### Tema do painel
+
+O tema dark personalizado (verde floresta #2d5a3d / preto profundo #0a0a0a) é aplicado via CSS importado no layout do Payload:
+
+```
+src/app/(payload)/layout.tsx  →  import '@/styles/payload-theme.css'
+```
+
+Não é necessário nenhum ajuste adicional — as variáveis CSS do Payload são sobrescritas globalmente pelo arquivo `payload-theme.css`.
 
 ---
 

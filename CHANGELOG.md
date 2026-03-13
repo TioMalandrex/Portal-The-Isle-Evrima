@@ -18,6 +18,12 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
   - Lógica de fallback: se `gamemonitoringId` não estiver definido, o sistema continua usando gamedig normalmente
   - Formulário `/cadastrar-servidor` atualizado com campo opcional de ID do gamemonitoring.net
 
+#### 🎨 Painel Admin — Tema e Componentes Customizados
+- Tema dark do painel Payload CMS agora injetado via `import '@/styles/payload-theme.css'` no `src/app/(payload)/layout.tsx` (removida a propriedade `admin.css` do `payload.config.ts`, que não é suportada pelo Payload 3)
+- Logo e ícone customizados no painel via `admin.components.graphics` (componentes `Logo` e `Icon` em `src/app/(payload)/admin/components/Logo.tsx`)
+- Dashboard customizado via `admin.components.views.Dashboard` (componente `DashboardView` em `src/app/(payload)/admin/views/DashboardView.tsx`) com cards glassmorphism e ícones lucide-react
+- Grupos de coleções na barra lateral: **Conteúdo** (News), **Fórum** (Forum Posts + Forum Replies), **Servidores** (Servers), **Mídia** (Media), **Administração** (Payload Users)
+
 ---
 
 ## [0.1.0] — 2026-03-13

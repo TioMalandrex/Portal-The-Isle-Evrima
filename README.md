@@ -31,7 +31,7 @@ Não é uma ferramenta oficial da Afterthought LLC. É feita pela comunidade, pa
 
 ## Como funciona?
 
-O portal é uma aplicação **Next.js 15** com **Payload CMS 3** integrado — tudo em um único processo Node.js. O banco de dados é PostgreSQL. O status de servidores é consultado em tempo real via **gamedig** e cacheado no **Redis**. Imagens são armazenadas no **MinIO** (S3-compatível). O login é 100% via **Discord OAuth** — sem senhas.
+O portal é uma aplicação **Next.js 15** com **Payload CMS 3** integrado — tudo em um único processo Node.js. O banco de dados é PostgreSQL. O status de servidores é consultado em tempo real via **gamedig** ou **gamemonitoring.net** e cacheado no **Redis**. Imagens são armazenadas no **MinIO** (S3-compatível). O login é 100% via **Discord OAuth** — sem senhas.
 
 ```
 Usuário (browser)
@@ -44,7 +44,7 @@ Next.js 15 (App Router)
      └── API Routes
           ├── /api/auth          ← NextAuth + Discord OAuth
           ├── /api/noticias      ← Submissão e moderação de artigos
-          ├── /api/servidores    ← CRUD + gamedig (status em tempo real)
+          ├── /api/servidores    ← CRUD + gamedig / gamemonitoring.net (status em tempo real)
           └── /api/forum         ← Tópicos + Respostas
                 │
                 ▼
@@ -60,7 +60,8 @@ Next.js 15 (App Router)
 
 ### 🎮 Servidores
 - Listagem pública com filtro por região (🇧🇷 BR, 🇦🇷 AR, 🇨🇱 CL, 🇲🇽 MX, 🌎 LATAM)
-- Status em tempo real via gamedig (online/offline, jogadores/max, mapa)
+- Status em tempo real via gamedig ou gamemonitoring.net (online/offline, jogadores/max, mapa) — cacheado no Redis
+- Campo `gamemonitoringId` opcional: quando preenchido, usa a API do gamemonitoring.net como fonte primária de status
 - Barra de ocupação visual
 - Cadastro de servidor via formulário — revisão pela staff antes de publicar
 - Painel "Meus Servidores" para o owner acompanhar e editar
@@ -81,15 +82,22 @@ Next.js 15 (App Router)
   - 🦕 Clãs & Grupos
   - 👋 Apresentações
 - Sistema de respostas — qualquer usuário logado pode responder a tópicos
+- Editor **Markdown** com abas Escrever / Pré-visualizar (react-markdown + remark-gfm)
 - Contador de visualizações e de respostas por tópico
 - Tópicos fixados (📌) e bloqueados (🔒) pela moderação
 - Paginação (20 tópicos por página)
 - Avatares do Discord nos posts e respostas
 
+### 🛡️ Moderação do Fórum
+- **ForumAdminBar** na página do tópico — fechar, fixar, mover, excluir (soft delete via `deletedAt`)
+- Suspensão temporária de usuários com campo de motivo e duração (3/7/30/60/90 dias ou permanente)
+- Sistema de denúncias por tópico/resposta — moderadores revisam em `/painel/forum`
+- Rate limiting de criação de tópicos/respostas via Redis
+
 ### 🔐 Autenticação
 - Login exclusivo via Discord OAuth — sem formulário de senha
 - Sessão gerenciada pelo NextAuth v4
-- Papéis: `staff` e `admin` para acesso ao CMS; qualquer usuário Discord para o fórum
+- Papéis: `USER`, `VERIFIED`, `EDITOR`, `MODERATOR`, `ADMIN` — `EDITOR` pode publicar notícias, `MODERATOR`/`ADMIN` moderam o fórum e servidores
 
 ### 📱 Interface
 - Design dark-first com tema The Isle (verde floresta, âmbar, preto profundo)
@@ -110,7 +118,7 @@ Next.js 15 (App Router)
 | Cache / Status | Redis (ioredis) | 7 |
 | Autenticação | NextAuth | v4 |
 | OAuth | Discord | — |
-| Query de Servidores | gamedig | — |
+| Query de Servidores | gamedig + gamemonitoring.net | — |
 | Upload / Imagens | MinIO (S3-compatível) | — |
 | Estilo | Tailwind CSS | v4 |
 | Deploy | Docker + Coolify | — |
@@ -240,7 +248,11 @@ src/
 ├── lib/
 │   ├── auth.ts                  # Configuração NextAuth
 │   ├── redis.ts                 # Cliente Redis
-│   └── gamedig.ts               # Query de servidores de jogo
+│   ├── gamedig.ts               # Query de servidores via gamedig
+│   ├── gamemonitoring.ts        # Query de servidores via gamemonitoring.net
+│   ├── moderation.ts            # Lógica de moderação do fórum
+│   ├── sanitize.ts              # Sanitização de HTML
+│   └── session.ts               # Helpers de sessão
 ├── migrations/                  # Migrações de banco (Payload)
 ├── payload/
 │   └── collections/             # Schemas do Payload CMS
