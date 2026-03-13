@@ -1,0 +1,126 @@
+/* ============================================================
+   PORTAL THE ISLE LATAM — OFFICIAL ADMIN THEME
+   Colors: Void Black (#050505) | Jungle Green (#2d5a3d)
+   ============================================================ */
+
+/* ── Imports ──────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Cinzel:wght@400;700&display=swap');
+
+/* ── Typography & Global Reset ────────────────────────────── */
+:root, .payload-default-theme {
+    --font-family: 'Inter', sans-serif;
+    --font-serif: 'Cinzel', serif;
+}
+
+/* Títulos com a identidade do Portal */
+[data-theme='dark'] .dashboard__group h2,
+[data-theme='dark'] .collection-list__header h1,
+[data-theme='dark'] .doc-controls__title,
+[data-theme='dark'] .step-nav {
+    font-family: var(--font-serif) !important;
+    letter-spacing: 1px;
+    color: #d4af37 !important; /* Dourado sutil dos cargos */
+    text-transform: uppercase;
+}
+
+/* ── Dark Theme Color Engine ──────────────────────────────── */
+[data-theme='dark'], .payload-default-theme[data-theme='dark'] {
+    /* Backgrounds mais profundos */
+    --theme-bg: #050505;
+    --theme-elevation-0: #050505;
+    --theme-elevation-50: #0a0a0a;
+    --theme-elevation-100: #0f0f0f;
+    --theme-elevation-150: #141414;
+    --theme-elevation-200: #1a1a1a;
+
+    /* Primária: Verde Jungle */
+    --theme-success-500: #2d5a3d;
+    --theme-success-600: #22452f;
+    --theme-text: #f0f0f0;
+    --theme-text-body: #aaaaaa;
+}
+
+/* ── Glassmorphism em Cards e Tabelas ─────────────────────── */
+[data-theme='dark'] .card, 
+[data-theme='dark'] .collection-card,
+[data-theme='dark'] .list-controls {
+    background: rgba(15, 15, 15, 0.7) !important;
+    border: 1px solid rgba(255, 255, 255, 0.05) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 12px !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* ── Botões com Efeito Glow ───────────────────────────────── */
+[data-theme='dark'] .btn--style-primary,
+[data-theme='dark'] button[type='submit']:not(.btn--style-secondary) {
+    background-color: #2d5a3d !important;
+    border: none !important;
+    color: #fff !important;
+    box-shadow: 0 0 15px rgba(45, 90, 61, 0.3);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    border-radius: 6px !important;
+}
+
+[data-theme='dark'] .btn--style-primary:hover,
+[data-theme='dark'] button[type='submit']:not(.btn--style-secondary):hover {
+    background-color: #3a7050 !important;
+    box-shadow: 0 0 25px rgba(45, 90, 61, 0.5);
+    transform: translateY(-1px);
+}
+
+/* ── Custom Scrollbar ─────────────────────────────────────── */
+[data-theme='dark'] ::-webkit-scrollbar {
+    width: 8px;
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-track {
+    background: #050505;
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-thumb {
+    background: #1e1e1e;
+    border-radius: 10px;
+    border: 2px solid #050505;
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
+    background: #2d5a3d;
+}
+
+/* ── Status Pills (Badges) ─────────────────────────────────── */
+[data-theme='dark'] .pill--style-warning { /* Pendentes */
+    background-color: rgba(212, 175, 55, 0.1) !important;
+    color: #d4af37 !important;
+    border: 1px solid rgba(212, 175, 55, 0.3) !important;
+}
+
+[data-theme='dark'] .pill--style-success { /* Aprovados */
+    background-color: rgba(45, 90, 61, 0.1) !important;
+    color: #4ade80 !important;
+    border: 1px solid rgba(45, 90, 61, 0.3) !important;
+}
+
+/* ── Sidebar & Navigation ─────────────────────────────────── */
+[data-theme='dark'] .nav__wrap {
+    background-color: #080808 !important;
+    border-right: 1px solid #1a1a1a !important;
+}
+
+[data-theme='dark'] .nav__link--active {
+    color: #4ade80 !important;
+    background-color: rgba(45, 90, 61, 0.12) !important;
+    border-right: 3px solid #2d5a3d;
+}
+
+[data-theme='dark'] .nav__link:hover {
+    background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+/* ── Input Focus ──────────────────────────────────────────── */
+[data-theme='dark'] input:focus, 
+[data-theme='dark'] textarea:focus {
+    border-color: #2d5a3d !important;
+    box-shadow: 0 0 0 2px rgba(45, 90, 61, 0.2) !important;
+}

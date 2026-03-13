@@ -1,0 +1,31 @@
+# Nixpacks build configuration — used by Coolify when "Nixpacks" build pack is selected.
+# https://nixpacks.com/docs/configuration/file
+
+[phases.setup]
+# Node.js 20 LTS + OpenSSL (required by Prisma native binaries)
+nixPkgs = ["nodejs_20", "openssl"]
+
+[phases.install]
+# --legacy-peer-deps is required due to next-auth v4 ↔ React 19 peer dep conflict
+cmds = ["npm ci --legacy-peer-deps"]
+
+[phases.build]
+cmds = [
+  # 1. Generate the Prisma client before the Next.js build
+  "npx prisma generate",
+  # 2. Build the Next.js app (produces .next/standalone/)
+  "npm run build",
+  # 3. Copy static assets into the standalone directory.
+  #    next build with output:'standalone' puts CSS/JS bundles in .next/static/ but the
+  #    standalone server (server.js) serves them from .next/standalone/.next/static/.
+  #    Without this copy every /_next/static/… request returns 404 → unstyled page.
+  "cp -r .next/static .next/standalone/.next/static",
+  # 4. Copy public/ so the standalone server can serve favicon, robots.txt, etc.
+  "cp -r public .next/standalone/public",
+]
+
+[start]
+# entrypoint.sh:
+#   1. Runs `prisma db push` to sync the schema with the DB
+#   2. Detects whether to start server.js (Docker) or .next/standalone/server.js (Nixpacks)
+cmd = "sh entrypoint.sh"
