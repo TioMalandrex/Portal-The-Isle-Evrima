@@ -1,6 +1,6 @@
 # 07 — Papéis e Permissões
 
-> O portal usa um sistema de **4 papéis hierárquicos** para controlar o que cada usuário pode fazer. Os papéis são armazenados no modelo `User` do PostgreSQL (via Prisma) e verificados em cada endpoint da API.
+> O portal usa um sistema de **5 papéis hierárquicos** para controlar o que cada usuário pode fazer. Os papéis são armazenados no modelo `User` do PostgreSQL (via Prisma) e verificados em cada endpoint da API.
 
 ---
 
@@ -9,6 +9,7 @@
 ```
 ADMIN
   └── MODERATOR
+        └── EDITOR  (publicação de notícias, sem poder no fórum)
         └── VERIFIED
               └── USER
                     └── (visitante — sem login)
@@ -18,40 +19,41 @@ ADMIN
 
 ## Tabela Completa de Permissões
 
-| Ação | Visitante | USER | VERIFIED | MODERATOR | ADMIN |
-|------|:---------:|:----:|:--------:|:---------:|:-----:|
-| **Geral** | | | | | |
-| Ver listagem de servidores | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Ver status de servidor | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Ver notícias publicadas | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Ver tópicos do fórum | ✅ | ✅ | ✅ | ✅ | ✅ |
-| **Autenticação** | | | | | |
-| Login com Discord | ✅ | — | — | — | — |
-| **Servidores** | | | | | |
-| Cadastrar servidor | — | ✅ | ✅ | ✅ | ✅ |
-| Editar/remover próprio servidor | — | ✅ | ✅ | ✅ | ✅ |
-| Ver painel "Meus Servidores" | — | ✅ | ✅ | ✅ | ✅ |
-| Editar qualquer servidor (admin) | — | — | — | ✅ | ✅ |
-| Banir servidor | — | — | — | ✅ | ✅ |
-| Destacar servidor (isFeatured) | — | — | — | ✅ | ✅ |
-| **Notícias** | | | | | |
-| Submeter artigo (como pendente) | — | ✅ | — | — | — |
-| Submeter e publicar diretamente | — | — | ✅ | ✅ | ✅ |
-| Aprovar artigos pendentes | — | — | — | ✅ | ✅ |
-| Rejeitar artigos com motivo | — | — | — | ✅ | ✅ |
-| Editar qualquer artigo | — | — | — | ✅ | ✅ |
-| Excluir artigo | — | — | — | — | ✅ |
-| **Fórum** | | | | | |
-| Criar tópico | — | ✅ | ✅ | ✅ | ✅ |
-| Fixar tópico (isPinned) | — | — | — | ✅ | ✅ |
-| Bloquear tópico (isLocked) | — | — | — | ✅ | ✅ |
-| Editar tópico alheio | — | — | — | ✅ | ✅ |
-| Excluir tópico | — | — | — | ✅ | ✅ |
-| **Admin CMS (/admin)** | | | | | |
-| Acessar painel Payload | — | — | — | — | ✅ |
-| Gerenciar usuários Payload | — | — | — | — | ✅ |
-| **Gerenciamento de Usuários** | | | | | |
-| Promover/rebaixar usuários | — | — | — | — | ✅ |
+| Ação | Visitante | USER | VERIFIED | EDITOR | MODERATOR | ADMIN |
+|------|:---------:|:----:|:--------:|:------:|:---------:|:-----:|
+| **Geral** | | | | | | |
+| Ver listagem de servidores | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Ver status de servidor | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Ver notícias publicadas | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Ver tópicos do fórum | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Autenticação** | | | | | | |
+| Login com Discord | ✅ | — | — | — | — | — |
+| **Servidores** | | | | | | |
+| Cadastrar servidor | — | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Editar/remover próprio servidor | — | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Ver painel "Meus Servidores" | — | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Editar qualquer servidor (admin) | — | — | — | — | ✅ | ✅ |
+| Banir servidor | — | — | — | — | ✅ | ✅ |
+| Destacar servidor (isFeatured) | — | — | — | — | ✅ | ✅ |
+| **Notícias** | | | | | | |
+| Submeter artigo (como pendente) | — | ✅ | — | — | — | — |
+| Submeter e publicar diretamente | — | — | ✅ | ✅ | ✅ | ✅ |
+| Aprovar artigos pendentes | — | — | — | ✅ | ✅ | ✅ |
+| Rejeitar artigos com motivo | — | — | — | ✅ | ✅ | ✅ |
+| Editar qualquer artigo | — | — | — | ✅ | ✅ | ✅ |
+| Excluir artigo | — | — | — | — | — | ✅ |
+| **Fórum** | | | | | | |
+| Criar tópico | — | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Fixar tópico (isPinned) | — | — | — | — | ✅ | ✅ |
+| Bloquear tópico (isLocked) | — | — | — | — | ✅ | ✅ |
+| Editar tópico alheio | — | — | — | — | ✅ | ✅ |
+| Excluir tópico | — | — | — | — | ✅ | ✅ |
+| Suspender usuário do fórum | — | — | — | — | ✅ | ✅ |
+| **Admin CMS (/admin)** | | | | | | |
+| Acessar painel Payload | — | — | — | — | — | ✅ |
+| Gerenciar usuários Payload | — | — | — | — | — | ✅ |
+| **Gerenciamento de Usuários** | | | | | | |
+| Promover/rebaixar usuários | — | — | — | — | — | ✅ |
 
 ---
 
@@ -70,6 +72,13 @@ Usuários da comunidade com histórico positivo, promovidos pela Staff.
 
 **Pode tudo que USER +:**
 - Publicar notícias diretamente (sem aguardar aprovação)
+
+### 🟠 EDITOR
+Papel focado em publicação de conteúdo — sem poderes de moderação no fórum.
+
+**Pode tudo que VERIFIED +:**
+- Aprovar e rejeitar artigos pendentes
+- Editar qualquer notícia
 
 ### 🟡 MODERATOR
 Membros da Staff responsáveis pela moderação.
@@ -120,10 +129,11 @@ Os papéis são definidos no `prisma/schema.prisma`:
 
 ```prisma
 enum Role {
-  USER
-  VERIFIED
-  MODERATOR
-  ADMIN
+  USER        // logado, pode postar e submeter notícias para aprovação
+  VERIFIED    // usuário confiável, publica notícias diretamente
+  EDITOR      // pode publicar/editar notícias; sem poder no fórum
+  MODERATOR   // aprova notícias, modera fórum, suspende usuários
+  ADMIN       // acesso completo
 }
 
 model User {

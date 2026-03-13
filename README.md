@@ -272,6 +272,12 @@ src/
 
 ---
 
+## 📋 Changelog
+
+Consulte [CHANGELOG.md](./CHANGELOG.md) para o histórico completo de versões e mudanças.
+
+---
+
 ## Licença
 
 MIT — Projeto da comunidade. Não afiliado com Afterthought LLC.
