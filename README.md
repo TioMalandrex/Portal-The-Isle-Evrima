@@ -39,9 +39,11 @@ Usuário (browser)
      ▼
 Next.js 15 (App Router)
      ├── Páginas públicas: /servidores · /noticias · /forum
+     ├── /noticias/submeter  ← Editor visual Lexical (WYSIWYG)
      ├── Payload CMS Admin: /admin
      └── API Routes
           ├── /api/auth          ← NextAuth + Discord OAuth
+          ├── /api/noticias      ← Submissão e moderação de artigos
           ├── /api/servidores    ← CRUD + gamedig (status em tempo real)
           └── /api/forum         ← Tópicos + Respostas
                 │
@@ -65,7 +67,8 @@ Next.js 15 (App Router)
 
 ### 📰 Notícias & DevBlogs
 - Publicadas pela staff via Payload CMS
-- Suporte a rich-text (Lexical) e HTML personalizado
+- Submissão pela comunidade via editor visual Lexical (WYSIWYG) — com toolbar para títulos, negrito, itálico, listas e citações
+- Slug auto-gerado a partir do título ao submeter
 - Categorias: DevBlog, Patch Notes, Comunidade, Portal Notice, Guia
 - ISR (Incremental Static Regeneration) — páginas rápidas sem abrir mão de dados frescos
 - 7 artigos de exemplo (Nov 2025 – Mar 2026) carregados automaticamente na primeira execução
@@ -230,7 +233,8 @@ src/
 │       ├── servidores/          # CRUD + status em tempo real
 │       └── forum/               # Criação de tópicos e respostas
 ├── components/
-│   ├── forum/                   # ReplyForm, ViewTracker
+│   ├── forum/                   # ReplyForm, ForumAdminBar, MarkdownEditor
+│   ├── news/                    # LexicalEditor (editor visual WYSIWYG)
 │   ├── layout/                  # Header, Footer
 │   └── ui/                      # ServerCard, NewsCard
 ├── lib/

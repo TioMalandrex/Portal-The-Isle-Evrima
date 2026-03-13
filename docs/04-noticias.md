@@ -59,38 +59,47 @@ flowchart TD
 ┌──────────────────────────────────────────────────────────┐
 │  Submeter Notícia / Artigo                               │
 │                                                          │
+│  Categoria *                                             │
+│  [ Notícia da Comunidade ▼ ]                             │
+│                                                          │
 │  Título *                                                │
 │  [_________________________________________________]     │
-│                                                          │
-│  Slug (URL amigável) *                                   │
-│  [atualizacao-marco-2026_____________________________]   │
-│                                                          │
-│  Categoria *                                             │
-│  [ DevBlog ▼ ]                                           │
 │                                                          │
 │  Resumo * (máximo 200 caracteres)                        │
 │  [_________________________________________________]     │
 │  [_________________________________________________]     │
 │                                                          │
-│  Conteúdo *  (Editor Lexical — suporte a markdown)       │
+│  Conteúdo *  (Editor Visual Lexical — WYSIWYG)           │
 │  ┌────────────────────────────────────────────────┐      │
-│  │ B  I  U  [H1] [H2] [•] [1.] ["] [🔗] [img]   │      │
+│  │ ¶  H1  H2  H3  "  │  B  I  U  S  </>  │  •  1.│      │
 │  │                                                │      │
 │  │  Escreva o artigo aqui...                      │      │
 │  └────────────────────────────────────────────────┘      │
 │                                                          │
-│  [ Submeter Artigo ]                                     │
+│  [ Enviar para Revisão ]  ou  [ Publicar Notícia ]       │
 └──────────────────────────────────────────────────────────┘
 ```
 
 > 📸 *Screenshot sugerido: `assets/04-submeter-noticia.png` — formulário de submissão preenchido.*
 
-### Dicas para o Slug
+### Barra de ferramentas do editor
 
-- Use apenas letras minúsculas, números e hífens
-- Sem espaços, sem acentos
-- Deve ser único — o sistema valida automaticamente
-- Exemplo: `patch-notes-0-19-3` → URL: `/noticias/patch-notes-0-19-3`
+| Botão | Função |
+|-------|--------|
+| `¶` | Parágrafo (bloco padrão) |
+| `H1` / `H2` / `H3` | Títulos de nível 1, 2 e 3 |
+| `"` | Citação em bloco |
+| `B` / `I` / `U` | Negrito / Itálico / Sublinhado |
+| `S` | Tachado |
+| `</>` | Código inline |
+| `•` | Lista com marcadores |
+| `1.` | Lista numerada |
+
+### Slug (URL amigável)
+
+O slug é **gerado automaticamente** a partir do título ao enviar o formulário. Não é necessário preencher manualmente. A URL final do artigo seguirá o padrão `/noticias/{slug}`.
+
+Exemplo: título `Patch Notes 0.19.3` → slug `patch-notes-0-19-3-{hash}` → URL `/noticias/patch-notes-0-19-3-{hash}`
 
 ---
 
