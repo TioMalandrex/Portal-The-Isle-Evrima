@@ -1,9 +1,9 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { useSession, signIn } from 'next-auth/react'
-import { Newspaper, ArrowLeft, CheckCircle, Code2, FileText, Eye } from 'lucide-react'
+import { Newspaper, ArrowLeft, CheckCircle, Code2, Eye } from 'lucide-react'
 import Link from 'next/link'
 
 const CATEGORIES = [
@@ -15,39 +15,169 @@ const CATEGORIES = [
 ]
 
 type State = 'idle' | 'loading' | 'success' | 'error'
-type ContentMode = 'text' | 'html'
-type HtmlTab = 'edit' | 'preview'
+type JsonTab = 'edit' | 'preview'
 
-const HTML_PLACEHOLDER = `<h2>Título da seção</h2>
-<p>Seu texto aqui. Você pode usar <strong>negrito</strong>, <em>itálico</em> e outros elementos HTML.</p>
+/** Minimal Lexical JSON template shown to the user on first load */
+const DEFAULT_LEXICAL = JSON.stringify(
+  {
+    root: {
+      type: 'root',
+      version: 1,
+      direction: 'ltr',
+      format: '',
+      indent: 0,
+      children: [
+        {
+          type: 'heading',
+          tag: 'h2',
+          version: 1,
+          direction: 'ltr',
+          format: '',
+          indent: 0,
+          children: [{ type: 'text', text: 'Título da seção', version: 1, format: 0 }],
+        },
+        {
+          type: 'paragraph',
+          version: 1,
+          direction: 'ltr',
+          format: '',
+          indent: 0,
+          children: [
+            { type: 'text', text: 'Seu texto aqui. Use ', version: 1, format: 0 },
+            { type: 'text', text: 'negrito', version: 1, format: 1 },
+            { type: 'text', text: ' ou ', version: 1, format: 0 },
+            { type: 'text', text: 'itálico', version: 1, format: 2 },
+            { type: 'text', text: '.', version: 1, format: 0 },
+          ],
+        },
+        {
+          type: 'list',
+          tag: 'ul',
+          listType: 'bullet',
+          version: 1,
+          direction: 'ltr',
+          format: '',
+          indent: 0,
+          start: 1,
+          children: [
+            {
+              type: 'listitem',
+              version: 1,
+              value: 1,
+              direction: 'ltr',
+              format: '',
+              indent: 0,
+              children: [{ type: 'text', text: 'Item 1', version: 1, format: 0 }],
+            },
+            {
+              type: 'listitem',
+              version: 1,
+              value: 2,
+              direction: 'ltr',
+              format: '',
+              indent: 0,
+              children: [{ type: 'text', text: 'Item 2', version: 1, format: 0 }],
+            },
+          ],
+        },
+        {
+          type: 'quote',
+          version: 1,
+          direction: 'ltr',
+          format: '',
+          indent: 0,
+          children: [{ type: 'text', text: 'Uma citação em destaque.', version: 1, format: 0 }],
+        },
+      ],
+    },
+  },
+  null,
+  2,
+)
 
-<h3>Subtítulo</h3>
-<ul>
-  <li>Item 1</li>
-  <li>Item 2</li>
-  <li>Item 3</li>
-</ul>
+// ─── Inline Lexical preview renderer ──────────────────────────────────────────
 
-<blockquote>
-  Uma citação em destaque.
-</blockquote>
+function renderNodes(nodes: unknown[]): React.ReactNode[] {
+  return nodes.map((node, i) => {
+    const n = node as Record<string, unknown>
+    if (n.type === 'text') {
+      let text: React.ReactNode = String(n.text ?? '')
+      if ((n.format as number) & 1) text = <strong key={i}>{text}</strong>
+      if ((n.format as number) & 2) text = <em key={i}>{text}</em>
+      if ((n.format as number) & 8) text = <u key={i}>{text}</u>
+      if ((n.format as number) & 4) text = <s key={i}>{text}</s>
+      if ((n.format as number) & 16) text = <code key={i} className="font-mono text-jungle-300 bg-void-800 px-1 rounded">{text}</code>
+      return <React.Fragment key={i}>{text}</React.Fragment>
+    }
+    if (n.type === 'paragraph') {
+      const ch = Array.isArray(n.children) ? renderNodes(n.children as unknown[]) : []
+      return <p key={i}>{ch}</p>
+    }
+    if (n.type === 'heading') {
+      const tag = (n.tag as string) ?? 'h2'
+      const ch = Array.isArray(n.children) ? renderNodes(n.children as unknown[]) : []
+      if (tag === 'h1') return <h1 key={i}>{ch}</h1>
+      if (tag === 'h2') return <h2 key={i}>{ch}</h2>
+      if (tag === 'h3') return <h3 key={i}>{ch}</h3>
+      if (tag === 'h4') return <h4 key={i}>{ch}</h4>
+      return <h5 key={i}>{ch}</h5>
+    }
+    if (n.type === 'quote') {
+      const ch = Array.isArray(n.children) ? renderNodes(n.children as unknown[]) : []
+      return <blockquote key={i}>{ch}</blockquote>
+    }
+    if (n.type === 'list') {
+      const ch = Array.isArray(n.children) ? renderNodes(n.children as unknown[]) : []
+      if ((n.tag as string) === 'ol' || (n.listType as string) === 'number') return <ol key={i}>{ch}</ol>
+      return <ul key={i}>{ch}</ul>
+    }
+    if (n.type === 'listitem') {
+      const ch = Array.isArray(n.children) ? renderNodes(n.children as unknown[]) : []
+      return <li key={i}>{ch}</li>
+    }
+    if (n.type === 'horizontalrule') return <hr key={i} />
+    if (Array.isArray(n.children) && (n.children as unknown[]).length) {
+      return <React.Fragment key={i}>{renderNodes(n.children as unknown[])}</React.Fragment>
+    }
+    return null
+  })
+}
 
-<p>Links: <a href="https://exemplo.com" target="_blank" rel="noopener noreferrer">exemplo.com</a></p>
-`
+function LexicalPreview({ json }: { json: string }) {
+  try {
+    const parsed = JSON.parse(json)
+    const root = parsed?.root
+    if (!root || !Array.isArray(root.children)) {
+      return <p className="text-stone-600 text-sm italic">JSON inválido ou estrutura inesperada.</p>
+    }
+    return <div className="isle-prose">{renderNodes(root.children as unknown[])}</div>
+  } catch {
+    return <p className="text-blood-400 text-sm italic">JSON inválido — verifique a sintaxe.</p>
+  }
+}
 
 export default function SubmeterNoticiaPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
 
-  const [title, setTitle]             = useState('')
-  const [category, setCategory]       = useState('community')
-  const [summary, setSummary]         = useState('')
-  const [contentMode, setContentMode] = useState<ContentMode>('text')
-  const [content, setContent]         = useState('')
-  const [contentHtml, setContentHtml] = useState('')
-  const [htmlTab, setHtmlTab]         = useState<HtmlTab>('edit')
-  const [state, setState]             = useState<State>('idle')
-  const [error, setError]             = useState('')
+  const [title, setTitle]       = useState('')
+  const [category, setCategory] = useState('community')
+  const [summary, setSummary]   = useState('')
+  const [jsonContent, setJsonContent] = useState(DEFAULT_LEXICAL)
+  const [jsonTab, setJsonTab]   = useState<JsonTab>('edit')
+  const [jsonError, setJsonError] = useState('')
+  const [state, setState]       = useState<State>('idle')
+  const [error, setError]       = useState('')
+
+  const validateJson = useCallback((val: string) => {
+    try {
+      const p = JSON.parse(val)
+      if (!p?.root?.children) { setJsonError('O JSON deve ter a estrutura { root: { children: [...] } }'); return false }
+      setJsonError(''); return true
+    } catch {
+      setJsonError('JSON inválido — verifique a sintaxe.'); return false
+    }
+  }, [])
 
   if (status === 'loading') {
     return (
@@ -78,7 +208,7 @@ export default function SubmeterNoticiaPage() {
         </p>
         <div className="flex justify-center gap-3">
           <button
-            onClick={() => { setState('idle'); setTitle(''); setSummary(''); setContent(''); setContentHtml('') }}
+            onClick={() => { setState('idle'); setTitle(''); setSummary(''); setJsonContent(DEFAULT_LEXICAL) }}
             className="btn-ghost text-sm"
           >
             Enviar outra
@@ -97,11 +227,12 @@ export default function SubmeterNoticiaPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
 
-    const bodyContent = contentMode === 'html' ? contentHtml : content
-    if (!title.trim() || !summary.trim() || !bodyContent.trim()) {
+    if (!title.trim() || !summary.trim()) {
       setError('Preencha todos os campos obrigatórios.')
       return
     }
+    if (!validateJson(jsonContent)) return
+
     setState('loading')
     setError('')
 
@@ -117,17 +248,17 @@ export default function SubmeterNoticiaPage() {
       Date.now().toString(36)
 
     try {
-      const payload: Record<string, unknown> = { title, category, summary, slug, contentType: contentMode }
-      if (contentMode === 'html') {
-        payload.contentHtml = contentHtml
-      } else {
-        payload.content = content
-      }
-
       const res = await fetch('/api/noticias', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          title,
+          category,
+          summary,
+          slug,
+          contentType: 'text',
+          content: JSON.parse(jsonContent),
+        }),
       })
 
       if (!res.ok) {
@@ -227,124 +358,79 @@ export default function SubmeterNoticiaPage() {
             />
           </div>
 
-          {/* Conteúdo com seletor de modo */}
+          {/* Conteúdo — Lexical JSON editor */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-semibold text-stone-400 uppercase tracking-wider">
-                Conteúdo <span className="text-blood-500">*</span>
+                Conteúdo (Lexical JSON) <span className="text-blood-500">*</span>
               </label>
 
-              {/* Mode toggle */}
+              {/* Tabs: edit / preview */}
               <div className="flex items-center rounded-lg border border-jungle-900/50 bg-void-900 overflow-hidden text-xs">
                 <button
                   type="button"
-                  onClick={() => setContentMode('text')}
+                  onClick={() => setJsonTab('edit')}
                   className={`flex items-center gap-1.5 px-3 py-1.5 transition-colors ${
-                    contentMode === 'text'
-                      ? 'bg-jungle-800/60 text-jungle-300'
-                      : 'text-stone-500 hover:text-stone-300'
-                  }`}
-                >
-                  <FileText size={12} />
-                  Texto
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setContentMode('html')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 transition-colors ${
-                    contentMode === 'html'
+                    jsonTab === 'edit'
                       ? 'bg-jungle-800/60 text-jungle-300'
                       : 'text-stone-500 hover:text-stone-300'
                   }`}
                 >
                   <Code2 size={12} />
-                  HTML
+                  JSON
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setJsonTab('preview'); validateJson(jsonContent) }}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 transition-colors ${
+                    jsonTab === 'preview'
+                      ? 'bg-jungle-800/60 text-jungle-300'
+                      : 'text-stone-500 hover:text-stone-300'
+                  }`}
+                >
+                  <Eye size={12} />
+                  Prévia
                 </button>
               </div>
             </div>
 
-            {/* Plain text mode */}
-            {contentMode === 'text' && (
-              <textarea
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                placeholder="Escreva o conteúdo completo da notícia aqui..."
-                rows={12}
-                className="w-full px-4 py-3 rounded-lg border border-jungle-900/50 bg-void-900 text-stone-200 text-sm placeholder-stone-700 focus:outline-none focus:border-jungle-600/60 transition-colors resize-vertical font-sans"
-                required={contentMode === 'text'}
-              />
-            )}
-
-            {/* HTML mode */}
-            {contentMode === 'html' && (
-              <div className="rounded-lg border border-jungle-900/50 overflow-hidden">
-                {/* Sub-tabs: code / preview */}
-                <div className="flex items-center border-b border-jungle-900/50 bg-void-950">
-                  <button
-                    type="button"
-                    onClick={() => setHtmlTab('edit')}
-                    className={`flex items-center gap-1.5 px-4 py-2 text-xs transition-colors border-b-2 ${
-                      htmlTab === 'edit'
-                        ? 'border-jungle-500 text-jungle-300'
-                        : 'border-transparent text-stone-500 hover:text-stone-300'
-                    }`}
-                  >
-                    <Code2 size={11} />
-                    Código HTML
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setHtmlTab('preview')}
-                    className={`flex items-center gap-1.5 px-4 py-2 text-xs transition-colors border-b-2 ${
-                      htmlTab === 'preview'
-                        ? 'border-jungle-500 text-jungle-300'
-                        : 'border-transparent text-stone-500 hover:text-stone-300'
-                    }`}
-                  >
-                    <Eye size={11} />
-                    Pré-visualização
-                  </button>
-                </div>
-
-                {htmlTab === 'edit' ? (
+            <div className="rounded-lg border border-jungle-900/50 overflow-hidden">
+              {jsonTab === 'edit' ? (
+                <>
                   <textarea
-                    value={contentHtml}
-                    onChange={(e) => setContentHtml(e.target.value)}
-                    placeholder={HTML_PLACEHOLDER}
-                    rows={16}
+                    value={jsonContent}
+                    onChange={(e) => { setJsonContent(e.target.value); validateJson(e.target.value) }}
+                    rows={18}
                     spellCheck={false}
-                    className="w-full px-4 py-3 bg-void-900 text-stone-200 text-sm placeholder-stone-700 focus:outline-none transition-colors resize-vertical font-mono leading-relaxed"
-                    required={contentMode === 'html'}
+                    className="w-full px-4 py-3 bg-void-900 text-stone-200 text-xs placeholder-stone-700 focus:outline-none transition-colors resize-vertical font-mono leading-relaxed"
+                    required
                   />
-                ) : (
-                  <div className="min-h-[20rem] max-h-[40rem] overflow-y-auto p-6 bg-void-900">
-                    {contentHtml.trim() ? (
-                      <div
-                        className="isle-prose"
-                        /* Preview only — content goes through server sanitization before storage/rendering */
-                        dangerouslySetInnerHTML={{ __html: contentHtml }}
-                      />
-                    ) : (
-                      <p className="text-stone-600 text-sm italic">
-                        Nenhum conteúdo HTML para pré-visualizar.
-                        Escreva HTML na aba &quot;Código HTML&quot;.
-                      </p>
-                    )}
+                  {jsonError && (
+                    <div className="border-t border-blood-800/40 bg-blood-900/20 px-4 py-2 text-xs text-blood-400">
+                      ⚠ {jsonError}
+                    </div>
+                  )}
+                  <div className="border-t border-jungle-900/50 bg-void-950 px-4 py-2.5">
+                    <p className="text-[10px] text-stone-600 leading-relaxed">
+                      <span className="text-stone-500 font-medium">Formato Lexical JSON.</span>{' '}
+                      Tipos de nó suportados:{' '}
+                      {['heading', 'paragraph', 'list', 'listitem', 'quote', 'horizontalrule', 'text'].map((t) => (
+                        <code key={t} className="text-jungle-600 mr-1">{t}</code>
+                      ))}
+                      — Formatos de texto: <code className="text-jungle-600">1</code>=negrito{' '}
+                      <code className="text-jungle-600">2</code>=itálico{' '}
+                      <code className="text-jungle-600">4</code>=tachado{' '}
+                      <code className="text-jungle-600">8</code>=sublinhado{' '}
+                      <code className="text-jungle-600">16</code>=código
+                    </p>
                   </div>
-                )}
-
-                {/* Tag reference */}
-                <div className="border-t border-jungle-900/50 bg-void-950 px-4 py-2.5">
-                  <p className="text-[10px] text-stone-600 leading-relaxed">
-                    <span className="text-stone-500 font-medium">Tags suportadas:</span>{' '}
-                    {['h2', 'h3', 'p', 'strong', 'em', 'ul', 'ol', 'li', 'blockquote', 'a', 'img', 'code', 'pre', 'hr'].map((tag) => (
-                      <code key={tag} className="text-jungle-600 mr-1">&lt;{tag}&gt;</code>
-                    ))}
-                    — <code className="text-blood-500">&lt;script&gt;</code> e event handlers são removidos automaticamente.
-                  </p>
+                </>
+              ) : (
+                <div className="min-h-[20rem] max-h-[40rem] overflow-y-auto p-6 bg-void-900">
+                  <LexicalPreview json={jsonContent} />
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-2">
