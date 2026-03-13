@@ -20,6 +20,7 @@ export default buildConfig({
   sharp,
   admin: {
     user: PayloadUsers.slug,
+    css: path.resolve(dirname, 'styles/admin-custom.css'),
     meta: {
       titleSuffix: '— Portal The Isle LATAM',
     },
