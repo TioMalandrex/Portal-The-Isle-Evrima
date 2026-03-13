@@ -23,6 +23,7 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { Icon as Icon_2ae2332e938a0419429ab2356f27f6a2 } from '@/app/(payload)/admin/components/Logo'
 import { Logo as Logo_2ae2332e938a0419429ab2356f27f6a2 } from '@/app/(payload)/admin/components/Logo'
+import { StyleProvider as StyleProvider_de2cd6de7f8b0e3faad970ca492a8d3c } from '@/app/(payload)/admin/components/StyleProvider'
 import { DashboardView as DashboardView_0d0b2df885131dffd8e6aae4ae0626b6 } from '@/app/(payload)/admin/views/DashboardView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -52,6 +53,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/app/(payload)/admin/components/Logo#Icon": Icon_2ae2332e938a0419429ab2356f27f6a2,
   "@/app/(payload)/admin/components/Logo#Logo": Logo_2ae2332e938a0419429ab2356f27f6a2,
+  "@/app/(payload)/admin/components/StyleProvider#StyleProvider": StyleProvider_de2cd6de7f8b0e3faad970ca492a8d3c,
   "@/app/(payload)/admin/views/DashboardView#DashboardView": DashboardView_0d0b2df885131dffd8e6aae4ae0626b6,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

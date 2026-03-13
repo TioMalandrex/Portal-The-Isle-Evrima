@@ -20,11 +20,11 @@ export default buildConfig({
   sharp,
   admin: {
     user: PayloadUsers.slug,
-    css: path.resolve(dirname, 'styles/admin-custom.css'),
     meta: {
       titleSuffix: '— Portal The Isle LATAM',
     },
     components: {
+      providers: ['@/app/(payload)/admin/components/StyleProvider#StyleProvider'],
       graphics: {
         Logo: '@/app/(payload)/admin/components/Logo#Logo',
         Icon: '@/app/(payload)/admin/components/Logo#Icon',
