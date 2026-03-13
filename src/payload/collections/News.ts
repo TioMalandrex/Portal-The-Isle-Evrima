@@ -62,34 +62,11 @@ export const News: CollectionConfig = {
       },
     },
     {
-      name: 'contentType',
-      type: 'select',
-      defaultValue: 'text',
-      required: true,
-      options: [
-        { label: 'Texto (padrão)', value: 'text' },
-        { label: 'HTML', value: 'html' },
-      ],
-      admin: {
-        description: 'Use "HTML" para conteúdo totalmente customizado com marcação HTML.',
-      },
-    },
-    {
       name: 'content',
       type: 'richText',
       editor: lexicalEditor({}),
       admin: {
-        condition: (data) => !data?.contentType || data.contentType === 'text',
-        description: 'Editor visual — ativo somente quando o tipo de conteúdo é "Texto".',
-      },
-    },
-    {
-      name: 'contentHtml',
-      type: 'code',
-      admin: {
-        language: 'html',
-        condition: (data) => data?.contentType === 'html',
-        description: 'Insira o HTML completo do artigo. Tags <script> e event handlers são removidos na renderização.',
+        description: 'Conteúdo completo do artigo (editor visual Lexical).',
       },
     },
     {

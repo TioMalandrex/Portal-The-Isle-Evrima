@@ -8,8 +8,6 @@ import { ArrowLeft, Calendar, User, Clock } from 'lucide-react'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 
-import { sanitizeHtml } from '@/lib/sanitize'
-
 type ArticleDoc = {
   title: string
   summary: string
@@ -18,8 +16,6 @@ type ArticleDoc = {
   authorName?: string
   coverImage?: unknown
   content?: unknown
-  contentType?: string
-  contentHtml?: string
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -125,12 +121,6 @@ function RichText({ content }: { content: unknown }) {
 
 /** Rough reading-time estimate: ~200 words per minute. */
 function readingTimeMin(article: ArticleDoc): number {
-  if (article.contentType === 'html' && article.contentHtml) {
-    // Strip tags and count words in HTML
-    const text = article.contentHtml.replace(/<[^>]+>/g, ' ')
-    const words = text.split(/\s+/).filter(Boolean).length
-    return Math.max(1, Math.round(words / 200))
-  }
   const content = article.content
   if (!content || typeof content !== 'object') return 1
   const root = (content as Record<string, unknown>).root as Record<string, unknown> | undefined
@@ -243,14 +233,7 @@ export default async function NewsArticlePage({ params }: PageProps) {
         </div>
 
         {/* Body */}
-        {article.contentType === 'html' && article.contentHtml ? (
-          <div
-            className="isle-prose"
-            dangerouslySetInnerHTML={{ __html: sanitizeHtml(article.contentHtml) }}
-          />
-        ) : (
-          <RichText content={article.content} />
-        )}
+        <RichText content={article.content} />
       </article>
     </div>
   )

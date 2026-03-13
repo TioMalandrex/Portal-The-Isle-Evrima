@@ -155,7 +155,6 @@ export default function SubmeterNoticiaPage() {
           category,
           summary,
           slug,
-          contentType: 'text',
           content: parsedContent,
         }),
       })
