@@ -228,6 +228,57 @@ h4, h5, h6 {
 .isle-prose h2 { font-size: 1.25em; }
 .isle-prose h3 { font-size: 1.1em; }
 
+/* ─── Lexical visual editor ──────────────────────────────────────────────── */
+.lexical-editor {
+  position: relative;
+}
+
+.lexical-content-editable {
+  display: block;
+  width: 100%;
+  background: transparent;
+  caret-color: var(--amber);
+}
+
+/* Placeholder sits on top of the editable area */
+.lexical-placeholder {
+  position: absolute;
+  top: 1rem;
+  left: 1.25rem;
+  color: var(--text-faint);
+  font-size: 0.9375rem;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Node-level styles inside the Lexical editable */
+.lexical-content-editable h1 { font-size: 1.5em; color: #e8d090; margin-top: 1.25em; margin-bottom: 0.5em; }
+.lexical-content-editable h2 { font-size: 1.25em; color: #e8d090; margin-top: 1em; margin-bottom: 0.4em; }
+.lexical-content-editable h3 { font-size: 1.1em; color: #e8d090; margin-top: 0.9em; margin-bottom: 0.35em; }
+.lexical-content-editable p  { margin-bottom: 0.75em; }
+.lexical-content-editable strong { font-weight: 700; }
+.lexical-content-editable em { font-style: italic; }
+.lexical-content-editable u  { text-decoration: underline; }
+.lexical-content-editable s  { text-decoration: line-through; }
+.lexical-content-editable code {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--bg-raised);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  font-size: 0.875em;
+  color: #c9a84c;
+}
+.lexical-content-editable blockquote {
+  border-left: 3px solid var(--jungle);
+  padding-left: 1rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin: 1em 0;
+}
+.lexical-content-editable ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 0.75em; }
+.lexical-content-editable ol { list-style: decimal; padding-left: 1.5rem; margin-bottom: 0.75em; }
+.lexical-content-editable li { margin-bottom: 0.2em; }
+
 /* ─── Badge ──────────────────────────────────────────────────────────────── */
 .badge {
   display: inline-flex;
