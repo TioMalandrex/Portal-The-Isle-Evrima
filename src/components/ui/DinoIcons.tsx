@@ -14,7 +14,7 @@ type IconProps = React.SVGProps<SVGSVGElement> & {
   size?: number
 }
 
-function base(size: number, props: React.SVGProps<SVGSVGElement>): React.SVGProps<SVGSVGElement> & { width: number; height: number } {
+function base(size: number, props: React.SVGProps<SVGSVGElement>): React.SVGProps<SVGSVGElement> {
   return { width: size, height: size, fill: 'currentColor', viewBox: '0 0 24 24', ...props }
 }
 
