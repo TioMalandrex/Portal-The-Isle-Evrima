@@ -5,6 +5,7 @@ import * as migration_20260313_133500 from './20260313_133500';
 import * as migration_20260313_150000 from './20260313_150000';
 import * as migration_20260313_165000 from './20260313_165000';
 import * as migration_20260316_wiki_schema from './20260316_wiki_schema';
+import * as migration_20260316_fix_wiki_subtable_ids from './20260316_fix_wiki_subtable_ids';
 
 export const migrations = [
   {
@@ -41,5 +42,10 @@ export const migrations = [
     up: migration_20260316_wiki_schema.up,
     down: migration_20260316_wiki_schema.down,
     name: '20260316_wiki_schema'
+  },
+  {
+    up: migration_20260316_fix_wiki_subtable_ids.up,
+    down: migration_20260316_fix_wiki_subtable_ids.down,
+    name: '20260316_fix_wiki_subtable_ids'
   },
 ];

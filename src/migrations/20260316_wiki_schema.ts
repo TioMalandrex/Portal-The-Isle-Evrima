@@ -74,7 +74,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   // ── wiki_articles_contributors (array sub-table) ───────────────────────────
   await db.execute(sql`
     CREATE TABLE IF NOT EXISTS "wiki_articles_contributors" (
-      "id"                 serial  PRIMARY KEY,
+      "id"                 varchar PRIMARY KEY NOT NULL,
       "_order"             integer NOT NULL,
       "_parent_id"         integer NOT NULL REFERENCES "wiki_articles"("id") ON DELETE CASCADE,
       "user_id"            varchar,
@@ -85,7 +85,7 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   // ── wiki_articles_tags (array sub-table) ───────────────────────────────────
   await db.execute(sql`
     CREATE TABLE IF NOT EXISTS "wiki_articles_tags" (
-      "id"         serial  PRIMARY KEY,
+      "id"         varchar PRIMARY KEY NOT NULL,
       "_order"     integer NOT NULL,
       "_parent_id" integer NOT NULL REFERENCES "wiki_articles"("id") ON DELETE CASCADE,
       "tag"        varchar

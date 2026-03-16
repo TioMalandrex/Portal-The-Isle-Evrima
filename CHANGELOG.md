@@ -70,6 +70,7 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 ### Corrigido
 
 - **Wiki seed** — substituídas 4 referências a *Troodon* (dinossauro fora do roster do Evrima) por *Omniraptor* nos artigos de Triceratops, Stegosaurus e Tenontosaurus
+- **Wiki seed — erro ao inserir tags/contributors** — colunas `id` das sub-tabelas `wiki_articles_tags` e `wiki_articles_contributors` foram definidas como `serial` (inteiro) na migration original, mas o Payload CMS gera IDs no formato hex string (ObjectID) para campos de array. Isso causava o erro `invalid input syntax for type integer` ao rodar o seed. Corrigido em `20260316_wiki_schema.ts` (colunas alteradas para `varchar PRIMARY KEY NOT NULL`) e migration corretiva `20260316_fix_wiki_subtable_ids.ts` adicionada para ambientes que já executaram a migration original.
 
 ---
 
