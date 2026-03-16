@@ -534,3 +534,201 @@ NEXT_PUBLIC_UMAMI_WEBSITE_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 ---
 
 *Documento gerado em: 2026-03-16 | Implementador: GitHub Copilot*
+
+---
+
+## Segunda Iteração — Polimento e Interconectividade (2026-03-16)
+
+Esta seção detalha os componentes implementados na segunda passagem, focada nos dois diferenciais críticos identificados na revisão: **Hover Preview de Menções à Wiki** e **Badges de Reputação por Estágio de Vida**.
+
+---
+
+### Feature A: Wiki Mention Preview (`[[Dino Name]]`)
+
+#### Problema
+
+O fórum aceitava Markdown mas não havia forma de fazer referências interativas à wiki. Usuários queriam escrever `[[Carnotaurus]]` e ter uma prévia do artigo.
+
+#### Arquitetura
+
+```
+Markdown Raw → preprocessWikiMentions() → ReactMarkdown → a renderer → WikiMentionPreview
+                                                                              ↓
+                                                               GET /api/wiki/mention?q=Name
+                                                                              ↓
+                                                               Payload: wiki-articles (published)
+```
+
+#### Passo 1 — API de Lookup (`src/app/api/wiki/mention/route.ts`)
+
+```typescript
+// GET /api/wiki/mention?q=Carnotaurus
+// Retorna: { title, slug, category, summary, dietType, weight, patchVersion }
+```
+
+- Slugifica a query (`Carnotaurus` → `carnotaurus`) para lookup exato por slug.
+- Fallback: busca por título com operador `like` do Payload.
+- Filtra: `status = 'published'` (rascunhos não aparecem).
+- Cache: `s-maxage=300` (5 min no CDN/edge).
+
+#### Passo 2 — Pré-processamento no Servidor
+
+Em `forum/[slug]/page.tsx` (Server Component):
+
+```typescript
+function preprocessWikiMentions(markdown: string): string {
+  return markdown.replace(/\[\[([^\]]+)\]\]/g, (_, name) => {
+    return `[${name}](wiki://${encodeURIComponent(name)})`
+  })
+}
+// "Conheça o [[Carnotaurus]] aqui"
+// → "Conheça o [Carnotaurus](wiki://Carnotaurus) aqui"
+```
+
+Isso converte as menções para links com protocolo especial `wiki://` antes de passar para o ReactMarkdown.
+
+#### Passo 3 — Renderer Customizado
+
+No `ReactMarkdown`:
+
+```tsx
+a: ({ href, children }) => {
+  if (href?.startsWith('wiki://')) {
+    const name = decodeURIComponent(href.slice(7))
+    return <WikiMentionPreview name={name}>{children}</WikiMentionPreview>
+  }
+  // ... demais renderers
+}
+```
+
+#### Passo 4 — Componente `WikiMentionPreview`
+
+- **Estado:** `visible` (hover), `loading` (fetch), `fetched` (evita re-fetch), `meta` (dados da API).
+- **Debounce:** 120ms antes de mostrar o card (evita flicker ao passar o mouse rápido).
+- **Card flutuante:** posicionado acima do link com `position: absolute; bottom: calc(100% + 6px)`.
+- **Animação:** `@keyframes wikiCardIn` (fade + translateY de 4px → 0).
+- **Ícones contextuais:** `ClawIcon` para carnívoros (C1-C3), `LeafIcon` para demais.
+- **Cleanup:** `useEffect` para limpar o timeout no unmount.
+
+#### CSS adicionado em `globals.css`
+
+```css
+.wiki-mention-wrapper { position: relative; display: inline; }
+.wiki-mention-link    { color: #d9bc70; text-decoration: underline dotted; }
+.wiki-mention-card    { position: absolute; bottom: calc(100% + 6px); z-index: 50; ... }
+@keyframes wikiCardIn { from { opacity:0; transform: translateY(4px); } ... }
+```
+
+---
+
+### Feature B: Reputation Badges (Estágios de Vida)
+
+#### Problema
+
+O banco tinha `reputationPoints` e `reputationBadge` mas não havia representação visual, e não havia lógica de recalcular o tier automaticamente.
+
+#### Tiers Implementados
+
+| Tier | `reputationBadge` | Pontos | Emoji | Cor |
+|---|---|---|---|---|
+| Juvenil   | `juvenile`   | 0–49    | 🥚 | Cinza `#9a9a9a` |
+| Sub-adulto | `sub-adult`  | 50–199  | 🦎 | Verde `#5cb87e` |
+| Adulto    | `adult`      | 200–499 | 🦕 | Âmbar `#d9bc70` |
+| Veterano  | `veteran`    | 500–999 | 💀 | Vermelho `#d97070` |
+| Apex Elder | `apex-elder` | 1000+  | 👑 | Dourado com glow |
+
+#### Passo 1 — Componente `ReputationBadge`
+
+```tsx
+// Modo compacto (apenas emoji, para lista de respostas)
+<ReputationBadge badge="adult" compact />
+
+// Modo completo (emoji + label + pontos opcionais)
+<ReputationBadge badge="apex-elder" points={1240} showPoints />
+```
+
+Exporta também as funções utilitárias:
+```typescript
+export function tierFromPoints(points: number): Tier
+export function tierFromBadge(badge: string): Tier
+```
+
+#### Passo 2 — Exibição no Post Principal
+
+Em `forum/[slug]/page.tsx`:
+
+```typescript
+// Busca Prisma no servidor (best-effort)
+const prismaUser = await prisma.user.findUnique({
+  where: { id: post.authorId },
+  select: { reputationPoints: true, reputationBadge: true },
+})
+```
+
+```tsx
+<span className="flex items-center gap-1.5">
+  <span className="text-sm font-medium text-stone-300">{post.authorName}</span>
+  {authorRepBadge && (
+    <ReputationBadge badge={authorRepBadge} points={authorRepPoints} compact />
+  )}
+</span>
+```
+
+#### Passo 3 — Snapshot nas Respostas
+
+No POST de `/api/forum/[slug]/replies`:
+```typescript
+authorReputationBadge: await prisma.user
+  .findUnique({ where: { id: userId }, select: { reputationBadge: true } })
+  .then(u => u?.reputationBadge ?? 'juvenile')
+  .catch(() => 'juvenile'),
+```
+
+O badge é snapshot no momento da postagem, preservando o histórico mesmo que o usuário suba de tier depois.
+
+#### Passo 4 — API de Votação
+
+`POST /api/forum/[slug]/vote` com body `{ value: 1 | -1, replyId?: string }`:
+- Toggle: mesmo voto duas vezes remove.
+- Ao dar upvote: `reputationPoints += 1` no votante + recalcula badge se ultrapassou threshold.
+- Responde `{ voteValue, netScore, authorReputation: { points, badge } }`.
+
+#### Passo 5 — Migration
+
+Em `20260316_wiki_schema.ts`, adicionado no `up()`:
+```sql
+ALTER TABLE "forum_replies"
+  ADD COLUMN IF NOT EXISTS "author_reputation_badge" varchar NOT NULL DEFAULT 'juvenile';
+```
+
+---
+
+### Feature C: Botão "Sugerir para Wiki"
+
+Componente `SuggestWikiButton` renderizado apenas para MODERATOR/ADMIN no `forum/[slug]/page.tsx`.
+
+**Fluxo:**
+1. Clique no botão → expande form inline.
+2. Moderador digita o slug do artigo alvo (ex: `carnotaurus`).
+3. `PATCH /api/forum/[slug]` com `{ isWikiCandidate: true, wikiArticleSlug: 'carnotaurus' }`.
+4. Banner amarelo "Candidato à Wiki → /wiki/carnotaurus" fica visível.
+
+O PATCH route foi atualizado para aceitar `isWikiCandidate` diretamente no body sem necessitar de `action`.
+
+---
+
+### Ações Pós-Deploy (segunda iteração)
+
+```bash
+# Reaplicar migration (adicionou author_reputation_badge em forum_replies)
+# Em produção a migration corre automaticamente via prodMigrations.
+# Em dev com push: true, é automático.
+
+# Prisma (se não foi feito ainda)
+npx prisma migrate dev --name add_reputation_and_votes
+npx prisma generate
+```
+
+---
+
+*Documento atualizado em: 2026-03-16 (iteração 2) | Implementador: GitHub Copilot*

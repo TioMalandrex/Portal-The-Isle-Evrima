@@ -23,12 +23,14 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
   const { slug } = await params
   const body = await request.json()
-  const { action, category, reason, title, content } = body as {
+  const { action, category, reason, title, content, isWikiCandidate, wikiArticleSlug } = body as {
     action: string
     category?: string
     reason?: string
     title?: string
     content?: string
+    isWikiCandidate?: boolean
+    wikiArticleSlug?: string | null
   }
 
   const payload = await getPayload({ config: configPromise })
@@ -132,7 +134,17 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
       }
       data = { category }
       break
+    case 'suggest-wiki':
+    // Also allow sending isWikiCandidate directly (from SuggestWikiButton)
     default:
+      // Handle direct wiki candidate update (no action key needed)
+      if (isWikiCandidate !== undefined) {
+        data = {
+          isWikiCandidate,
+          ...(wikiArticleSlug !== undefined ? { wikiArticleSlug } : {}),
+        }
+        break
+      }
       return NextResponse.json({ error: 'Ação inválida.' }, { status: 400 })
   }
 

@@ -19,19 +19,45 @@ import { NextRequest, NextResponse } from 'next/server'
 
 const ALLOWED_SCHEMES = ['http:', 'https:']
 
-/** Very simple SSRF guard — blocks common private / reserved IP prefixes. */
+/** SSRF guard — blocks private / reserved IPv4 and IPv6 address ranges. */
 function isPrivateHostname(hostname: string): boolean {
-  // Reject localhost variants
+  // Strip IPv6 brackets if present: [::1] → ::1
+  const h = hostname.startsWith('[') && hostname.endsWith(']')
+    ? hostname.slice(1, -1)
+    : hostname
+
+  // Reject localhost and special hostnames
   if (
-    hostname === 'localhost' ||
-    hostname === '127.0.0.1' ||
-    hostname === '::1' ||
-    hostname.endsWith('.local') ||
-    hostname.endsWith('.internal')
+    h === 'localhost' ||
+    h.endsWith('.local') ||
+    h.endsWith('.internal')
   ) return true
 
-  // Reject RFC-1918 and link-local prefixes in dotted-decimal form
-  const privatePatterns = [
+  // ── IPv6 private / loopback ranges ──────────────────────────────────────
+  const ipv6Patterns = [
+    /^::1$/i,              // loopback
+    /^::$/i,               // unspecified
+    /^fc[0-9a-f]{2}:/i,    // ULA fc00::/7
+    /^fd[0-9a-f]{2}:/i,    // ULA fd00::/8
+    /^fe80:/i,             // link-local fe80::/10
+    /^fec0:/i,             // site-local (deprecated)
+    /^ff[0-9a-f]{2}:/i,    // multicast
+    /^64:ff9b:/i,          // IPv4-IPv6 translation (RFC 6052)
+    /^::ffff:/i,           // IPv4-mapped; we'll check the embedded IPv4 below
+  ]
+
+  // For IPv4-mapped IPv6 (::ffff:192.168.x.x), extract and check the IPv4 part
+  const ipv4Mapped = h.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i)
+  if (ipv4Mapped) return isPrivateIPv4(ipv4Mapped[1])
+
+  if (ipv6Patterns.some((re) => re.test(h))) return true
+
+  // ── IPv4 private ranges ──────────────────────────────────────────────────
+  return isPrivateIPv4(h)
+}
+
+function isPrivateIPv4(ip: string): boolean {
+  const patterns = [
     /^10\./,
     /^172\.(1[6-9]|2\d|3[01])\./,
     /^192\.168\./,
@@ -39,8 +65,13 @@ function isPrivateHostname(hostname: string): boolean {
     /^100\.6[4-9]\.|^100\.[7-9]\d\.|^100\.1[0-2]\d\./,  // CGNAT
     /^0\./,
     /^127\./,
+    /^198\.(18|19)\./,   // benchmarking (RFC 2544)
+    /^203\.0\.113\./,    // TEST-NET-3
+    /^192\.0\.2\./,      // TEST-NET-1
+    /^198\.51\.100\./,   // TEST-NET-2
+    /^255\.255\.255\.255$/,
   ]
-  return privatePatterns.some((re) => re.test(hostname))
+  return patterns.some((re) => re.test(ip))
 }
 
 /** Extract the text of the first matching <meta> tag. */

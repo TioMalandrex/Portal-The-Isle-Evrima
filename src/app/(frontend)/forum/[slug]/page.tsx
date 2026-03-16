@@ -8,12 +8,18 @@ import { ArrowLeft, Eye, Pin, MessageSquare } from 'lucide-react'
 import { DinoSkullIcon } from '@/components/ui/DinoIcons'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+import { prisma } from '@/lib/prisma'
 import ReplyForm, { type Reply } from '@/components/forum/ReplyForm'
 import ViewTracker from '@/components/forum/ViewTracker'
 import ForumAdminBar from '@/components/forum/ForumAdminBar'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { LinkPreviewCard } from '@/components/forum/LinkPreviewCard'
+import { WikiMentionPreview } from '@/components/forum/WikiMentionPreview'
+import { ReputationBadge } from '@/components/forum/ReputationBadge'
+import { SuggestWikiButton } from '@/components/forum/SuggestWikiButton'
 
 type ForumPost = {
   id: string | number
@@ -29,6 +35,21 @@ type ForumPost = {
   isLocked?: boolean
   content?: string
   slug?: string
+  isWikiCandidate?: boolean
+  wikiArticleSlug?: string | null
+}
+
+/**
+ * Preprocesses Markdown to convert [[Name]] wiki mentions to
+ * [Name](wiki://Name) so they are handled by the custom `a` renderer.
+ * Names longer than 80 chars or containing newlines are left as-is.
+ */
+function preprocessWikiMentions(markdown: string): string {
+  return markdown.replace(/\[\[([^\]\n]{1,80})\]\]/g, (_, name: string) => {
+    const trimmed = name.trim()
+    const encoded = encodeURIComponent(trimmed)
+    return `[${trimmed}](wiki://${encoded})`
+  })
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -88,6 +109,27 @@ export default async function ForumPostPage({ params }: PageProps) {
   // If the post was soft-deleted, treat as not found
   if ((post as unknown as { deletedAt?: string | null }).deletedAt) notFound()
 
+  // Fetch author's reputation from Prisma (best-effort, non-blocking)
+  let authorRepBadge: string | null = null
+  let authorRepPoints: number | null = null
+  if (post.authorId) {
+    try {
+      const prismaUser = await prisma.user.findUnique({
+        where: { id: post.authorId },
+        select: { reputationPoints: true, reputationBadge: true },
+      })
+      if (prismaUser) {
+        authorRepBadge  = prismaUser.reputationBadge
+        authorRepPoints = prismaUser.reputationPoints
+      }
+    } catch { /* reputation is non-critical */ }
+  }
+
+  // Check session for moderator features
+  const session = await getServerSession(authOptions)
+  const userRole = (session?.user as { role?: string } | undefined)?.role ?? ''
+  const canModerate = ['MODERATOR', 'ADMIN'].includes(userRole)
+
   const catLabel = CATEGORY_LABELS[post.category] ?? post.category
   const catTheme = CATEGORY_THEME[post.category] ?? ''
   const date = new Date(post.createdAt).toLocaleDateString('pt-BR', {
@@ -95,6 +137,8 @@ export default async function ForumPostPage({ params }: PageProps) {
     month: 'long',
     year: 'numeric',
   })
+
+  const processedContent = preprocessWikiMentions(post.content ?? '')
 
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10">
@@ -148,7 +192,12 @@ export default async function ForumPostPage({ params }: PageProps) {
             </div>
           )}
           <div>
-            <div className="text-sm font-medium text-stone-300">{post.authorName ?? 'Anônimo'}</div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-sm font-medium text-stone-300">{post.authorName ?? 'Anônimo'}</span>
+              {authorRepBadge && (
+                <ReputationBadge badge={authorRepBadge} points={authorRepPoints} compact />
+              )}
+            </div>
             <div className="text-[10px] text-stone-600">{date}</div>
           </div>
           <div className="ml-auto flex items-center gap-3 text-[10px] text-stone-600">
@@ -167,7 +216,12 @@ export default async function ForumPostPage({ params }: PageProps) {
             remarkPlugins={[remarkGfm]}
             components={{
               a: ({ href, children }) => {
-                // Bare link (link text === URL): render a rich preview card.
+                // Wiki mention: wiki://EncodedName
+                if (href?.startsWith('wiki://')) {
+                  const name = decodeURIComponent(href.slice(7))
+                  return <WikiMentionPreview name={name}>{children}</WikiMentionPreview>
+                }
+                // Bare URL: render a rich preview card
                 const isBare = href && String(children) === href
                 if (isBare) {
                   return <LinkPreviewCard url={href} />
@@ -180,9 +234,18 @@ export default async function ForumPostPage({ params }: PageProps) {
               },
             }}
           >
-            {post.content ?? ''}
+            {processedContent}
           </ReactMarkdown>
         </div>
+
+        {/* Moderator: Suggest for Wiki */}
+        {canModerate && (
+          <SuggestWikiButton
+            postSlug={slug}
+            isWikiCandidate={post.isWikiCandidate ?? false}
+            wikiArticleSlug={post.wikiArticleSlug ?? null}
+          />
+        )}
       </article>
 
       {/* Reply section */}
@@ -194,4 +257,3 @@ export default async function ForumPostPage({ params }: PageProps) {
     </div>
   )
 }
-

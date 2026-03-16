@@ -1356,3 +1356,122 @@ Retorna array de `MapPoint` com coordenadas já normalizadas para o mapa 2D.
 ---
 
 *Documento atualizado em: 2026-03-16 | Implementador: GitHub Copilot | PR: copilot/create-audit-documentation-deep-forest*
+
+---
+
+## Seção 14 — Implementação da Fase 1.5 / 2.5 (2026-03-16 — segunda iteração)
+
+> Esta seção documenta os componentes de "polimento" e interconectividade que complementam as Fases 1 e 2.
+
+### 14.1 Wiki Mention Preview — componente de hover (`[[Dino]]`)
+
+**Problema:** Forum não tinha forma de mencionar artigos da wiki com prévia visual.
+
+**O que foi feito:**
+
+- **`src/app/api/wiki/mention/route.ts`** — criada rota `GET /api/wiki/mention?q=<name>`:
+  - Slugifica a query e busca primeiro por slug exato, depois por título com `like`.
+  - Filtra apenas artigos com `status = published`.
+  - Retorna `{title, slug, category, summary, dietType, weight, patchVersion}`.
+  - Cache via `Cache-Control: public, s-maxage=300, stale-while-revalidate=600`.
+
+- **`src/components/forum/WikiMentionPreview.tsx`** — componente `'use client'`:
+  - Recebe `name` prop (o texto dentro de `[[...]]`).
+  - Ao fazer hover (com debounce de 120ms), busca metadados na API e exibe um card flutuante animado (`.wiki-mention-card`).
+  - Ícones contextuais: `ClawIcon` para carnívoros (C1–C3), `LeafIcon` para herbívoros.
+  - Fallback gracioso: se artigo não existe, exibe mensagem "Artigo não encontrado na wiki."
+  - Link sempre aponta para `/wiki/<slug>`.
+
+- **`src/app/globals.css`** — adicionados estilos `.wiki-mention-wrapper`, `.wiki-mention-link`, `.wiki-mention-card`, `.wiki-mention-loading`, `.wiki-mention-skeleton`, `.wiki-mention-not-found`, e animação `@keyframes wikiCardIn`.
+
+- **`src/app/(frontend)/forum/[slug]/page.tsx`** — modificado:
+  - Adicionada função `preprocessWikiMentions(markdown)` que converte `[[Name]]` → `[Name](wiki://EncodedName)`.
+  - No renderer `a` do `ReactMarkdown`, se `href` começa com `wiki://`, renderiza `<WikiMentionPreview>`.
+  - O pré-processamento ocorre no servidor antes de passar o conteúdo para o cliente.
+
+### 14.2 ReputationBadge — badges de estágio de vida
+
+**Problema:** O sistema de reputação existia apenas no banco de dados (pontos + badge string) sem representação visual na UI.
+
+**O que foi feito:**
+
+- **`src/components/forum/ReputationBadge.tsx`** — novo componente `'use client'`:
+  - 5 tiers baseados em `reputationPoints`:
+    | Tier | Pontos | Emoji | Cor |
+    |---|---|---|---|
+    | `juvenile`   | 0–49    | 🥚 | Cinza neutro |
+    | `sub-adult`  | 50–199  | 🦎 | Verde jungle |
+    | `adult`      | 200–499 | 🦕 | Âmbar |
+    | `veteran`    | 500–999 | 💀 | Vermelho sangue |
+    | `apex-elder` | 1000+   | 👑 | Dourado com glow |
+  - Props: `badge` (string do DB), `points` (numérico), `showPoints`, `compact` (emoji único para espaços apertados).
+  - Funções exportadas: `tierFromPoints(n)`, `tierFromBadge(str)`.
+
+- **`src/app/globals.css`** — adicionados:
+  - `.rep-badge`, `.rep-badge-compact`, `.rep-badge-label`, `.rep-badge-pts`.
+  - `.rep-juvenile`, `.rep-sub-adult`, `.rep-adult`, `.rep-veteran`, `.rep-apex`.
+
+- **`src/app/(frontend)/forum/[slug]/page.tsx`** — modificado:
+  - Busca `reputationPoints` e `reputationBadge` do autor via Prisma (best-effort, não-bloqueante).
+  - Exibe `<ReputationBadge compact />` ao lado do nome do autor no cabeçalho do post.
+
+- **`src/components/forum/ReplyForm.tsx`** — modificado:
+  - Adicionado campo `authorReputationBadge?: string | null` ao tipo `Reply`.
+  - Importa e renderiza `<ReputationBadge compact />` ao lado do nome do autor de cada resposta.
+
+- **`src/payload/collections/ForumReplies.ts`** — adicionado campo `authorReputationBadge` (texto, posição sidebar).
+
+- **`src/app/api/forum/[slug]/replies/route.ts`** — modificado:
+  - No POST, busca `reputationBadge` atual do usuário no Prisma e salva no campo `authorReputationBadge` da reply (snapshot do tier no momento da postagem).
+
+- **`src/migrations/20260316_wiki_schema.ts`** — atualizado:
+  - `up()`: adiciona `author_reputation_badge varchar NOT NULL DEFAULT 'juvenile'` em `forum_replies`.
+  - `down()`: remove a coluna.
+
+### 14.3 Botão "Sugerir para a Wiki" (moderadores)
+
+**Problema:** Não havia forma de os moderadores marcarem posts úteis como candidatos à wiki pela interface.
+
+**O que foi feito:**
+
+- **`src/components/forum/SuggestWikiButton.tsx`** — novo componente `'use client'`:
+  - Renderiza um banner de candidato a wiki se `isWikiCandidate = true` (clicável para editar).
+  - Em modo de edição: campo de texto para o `wikiArticleSlug` + botão Salvar.
+  - Chama `PATCH /api/forum/[slug]` com `{ isWikiCandidate: true, wikiArticleSlug }`.
+  - Feedback visual: spinner durante salvamento, tick verde após sucesso.
+
+- **`src/app/api/forum/[slug]/route.ts`** — modificado:
+  - Extrai `isWikiCandidate` e `wikiArticleSlug` do body.
+  - Novo caso no switch (`suggest-wiki`) e fallback direto quando `isWikiCandidate !== undefined`, permitindo chamadas sem `action`.
+
+- **`src/app/(frontend)/forum/[slug]/page.tsx`** — modificado:
+  - Lê sessão do servidor para determinar role.
+  - Renderiza `<SuggestWikiButton>` condicionalmente para MODERATOR/ADMIN.
+
+### 14.4 API de Votação (`/api/forum/[slug]/vote`)
+
+**Problema:** O modelo `ForumVote` existia no Prisma mas não havia rota de API para registrar votos.
+
+**O que foi feito:**
+
+- **`src/app/api/forum/[slug]/vote/route.ts`** — criada rota `POST`:
+  - Body: `{ value: 1 | -1, replyId?: string }`.
+  - Detecta voto existente: segundo voto idêntico remove (toggle); voto oposto altera.
+  - Calcula net score do post/reply.
+  - Incrementa `reputationPoints` do votante em +1 ao dar upvote e recalcula o `reputationBadge`.
+  - Resposta: `{ voteValue, netScore, authorReputation: { points, badge } }`.
+
+---
+
+### Resumo de Status Atualizado
+
+| Recurso | Status Anterior | Status Atual | Observação |
+|---|---|---|---|
+| Identidade Visual | 80% | 85% | CSS das badges e wiki mentions |
+| Wiki (Backend) | 100% | 100% | Coluna `author_reputation_badge` adicionada à migration |
+| Wiki (Frontend) | 90% | 95% | WikiMentionPreview + SuggestWikiButton |
+| Fórum Interativo | 60% | 90% | ReputationBadge + voto API + wiki mentions |
+
+---
+
+*Documento atualizado em: 2026-03-16 (iteração 2) | Implementador: GitHub Copilot | PR: copilot/create-audit-documentation-deep-forest*

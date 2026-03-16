@@ -24,21 +24,21 @@ export const WikiArticles: CollectionConfig = {
   access: {
     read: ({ req }) => {
       const user = req.user as { role?: string } | null
-      if (user && ['staff', 'admin', 'MODERATOR', 'ADMIN'].includes(user.role ?? '')) return true
+      if (user && ['MODERATOR', 'ADMIN'].includes(user.role ?? '')) return true
       // Public can only read published articles.
       return { status: { equals: 'published' } }
     },
     create: ({ req }) => {
       const user = req.user as { role?: string } | null
-      return ['staff', 'admin', 'MODERATOR', 'ADMIN'].includes(user?.role ?? '')
+      return ['MODERATOR', 'ADMIN'].includes(user?.role ?? '')
     },
     update: ({ req }) => {
       const user = req.user as { role?: string } | null
-      return ['staff', 'admin', 'MODERATOR', 'ADMIN'].includes(user?.role ?? '')
+      return ['MODERATOR', 'ADMIN'].includes(user?.role ?? '')
     },
     delete: ({ req }) => {
       const user = req.user as { role?: string } | null
-      return ['admin', 'ADMIN'].includes(user?.role ?? '')
+      return ['ADMIN'].includes(user?.role ?? '')
     },
   },
   fields: [

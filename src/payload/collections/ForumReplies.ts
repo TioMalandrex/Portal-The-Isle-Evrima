@@ -48,6 +48,14 @@ export const ForumReplies: CollectionConfig = {
       type: 'text',
     },
     {
+      name: 'authorReputationBadge',
+      type: 'text',
+      admin: {
+        description: 'Life-stage reputation tier at time of posting (juvenile | sub-adult | adult | veteran | apex-elder). Null for legacy replies.',
+        position: 'sidebar',
+      },
+    },
+    {
       name: 'editedAt',
       type: 'date',
       admin: { description: 'Timestamp of last edit by author' },

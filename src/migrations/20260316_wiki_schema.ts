@@ -98,9 +98,21 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
       ADD COLUMN IF NOT EXISTS "is_wiki_candidate"  boolean      NOT NULL DEFAULT false,
       ADD COLUMN IF NOT EXISTS "wiki_article_slug"  varchar;
   `)
+
+  // ── forum_replies: reputation snapshot column ─────────────────────────────
+  await db.execute(sql`
+    ALTER TABLE "forum_replies"
+      ADD COLUMN IF NOT EXISTS "author_reputation_badge" varchar;
+  `)
 }
 
 export async function down({ db }: MigrateDownArgs): Promise<void> {
+  // Remove forum_replies column
+  await db.execute(sql`
+    ALTER TABLE "forum_replies"
+      DROP COLUMN IF EXISTS "author_reputation_badge";
+  `)
+
   // Remove forum_posts columns
   await db.execute(sql`
     ALTER TABLE "forum_posts"
