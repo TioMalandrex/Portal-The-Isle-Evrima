@@ -8,8 +8,10 @@
  * Confirmed playable roster in The Isle: Evrima as of 16/03/2026 (patch 0.19):
  *   Allosaurus, Beipaiosaurus, Carnotaurus, Ceratosaurus, Deinosuchus,
  *   Diabloceratops, Dilophosaurus, Gallimimus, Herrerasaurus, Hypsilophodon,
- *   Iguanodon, Pachycephalosaurus, Parasaurolophus, Pteranodon,
- *   Tenontosaurus, Utahraptor.
+ *   Pachycephalosaurus, Pteranodon, Tenontosaurus, Tyrannosaurus rex, Utahraptor.
+ *
+ * NOTE: Iguanodon and Parasaurolophus are NOT in Evrima — Legacy-only species.
+ * Tyrannosaurus rex was added to Evrima in patch 0.19.
  *
  * Elder Prime system: each playable species can achieve "Elder Prime" status
  * after reaching the Elder growth stage and fulfilling species-specific
@@ -142,13 +144,13 @@ export const WIKI_SEED: WikiSeedItem[] = [
       ul(
         'S1 — Herbívoros pequenos (ex.: Hypsilophodon). Dieta de plantas de baixo crescimento. São a base da cadeia alimentar.',
         'S2 — Herbívoros médios (ex.: Gallimimus, Pachycephalosaurus, Tenontosaurus, Beipaiosaurus, Diabloceratops). Vegetação mais diversificada.',
-        'S3 — Herbívoros grandes (ex.: Parasaurolophus, Iguanodon). Consomem grandes quantidades de vegetação por sua massa corporal.',
+        'S3 — Herbívoros grandes (atualmente sem representantes jogáveis em Evrima; Tyrannosaurus rex é o apex C3 capaz de abater esta classe de herbívoros se/quando introduzidos).',
       ),
       h3('Carnívoros (C1 – C3)'),
       ul(
         'C1 — Carnívoros pequenos (ex.: Herrerasaurus, Dilophosaurus). Caçam principalmente animais S1 e S2.',
         'C2 — Carnívoros médios (ex.: Ceratosaurus, Utahraptor). Podem abater herbívoros de médio porte.',
-        'C3 — Carnívoros apex (ex.: Carnotaurus, Allosaurus). Capazes de abater qualquer presa do ecossistema.',
+        'C3 — Carnívoros apex (ex.: Carnotaurus, Allosaurus, Tyrannosaurus rex). Capazes de abater qualquer presa do ecossistema.',
       ),
       h3('Dietas Especiais'),
       ul(
@@ -306,7 +308,7 @@ export const WIKI_SEED: WikiSeedItem[] = [
         'Velocidade é o maior trunfo — corra para flanquear ou escapar de ameaças',
         'Prefira caça ativa com perseguições; é mais ágil que o Allosaurus',
         'Evite água profunda — o Deinosuchus é uma ameaça séria mesmo para C3',
-        'Ideal para caçar Parasaurolophus, Iguanodon e outros herbívoros S3',
+        'Ideal para caçar Tenontosaurus, Pachycephalosaurus e outros herbívoros S2',
       ),
       h3('Dicas de Sobrevivência'),
       ul(
@@ -408,6 +410,88 @@ export const WIKI_SEED: WikiSeedItem[] = [
         'Dano base: Elder Prime possui aproximadamente +15% de dano nos ataques',
         'Resistência a sangramento: levemente melhorada no estado Prime',
         'Estamina: Elder Prime possui estamina máxima aproximadamente +15% maior',
+        ELDER_PRIME_NOTE,
+      ),
+    ),
+  },
+
+  // ── Tyrannosaurus rex ─────────────────────────────────────────────
+  {
+    title: 'Tyrannosaurus rex',
+    slug: 'tyrannosaurus-rex',
+    category: 'dinosaur',
+    summary:
+      'O Tyrannosaurus rex é o maior predador C3 do The Isle Evrima. '
+      + 'Apex absoluto do ecossistema, combina enorme HP, mordida devastadora e olfato aguçado. '
+      + 'Possui Elder Prime disponível.',
+    status: 'published',
+    patchVersion: PATCH,
+    authorId: AUTHOR_ID,
+    authorName: AUTHOR_NAME,
+    dietType: 'C3',
+    weight: 9000,
+    tags: [
+      { tag: 'carnívoro' },
+      { tag: 'C3' },
+      { tag: 'apex' },
+      { tag: 'tiranossaurídeo' },
+      { tag: 'elder prime' },
+      { tag: 'cretáceo' },
+    ],
+    content: lexical(
+      h2('Visão Geral'),
+      p(
+        'O Tyrannosaurus rex é um tiranossaurídeo do Cretáceo Superior, '
+        + 'amplamente considerado o maior predador terrestre bípede já descoberto. '
+        + 'Em The Isle Evrima é o carnívoro C3 de maior porte — o apex incontestável do servidor.',
+      ),
+      h2('Biologia Real'),
+      ul(
+        'Período: Cretáceo Superior (~68–66 Ma atrás)',
+        'Origem: América do Norte (Formação Hell Creek e equivalentes)',
+        'Comprimento estimado: 12–13 m',
+        'Peso estimado: 8.000–14.000 kg',
+        'Mordida: a mais poderosa de qualquer animal terrestre conhecido (~57.000 N)',
+        'Braços reduzidos mas funcionais; possivelmente coberto parcialmente por penas',
+        'Olfato e visão binocular altamente desenvolvidos para caça ativa',
+      ),
+      h2('No Jogo — The Isle: Evrima'),
+      h3('Papel no Ecossistema'),
+      ul(
+        'C3 apex — pode caçar e abater qualquer outra espécie jogável',
+        'Maior HP e dano por mordida do jogo; resistência elevada a sangramento',
+        'Crescimento lento — requer muito tempo e alimentação para chegar ao estágio Elder',
+      ),
+      h3('Estilo de Jogo'),
+      ul(
+        'Como filhote, mantenha-se escondido e próximo a adultos da espécie',
+        'Adulto: embosque presas a partir de cobertura vegetal densa',
+        'Utilize o olfato para rastrear presas feridas ou isoladas',
+        'Evite confrontos diretos com grupos numerosos de herbívoros S2',
+        'Água profunda é território do Deinosuchus — cuidado mesmo sendo C3',
+      ),
+      h3('Dicas de Sobrevivência'),
+      ul(
+        'Priorize comer até saciar — o T-Rex tem consumo energético alto',
+        'Predadores C3 concorrentes (Carnotaurus, Allosaurus) podem atacar filhotes',
+        'Elder T-Rex domina qualquer confronto 1v1 — use isso para controlar território',
+      ),
+      h2('Sistema Elder Prime'),
+      h3('Requisitos para Elder Prime'),
+      ul(
+        '1. Atingir o estágio de crescimento Elder',
+        '2. Acumular uma quantidade total de alimento ingerido como Elder',
+        '3. Registrar um número mínimo de abates confirmados no estágio Elder',
+        '4. Sobreviver um tempo mínimo contínuo como Elder',
+        '5. Os valores exatos são exibidos na interface do jogo (aba Progresso/Prime)',
+      ),
+      h3('Stats: Elder Normal vs Elder Prime (patch ' + PATCH + ')'),
+      ul(
+        'HP Máximo: Elder Prime possui aproximadamente +30–35% de HP — quase impossível de abater sozinho',
+        'Dano por mordida: Elder Prime possui bônus de ~20–25% no dano base',
+        'Resistência a sangramento: significativamente melhorada — sangra muito mais devagar',
+        'Olfato: Elder Prime possui alcance de detecção de cheiro aumentado',
+        'Velocidade de caminhada/trote: leve melhora de ~5%',
         ELDER_PRIME_NOTE,
       ),
     ),
@@ -534,7 +618,7 @@ export const WIKI_SEED: WikiSeedItem[] = [
       h3('Dicas de Sobrevivência'),
       ul(
         'Sozinho, prefira presas S1 e S2 isoladas',
-        'Em grupo de três ou mais, consegue enfrentar Parasaurolophus e Iguanodon',
+        'Em grupo de três ou mais, consegue enfrentar herbívoros S2 maiores como Tenontosaurus e Diabloceratops',
         'Evite Carnotaurus e Allosaurus adultos — C3 mata Utahraptor com facilidade',
         'Use vegetação para emboscar — apareça de onde a presa não espera',
       ),
@@ -694,148 +778,6 @@ export const WIKI_SEED: WikiSeedItem[] = [
         'HP Máximo: Elder Prime possui aproximadamente +20% de HP',
         'Dano base: Elder Prime possui aproximadamente +10–12% de dano',
         'Velocidade: leve bônus de ~5%, tornando-o ainda mais difícil de pegar',
-        ELDER_PRIME_NOTE,
-      ),
-    ),
-  },
-
-  // ══════════════════════════════════════════════════════════════════
-  // HERBÍVOROS S3 (Large)
-  // ══════════════════════════════════════════════════════════════════
-
-  // ── Parasaurolophus ───────────────────────────────────────────────
-  {
-    title: 'Parasaurolophus',
-    slug: 'parasaurolophus',
-    category: 'dinosaur',
-    summary:
-      'O Parasaurolophus é um hadrossaurídeo S3 de grande porte. '
-      + 'A crista oca serve como ressonador de alerta. '
-      + 'É presa preferida de carnívoros apex. Possui Elder Prime disponível.',
-    status: 'published',
-    patchVersion: PATCH,
-    authorId: AUTHOR_ID,
-    authorName: AUTHOR_NAME,
-    dietType: 'S3',
-    weight: 2500,
-    tags: [
-      { tag: 'herbívoro' },
-      { tag: 'S3' },
-      { tag: 'hadrossaurídeo' },
-      { tag: 'manada' },
-      { tag: 'elder prime' },
-    ],
-    content: lexical(
-      h2('Visão Geral'),
-      p(
-        'O Parasaurolophus walkeri é um hadrossaurídeo do Cretáceo Superior, '
-        + 'reconhecido pela crista craniana tubular alongada. '
-        + 'Em The Isle Evrima é classificado como S3 — alvo prioritário de carnívoros C3.',
-      ),
-      h2('Biologia Real'),
-      ul(
-        'Período: Cretáceo Superior (~76–73 Ma atrás)',
-        'Origem: América do Norte (Formações Dinosaur Park e Kaiparowits)',
-        'Comprimento estimado: 9–10 m',
-        'Peso estimado: 2.000–3.500 kg',
-        'Crista oca: funcionava como ressonador de som para comunicação e alarme',
-        'Locomoção bípede e quadrúpede; bateria dental eficiente para vegetação',
-      ),
-      h2('No Jogo — The Isle: Evrima'),
-      h3('Estilo de Jogo'),
-      ul(
-        'Sempre se mova em manada — isolado é extremamente vulnerável',
-        'Use a vocalização para alertar aliados sobre predadores próximos',
-        'Procure fontes de água — vital, mas atenção ao Deinosuchus',
-      ),
-      h3('Defesa'),
-      ul(
-        'Pode usar o corpo para empurrar predadores menores',
-        'Em manada, herbívoros grandes podem intimidar predadores solo',
-        'A fuga ainda é a melhor defesa — utilize velocidade para criar distância',
-      ),
-      h2('Sistema Elder Prime'),
-      h3('Requisitos para Elder Prime'),
-      ul(
-        '1. Atingir o estágio de crescimento Elder',
-        '2. Sobreviver por um tempo mínimo como Elder',
-        '3. Completar meta de alimentação e distância percorrida no estágio Elder',
-        '4. Os valores exatos são exibidos na interface do jogo (aba Progresso/Prime)',
-      ),
-      h3('Stats: Elder Normal vs Elder Prime (patch ' + PATCH + ')'),
-      ul(
-        'HP Máximo: Elder Prime possui aproximadamente +25–30% de HP — muito difícil de abater',
-        'Resistência a sangramento: Elder Prime sangra mais lentamente',
-        'Velocidade de sprint: leve melhora de ~5–8%',
-        'Estamina: aproximadamente +20% maior, permitindo fugas prolongadas',
-        ELDER_PRIME_NOTE,
-      ),
-    ),
-  },
-
-  // ── Iguanodon ─────────────────────────────────────────────────────
-  {
-    title: 'Iguanodon',
-    slug: 'iguanodon',
-    category: 'dinosaur',
-    summary:
-      'O Iguanodon é um herbívoro S3 de grande porte com espinho polegar defensivo único. '
-      + 'Um dos herbívoros mais resistentes do jogo. Possui Elder Prime disponível.',
-    status: 'published',
-    patchVersion: PATCH,
-    authorId: AUTHOR_ID,
-    authorName: AUTHOR_NAME,
-    dietType: 'S3',
-    weight: 3500,
-    tags: [
-      { tag: 'herbívoro' },
-      { tag: 'S3' },
-      { tag: 'iguanodontídeo' },
-      { tag: 'elder prime' },
-      { tag: 'cretáceo' },
-    ],
-    content: lexical(
-      h2('Visão Geral'),
-      p(
-        'O Iguanodon bernissartensis é um iguanodontídeo do Cretáceo Inferior, '
-        + 'um dos primeiros grandes dinossauros descritos pela ciência. '
-        + 'Em The Isle Evrima é um herbívoro S3 com espinho polegar defensivo ativo.',
-      ),
-      h2('Biologia Real'),
-      ul(
-        'Período: Cretáceo Inferior (~140–110 Ma atrás)',
-        'Origem: Europa (Bélgica, Inglaterra, Alemanha)',
-        'Comprimento estimado: 10–13 m',
-        'Peso estimado: 3.000–4.500 kg',
-        'Espinho polegar: osso cônico rígido usado para defesa e manipulação de alimento',
-        'Locomoção bípede e quadrúpede; habilidade de se sustentar nas patas para alcançar folhagem alta',
-      ),
-      h2('No Jogo — The Isle: Evrima'),
-      h3('Defesa com Espinho Polegar'),
-      ul(
-        'O espinho é uma ferramenta defensiva ativa — contra-ataque predadores C1 e C2 que atacam sozinhos',
-        'Contra C3 em grupo, a fuga continua sendo a melhor opção',
-      ),
-      h3('Estilo de Jogo'),
-      ul(
-        'Mantenha-se em grupos de outros S3 para dissuadir ataques',
-        'Use terreno elevado — predadores têm mais dificuldade em flanquear em morros',
-        'Gerencie bem fome e sede: o Iguanodon consome bastante pela sua massa',
-      ),
-      h2('Sistema Elder Prime'),
-      h3('Requisitos para Elder Prime'),
-      ul(
-        '1. Atingir o estágio de crescimento Elder',
-        '2. Sobreviver por um tempo mínimo como Elder',
-        '3. Completar meta de alimentação acumulada no estágio Elder',
-        '4. Os valores exatos são exibidos na interface do jogo (aba Progresso/Prime)',
-      ),
-      h3('Stats: Elder Normal vs Elder Prime (patch ' + PATCH + ')'),
-      ul(
-        'HP Máximo: Elder Prime possui aproximadamente +25–30% de HP',
-        'Dano do espinho polegar: Elder Prime possui bônus de ~15% no contra-ataque',
-        'Resistência a sangramento: levemente melhorada',
-        'Estamina: aproximadamente +15–20% maior',
         ELDER_PRIME_NOTE,
       ),
     ),
