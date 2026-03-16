@@ -5,6 +5,7 @@ import '@/app/globals.css'
 import { Providers } from '@/components/Providers'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
+import { PageTransition } from '@/components/layout/PageTransition'
 
 export const metadata: Metadata = {
   title: {
@@ -40,7 +41,9 @@ export default function FrontendLayout({ children }: { children: React.ReactNode
         <Providers>
           <div className="min-h-screen flex flex-col bg-void-950">
             <Header />
-            <main className="flex-1">{children}</main>
+            <main className="flex-1">
+              <PageTransition>{children}</PageTransition>
+            </main>
             <Footer />
           </div>
         </Providers>

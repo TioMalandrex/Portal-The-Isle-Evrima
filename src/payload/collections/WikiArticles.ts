@@ -1,6 +1,13 @@
 import type { CollectionConfig } from 'payload'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 
+// ── Watched fields — a forum thread is only generated when these change ────────
+const WATCHED_FIELDS = [
+  'title', 'summary', 'patchVersion',
+  'dietType', 'weight', 'baseDamage', 'bleedRate', 'growthTime',
+  'content',
+] as const
+
 /**
  * WikiArticles — Evrimapedia knowledge base.
  *
@@ -40,6 +47,76 @@ export const WikiArticles: CollectionConfig = {
       const user = req.user as { role?: string } | null
       return ['ADMIN'].includes(user?.role ?? '')
     },
+  },
+  // ── Lifecycle hooks ──────────────────────────────────────────────────────────
+  hooks: {
+    /**
+     * afterChange — Auto-thread generator.
+     *
+     * Whenever a wiki article is saved in "published" state, a new forum topic
+     * is created in the "guias" category to notify the community of the update.
+     *
+     * Rate-limiting strategy: for updates to already-published articles, the
+     * thread is only generated when at least one of the WATCHED_FIELDS changed.
+     * This prevents duplicate threads when only metadata fields are touched.
+     */
+    afterChange: [
+      async ({ doc, previousDoc, req, operation }) => {
+        // Only proceed if the article is being published
+        if ((doc as Record<string, unknown>).status !== 'published') return doc
+
+        const wasAlreadyPublished =
+          previousDoc && (previousDoc as Record<string, unknown>).status === 'published'
+
+        // For updates to an already-published article: skip if nothing important changed
+        if (operation === 'update' && wasAlreadyPublished) {
+          const d = doc as Record<string, unknown>
+          const p = previousDoc as Record<string, unknown>
+          const hasRelevantChange = WATCHED_FIELDS.some(
+            (f) => JSON.stringify(d[f]) !== JSON.stringify(p[f]),
+          )
+          if (!hasRelevantChange) return doc
+        }
+
+        const d         = doc as Record<string, unknown>
+        const isNew     = operation === 'create' || !wasAlreadyPublished
+        const opLabel   = isNew ? 'Publicação' : 'Atualização'
+        const ts        = Date.now()
+        const postSlug  = `wiki-${String(d.slug ?? 'artigo')}-${ts}`
+        const title     = String(d.title ?? 'Artigo')
+        const slug      = String(d.slug  ?? 'artigo')
+        const category  = String(d.category    ?? '—')
+        const patch     = String(d.patchVersion ?? 'N/A')
+        const summary   = d.summary ? String(d.summary) : null
+
+        const body =
+          `**Artigo:** [${title}](/wiki/${slug})\n` +
+          `**Categoria:** ${category}\n` +
+          `**Versão do patch:** ${patch}\n\n` +
+          (summary ? `${summary}\n\n` : '') +
+          `> *Tópico gerado automaticamente pela Evrimapedia Staff.*`
+
+        try {
+          await req.payload.create({
+            collection: 'forum-posts',
+            data: {
+              title:      `📚 [Wiki] ${opLabel}: ${title}`,
+              slug:       postSlug,
+              category:   'guias',
+              authorId:   String(d.authorId   ?? 'system'),
+              authorName: String(d.authorName ?? 'Evrimapedia Staff'),
+              content:    body,
+            },
+            overrideAccess: true,
+          })
+        } catch (err) {
+          // Non-critical — never let a hook failure break the article save
+          console.error('[WikiArticles afterChange] Could not create forum thread:', err)
+        }
+
+        return doc
+      },
+    ],
   },
   fields: [
     // ── Core fields ──────────────────────────────────────────────────────────

@@ -1475,3 +1475,72 @@ Retorna array de `MapPoint` com coordenadas já normalizadas para o mapa 2D.
 ---
 
 *Documento atualizado em: 2026-03-16 (iteração 2) | Implementador: GitHub Copilot | PR: copilot/create-audit-documentation-deep-forest*
+
+---
+
+## §15 — Iteração 3: Fechamento das Fases 1 e 2 (2026-03-16)
+
+### 15.1 Transições "Deep Forest" (Fase 1 — Visual/UX)
+
+**Problema:** Não havia nenhuma transição animada entre páginas. O visual "de imersão" ficava estático após o carregamento inicial.
+
+**O que foi feito:**
+
+- **`src/components/layout/PageTransition.tsx`** — novo componente cliente:
+  - Usa `usePathname()` do Next.js App Router para detectar mudanças de rota.
+  - A cada navegação, remove e re-adiciona a classe CSS `page-entering` (com `offsetWidth` para forçar reflow), garantindo que a animação reinicie.
+  - Renderiza um `<div class="fog-vignette">` persistente (pointer-events: none) que escurece as bordas do viewport com gradientes radiais, simulando a "visibilidade limitada da selva".
+  - Remove a classe após 700 ms para não interferir com interações.
+
+- **`src/app/(frontend)/layout.tsx`** — modificado:
+  - O conteúdo do `<main>` é agora envolvido em `<PageTransition>`.
+
+- **`src/app/globals.css`** — adicionado:
+  - `@keyframes deepForestEnter`: opacidade 0→1, translateY 8px→0, blur 6px→0 em 600 ms com easing `cubic-bezier(0.22, 1, 0.36, 1)`.
+  - `.page-entering`: aplica a animação.
+  - `@media (prefers-reduced-motion: reduce)`: desativa a animação para utilizadores com esta preferência de acessibilidade.
+  - `.fog-vignette`: gradientes radiais nos 4 cantos/bordas para efeito de neblina.
+
+### 15.2 Automação Wiki → Fórum (Fase 2 — Interconectividade)
+
+**Problema:** Artigos da Wiki podiam ser publicados sem qualquer notificação automática no fórum.
+
+**O que foi feito:**
+
+- **`src/payload/collections/WikiArticles.ts`** — adicionada secção `hooks.afterChange`:
+  - Trigger: `doc.status === 'published'`.
+  - **Para novas publicações** (`operation === 'create'` ou mudança de status para `published`): sempre gera um tópico.
+  - **Para edições de artigos já publicados**: compara os `WATCHED_FIELDS` (título, resumo, patchVersion, dietType, weight, baseDamage, bleedRate, growthTime, content) entre `doc` e `previousDoc`. Só gera um tópico se pelo menos um campo mudou — evitando spam por saves de metadados.
+  - Cria um post na coleção `forum-posts` com `{ category: 'guias', overrideAccess: true }`. O slug inclui timestamp para garantir unicidade.
+  - Erros são capturados com `try/catch` e logados mas **nunca interrompem o save do artigo**.
+
+### 15.3 Tabela de Estatísticas Dinâmica com Temas de Dieta (Fase 1+2)
+
+**Problema:** A tabela de stats dos dinossauros era visualmente básica e não comunicava a tipologia de dieta de forma imersiva.
+
+**O que foi feito:**
+
+- **`src/app/(frontend)/wiki/[slug]/page.tsx`** — modificado:
+  - Adicionada função `dietThemeClass(dietType)` que mapeia o campo `dietType` (S1–S3, C1–C3, OMN, PISC) para classes CSS `dino-stats-carnivore`, `dino-stats-herbivore`, `dino-stats-omnivore`, `dino-stats-piscivore` ou `dino-stats-default`.
+  - Adicionado componente `DietBadge` inline que renderiza o ícone (🦷/🌿/🍃/🐟) e o label de dieta no cabeçalho da tabela.
+  - Adicionados **indicadores de classe de estágio** (S1/S2/S3 para herbívoros, C1/C2/C3 para carnívoros): badges em fileira, com o estágio actual em opacidade total e os demais atenuados (opacity: 0.3).
+  - Cada linha de stat tem agora um ícone emoji (⚖️ peso, 🕐 crescimento, ⚔️ dano, 🩸 sangramento).
+
+- **`src/app/globals.css`** — adicionado:
+  - CSS custom-properties (`--stats-border`, `--stats-header`, `--stats-badge-bg`, `--stats-badge-text`, `--stats-icon-color`) por classe de tema.
+  - Classes `.dino-stats-table`, `.dino-stats-table-header`, `.dino-stats-table-title`, `.diet-class-badge`, `.dino-stats-row`, `.dino-stats-row-icon`, `.dino-stats-row-label`, `.dino-stats-row-value`.
+
+---
+
+### Resumo de Status Atualizado (Iteração 3)
+
+| Recurso | Status Ant. | Status Atual | Observação |
+|---|---|---|---|
+| Identidade Visual | 85% | **95%** | Transições DeepForest + fog vignette |
+| Wiki (Backend) | 100% | **100%** | Hook afterChange para auto-thread |
+| Wiki (Frontend) | 95% | **100%** | Stats table temática com diet badges |
+| Fórum Interativo | 90% | **95%** | Auto-thread por edição da Wiki |
+
+---
+
+*Documento atualizado em: 2026-03-16 (iteração 3) | Implementador: GitHub Copilot | PR: copilot/create-audit-documentation-deep-forest*

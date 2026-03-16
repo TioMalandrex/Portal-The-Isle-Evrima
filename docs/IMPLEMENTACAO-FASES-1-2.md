@@ -732,3 +732,105 @@ npx prisma generate
 ---
 
 *Documento atualizado em: 2026-03-16 (iteração 2) | Implementador: GitHub Copilot*
+
+---
+
+## Iteração 3 — Fechamento Final (2026-03-16)
+
+### Feature D: Transições "Deep Forest" (CSS-only)
+
+**Arquivo novo:** `src/components/layout/PageTransition.tsx`
+
+Componente cliente que envolve o conteúdo da página na layout frontend. Usa `usePathname()` do Next.js App Router para detectar navegações e reinicia a animação CSS `deepForestEnter` a cada mudança de rota.
+
+**Técnica de reinício de animação:**
+```tsx
+el.classList.remove('page-entering')
+void el.offsetWidth   // força reflow do browser — NÃO remover
+el.classList.add('page-entering')
+```
+
+**Animação `@keyframes deepForestEnter`:**
+- Duração: 600 ms / easing: `cubic-bezier(0.22, 1, 0.36, 1)` (spring suave)
+- Frame 0: `opacity: 0; translateY(8px); blur(6px)`
+- Frame 35%: `opacity: 0.55; blur(2px)`
+- Frame 100%: `opacity: 1; translateY(0); blur(0)`
+
+**Fog vignette:** div persistente `position: fixed; inset: 0; pointer-events: none; z-index: 5` com 4 gradientes radiais nos cantos/bordas para efeito de profundidade/neblina.
+
+**Acessibilidade:** `@media (prefers-reduced-motion: reduce)` desativa a animação.
+
+---
+
+### Feature E: Wiki → Fórum Auto-Thread (`afterChange` hook)
+
+**Arquivo modificado:** `src/payload/collections/WikiArticles.ts`
+
+Hook `afterChange` adicionado à coleção `WikiArticles`:
+
+```typescript
+WATCHED_FIELDS = ['title', 'summary', 'patchVersion', 'dietType',
+                  'weight', 'baseDamage', 'bleedRate', 'growthTime', 'content']
+```
+
+**Lógica de trigger:**
+1. `doc.status !== 'published'` → skip (nunca gera thread para rascunhos).
+2. `operation === 'create'` ou `previousDoc.status !== 'published'` → publicação nova → sempre gera.
+3. `operation === 'update'` + `previousDoc.status === 'published'` → só gera se algum `WATCHED_FIELD` mudou.
+
+**Criação do post:**
+```typescript
+req.payload.create({
+  collection: 'forum-posts',
+  data: {
+    title:   `📚 [Wiki] Publicação/Atualização: ${title}`,
+    slug:    `wiki-${slug}-${Date.now()}`,
+    category: 'guias',
+    content: '**Artigo:** [...]\n...',
+  },
+  overrideAccess: true,
+})
+```
+
+O `slug` inclui timestamp para garantir unicidade mesmo com múltiplas edições rápidas.
+Erros são capturados e logados — nunca interrompem o save do artigo.
+
+---
+
+### Feature F: Tabela de Estatísticas com Temas de Dieta
+
+**Arquivo modificado:** `src/app/(frontend)/wiki/[slug]/page.tsx`
+
+**Mapeamento dietType → tema visual:**
+
+| dietType | Classe CSS | Cor de acento |
+|---|---|---|
+| S1, S2, S3 | `dino-stats-herbivore` | verde-jungle `#22c55e` |
+| C1, C2, C3 | `dino-stats-carnivore` | vermelho-sangue `#ef4444` |
+| OMN | `dino-stats-omnivore` | âmbar `#f59e0b` |
+| PISC | `dino-stats-piscivore` | azul-céu `#0ea5e9` |
+| (outros) | `dino-stats-default` | stone neutro |
+
+**Indicadores de classe S1–S3 / C1–C3:**
+- Fileira de badges com os 3 estágios de classe.
+- O estágio do artigo aparece em opacidade total; os demais em `opacity: 0.3`.
+
+**Ícones por linha de stat:** ⚖️ Peso · 🕐 Crescimento · ⚔️ Dano base · 🩸 Sangramento.
+
+---
+
+### Ações Pós-Deploy (terceira iteração)
+
+```bash
+# Nenhuma migration de base de dados adicional necessária nesta iteração.
+# O hook afterChange é código puro — ativo após próximo deploy/restart do servidor.
+
+# Para testar localmente o auto-thread:
+# 1. Abra o painel admin do Payload (/admin)
+# 2. Crie ou edite um artigo wiki com status "Publicado"
+# 3. Verifique /forum que um novo tópico 📚 [Wiki] aparece em "Guias"
+```
+
+---
+
+*Documento atualizado em: 2026-03-16 (iteração 3) | Implementador: GitHub Copilot*

@@ -41,9 +41,36 @@ const CATEGORY_LABELS: Record<string, string> = {
 }
 
 const DIET_LABELS: Record<string, string> = {
-  S1: 'Herbívoro S1', S2: 'Herbívoro S2', S3: 'Herbívoro S3',
-  C1: 'Carnívoro C1', C2: 'Carnívoro C2', C3: 'Carnívoro C3',
+  S1: 'Herbívoro (S1)', S2: 'Herbívoro (S2)', S3: 'Herbívoro (S3)',
+  C1: 'Carnívoro (C1)', C2: 'Carnívoro (C2)', C3: 'Carnívoro (C3)',
   OMN: 'Omnívoro', PISC: 'Piscívoro',
+}
+
+/** Map dietType to CSS theme class for the stats table container. */
+function dietThemeClass(dt: string | undefined): string {
+  if (!dt) return 'dino-stats-default'
+  if (['C1', 'C2', 'C3'].includes(dt)) return 'dino-stats-carnivore'
+  if (['S1', 'S2', 'S3'].includes(dt)) return 'dino-stats-herbivore'
+  if (dt === 'OMN') return 'dino-stats-omnivore'
+  if (dt === 'PISC') return 'dino-stats-piscivore'
+  return 'dino-stats-default'
+}
+
+/** Diet-class badge label and icon. */
+function DietBadge({ dietType }: { dietType?: string }) {
+  if (!dietType) return null
+  const icons: Record<string, string> = {
+    S1: '🌿', S2: '🌿', S3: '🌿',
+    C1: '🦷', C2: '🦷', C3: '🦷',
+    OMN: '🍃', PISC: '🐟',
+  }
+  const icon = icons[dietType] ?? '—'
+  const label = DIET_LABELS[dietType] ?? dietType
+  return (
+    <span className="diet-class-badge">
+      {icon} {label}
+    </span>
+  )
 }
 
 interface PageProps {
@@ -185,28 +212,51 @@ export default async function WikiArticlePage({ params }: PageProps) {
 
         {/* Dino stats table (only for dinosaur articles) */}
         {isDino && (
-          <div className="rounded-lg border border-jungle-900/40 bg-void-950/50 overflow-hidden mb-6">
-            <div className="px-4 py-2.5 border-b border-jungle-900/40">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-stone-600">
-                Estatísticas
-              </span>
+          <div className={`dino-stats-table ${dietThemeClass(article.dietType)}`}>
+            <div className="dino-stats-table-header">
+              <span className="dino-stats-table-title">Estatísticas</span>
+              <DietBadge dietType={article.dietType} />
             </div>
-            <table className="w-full text-xs">
-              <tbody>
-                {[
-                  { label: 'Dieta',           value: article.dietType ? DIET_LABELS[article.dietType] ?? article.dietType : null },
-                  { label: 'Peso adulto',     value: article.weight ? `${article.weight} kg` : null },
-                  { label: 'Tempo de crescimento', value: article.growthTime ? `${article.growthTime} min` : null },
-                  { label: 'Dano base',       value: article.baseDamage != null ? String(article.baseDamage) : null },
-                  { label: 'Sangramento',     value: article.bleedRate  != null ? String(article.bleedRate)  : null },
-                ].filter((r) => r.value != null).map((row) => (
-                  <tr key={row.label} className="border-b border-jungle-900/30 last:border-0">
-                    <td className="px-4 py-2 text-stone-500 w-1/2">{row.label}</td>
-                    <td className="px-4 py-2 text-stone-300 font-medium">{row.value}</td>
-                  </tr>
+
+            {/* Diet class stage indicators (S1–S3 for herbivores, C1–C3 for carnivores) */}
+            {article.dietType && ['S1', 'S2', 'S3', 'C1', 'C2', 'C3'].includes(article.dietType) && (
+              <div className="flex items-center gap-1.5 px-4 py-2 border-b"
+                style={{ borderColor: 'var(--stats-border)' }}>
+                <span className="text-[9px] uppercase tracking-widest mr-1"
+                  style={{ color: 'var(--stats-badge-text)', opacity: 0.6 }}>
+                  Classe
+                </span>
+                {(['S1', 'S2', 'S3'].includes(article.dietType)
+                  ? ['S1', 'S2', 'S3']
+                  : ['C1', 'C2', 'C3']
+                ).map((stage) => (
+                  <span
+                    key={stage}
+                    className="diet-class-badge"
+                    style={
+                      article.dietType === stage
+                        ? { opacity: 1, fontWeight: 800 }
+                        : { opacity: 0.3 }
+                    }
+                  >
+                    {stage}
+                  </span>
                 ))}
-              </tbody>
-            </table>
+              </div>
+            )}
+
+            {[
+              { icon: '⚖️', label: 'Peso adulto',          value: article.weight     ? `${article.weight} kg`          : null },
+              { icon: '🕐', label: 'Crescimento',          value: article.growthTime ? `${article.growthTime} min`      : null },
+              { icon: '⚔️', label: 'Dano base',            value: article.baseDamage != null ? String(article.baseDamage) : null },
+              { icon: '🩸', label: 'Taxa de sangramento',  value: article.bleedRate  != null ? String(article.bleedRate)  : null },
+            ].filter((r) => r.value != null).map((row) => (
+              <div key={row.label} className="dino-stats-row">
+                <span className="dino-stats-row-icon">{row.icon}</span>
+                <span className="dino-stats-row-label">{row.label}</span>
+                <span className="dino-stats-row-value">{row.value}</span>
+              </div>
+            ))}
           </div>
         )}
 

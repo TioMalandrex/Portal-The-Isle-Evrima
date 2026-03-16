@@ -560,3 +560,167 @@ h4, h5, h6 {
   color: #666;
   font-style: italic;
 }
+
+/* ── Deep Forest Page Transitions ─────────────────────────────────────────── */
+/*
+ * "deepForestEnter": page content slides gently up while the blur/fog lifts,
+ * simulating emerging from dense jungle fog into a clearing.
+ */
+@keyframes deepForestEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.995);
+    filter: blur(6px);
+  }
+  35% {
+    opacity: 0.55;
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.page-entering {
+  animation: deepForestEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Respects "reduce motion" accessibility preference */
+@media (prefers-reduced-motion: reduce) {
+  .page-entering {
+    animation: none;
+  }
+}
+
+/* ── Jungle Fog Vignette ───────────────────────────────────────────────────── */
+/*
+ * Persistent atmospheric overlay — darkens the viewport edges to simulate
+ * limited visibility in a dense jungle canopy.
+ * pointer-events: none ensures it never blocks clicks.
+ */
+.fog-vignette {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background:
+    radial-gradient(ellipse 130% 55% at 50% 0%,
+      rgba(8, 18, 10, 0.48) 0%,
+      transparent 65%),
+    radial-gradient(ellipse 130% 60% at 50% 100%,
+      rgba(6, 16, 8, 0.52) 0%,
+      transparent 65%),
+    radial-gradient(ellipse 30% 100% at 0% 50%,
+      rgba(6, 14, 6, 0.38) 0%,
+      transparent 70%),
+    radial-gradient(ellipse 30% 100% at 100% 50%,
+      rgba(6, 14, 6, 0.38) 0%,
+      transparent 70%);
+}
+
+/* ── Dino Stats Table — Diet-Type Theming ─────────────────────────────────── */
+.dino-stats-carnivore {
+  --stats-border:  rgba(127, 29, 29, 0.55);  /* red-900 */
+  --stats-header:  rgba(127, 29, 29, 0.25);
+  --stats-badge-bg: rgba(153, 27, 27, 0.3);
+  --stats-badge-text: #fca5a5;              /* red-300 */
+  --stats-icon-color: #ef4444;              /* red-500 */
+}
+.dino-stats-herbivore {
+  --stats-border:  rgba(20, 83, 45, 0.55);  /* green-900 */
+  --stats-header:  rgba(20, 83, 45, 0.25);
+  --stats-badge-bg: rgba(22, 101, 52, 0.3);
+  --stats-badge-text: #86efac;              /* green-300 */
+  --stats-icon-color: #22c55e;              /* green-500 */
+}
+.dino-stats-omnivore {
+  --stats-border:  rgba(120, 53, 15, 0.55); /* amber-900 */
+  --stats-header:  rgba(120, 53, 15, 0.25);
+  --stats-badge-bg: rgba(146, 64, 14, 0.3);
+  --stats-badge-text: #fcd34d;              /* amber-300 */
+  --stats-icon-color: #f59e0b;              /* amber-500 */
+}
+.dino-stats-piscivore {
+  --stats-border:  rgba(12, 74, 110, 0.55); /* sky-900 */
+  --stats-header:  rgba(12, 74, 110, 0.25);
+  --stats-badge-bg: rgba(14, 116, 144, 0.3);
+  --stats-badge-text: #7dd3fc;              /* sky-300 */
+  --stats-icon-color: #0ea5e9;              /* sky-500 */
+}
+.dino-stats-default {
+  --stats-border:  rgba(28, 25, 23, 0.55);  /* stone-900 */
+  --stats-header:  rgba(28, 25, 23, 0.25);
+  --stats-badge-bg: rgba(41, 37, 36, 0.3);
+  --stats-badge-text: #d6d3d1;
+  --stats-icon-color: #a8a29e;
+}
+
+/* Container */
+.dino-stats-table {
+  border-radius: 0.5rem;
+  border: 1px solid var(--stats-border);
+  background: rgba(10, 10, 10, 0.55);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+.dino-stats-table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.625rem 1rem;
+  border-bottom: 1px solid var(--stats-border);
+  background: var(--stats-header);
+}
+.dino-stats-table-title {
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--stats-badge-text);
+}
+
+/* Diet class badge (e.g. "C2", "S3", "OMN") */
+.diet-class-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  background: var(--stats-badge-bg);
+  color: var(--stats-badge-text);
+  border: 1px solid var(--stats-border);
+}
+
+/* Stats table rows */
+.dino-stats-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--stats-border);
+  padding: 0.45rem 1rem;
+}
+.dino-stats-row:last-child {
+  border-bottom: none;
+}
+.dino-stats-row-icon {
+  width: 1.1rem;
+  text-align: center;
+  margin-right: 0.625rem;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+.dino-stats-row-label {
+  color: #78716c; /* stone-500 */
+  font-size: 0.7rem;
+  flex: 1;
+}
+.dino-stats-row-value {
+  color: #d6d3d1; /* stone-300 */
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-align: right;
+}
