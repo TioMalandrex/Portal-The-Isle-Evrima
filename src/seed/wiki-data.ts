@@ -10,7 +10,7 @@
  *   Ceratosaurus, Carnotaurus, Diabloceratops, Tenontosaurus,
  *   Dilophosaurus, Omniraptor, Pteranodon, Herrerasaurus,
  *   Gallimimus, Beipiaosaurus, Pachycephalosaurus, Dryosaurus,
- *   Hypsilophodon.
+ *   Hypsilophodon, Troodon.
  *
  * NOTE: Roster updated 16/03/2026 — corrected to match authoritative game data.
  * Prime system = Dieta Perfeita (3 nutrients), not tied to growth stage.
@@ -1675,6 +1675,89 @@ export const WIKI_SEED: WikiSeedItem[] = [
         '+15% Health Regen — recuperação mais rápida mesmo com HP base baixíssimo',
         '+20% Fracture Resist — menor chance de fraturas ao pular para galhos ou cair',
         'Bônus de Olfato — detecta predadores a distâncias maiores para fugir com antecedência',
+        PRIME_NOTE,
+      ),
+    ),
+  },
+
+  // ── Troodon ───────────────────────────────────────────────────────
+  {
+    title: 'Troodon',
+    slug: 'troodon',
+    category: 'dinosaur',
+    summary:
+      'O Troodon é um carnívoro C1 de The Isle Evrima, famoso por sua inteligência excepcional '
+      + 'e visão noturna aprimorada. Especializado em caça noturna e veneno, é um dos predadores '
+      + 'C1 mais perigosos para presas desprevenidas.',
+    status: 'published',
+    patchVersion: PATCH,
+    authorId: AUTHOR_ID,
+    authorName: AUTHOR_NAME,
+    dietType: 'C1',
+    weight: 50,
+    tags: [
+      { tag: 'carnívoro' },
+      { tag: 'C1' },
+      { tag: 'troodontídeo' },
+      { tag: 'prime' },
+      { tag: 'cretáceo' },
+    ],
+    content: lexical(
+      h2('Visão Geral'),
+      p(
+        'O Troodon formosus é um dos dinossauros mais inteligentes conhecidos da ciência, '
+        + 'do Cretáceo Superior da América do Norte. '
+        + 'Em The Isle Evrima é um carnívoro C1 com aproximadamente 50 kg, '
+        + 'dotado de visão noturna aprimorada e veneno, tornando-o letal em emboscadas noturnas.',
+      ),
+      h2('Biologia Real'),
+      ul(
+        'Período: Cretáceo Superior (~75 Ma atrás)',
+        'Origem: América do Norte (Formação Judith River e Hell Creek)',
+        'Comprimento estimado: 2–3,5 m',
+        'Peso estimado: 40–60 kg',
+        'Cérebro proporcionalmente grande — um dos dinossauros mais inteligentes conhecidos',
+        'Olhos grandes e voltados para frente conferiam excelente visão noturna e estereoscópica',
+        'Dentes serrilhados com leve curvatura, possivelmente inoculando substâncias tóxicas',
+        'Pertence à família Troodontidae, parentes próximos dos dromaeossaurídeos (raptores)',
+      ),
+      h2('No Jogo — The Isle: Evrima'),
+      h3('Habilidades Especiais'),
+      ul(
+        'Veneno — ataques injetam toxina que causa dano contínuo e reduz a mobilidade da presa',
+        'Visão Noturna — enxerga com clareza em condições de baixa luminosidade, vantagem enorme à noite',
+        'Furtividade aprimorada — silhueta reduzida e menor ruído de passos ao se mover agachado',
+        'Caça em bando — comunicação vocal permite coordenar ataques com outros Troodon',
+      ),
+      h3('Estilo de Jogo'),
+      ul(
+        'Prefira caçar à noite ou em áreas de pouca luz — a visão noturna é sua maior vantagem',
+        'Use o veneno para enfraquecer a presa antes do ataque decisivo',
+        'Ataque presas S1 isoladas; em bando, podem derrubar presas S2 pequenas',
+        'Evite confrontos diretos com predadores C2 e C3 — seu HP base é baixo',
+        'Mantenha-se em vegetação densa para ocultar a aproximação',
+      ),
+      h3('Dicas de Sobrevivência'),
+      ul(
+        'A noite é sua aliada — evite áreas abertas durante o dia onde predadores maiores têm visibilidade plena',
+        'Herrerasaurus e Omniraptor competem pelo mesmo nicho C1 — evite conflito desnecessário',
+        'Use o veneno em presas grandes para desgastá-las antes de arriscar mordidas diretas',
+        'Mantenha distância de C3 como Tyrannosaurus rex e Deinosuchus — um único ataque pode ser fatal',
+      ),
+      h2('Sistema Prime'),
+      h3('Como Obter Prime'),
+      ul(
+        'Hexágono: caçar pequenos animais de IA (Small AI) — lagartos e mamíferos noturnos',
+        'Triângulo: abater aves ou consumir ovos encontrados em ninhos pelo mapa',
+        'Círculo: pescar em córregos rasos à noite — aproveite a visão noturna para vantagem',
+        'Alterne entre caça ativa e pesca para preencher os três nutrientes de forma eficiente',
+      ),
+      h3('Bônus com Dieta Perfeita (patch ' + PATCH + ')'),
+      ul(
+        '+25% Stamina Regen — mantém o ritmo de perseguição noturna por mais tempo',
+        '+15% Health Regen — recuperação pós-combate acelerada, crucial com HP base reduzido',
+        '+20% Fracture Resist — menor chance de fraturas em ataques de presas que se defendem',
+        'Bônus de Olfato — detecta rastros e presas a distâncias maiores no escuro',
         PRIME_NOTE,
       ),
     ),
