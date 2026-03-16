@@ -1004,7 +1004,7 @@ export const WIKI_SEED: WikiSeedItem[] = [
       ul(
         'Nunca vire as costas para um C3 — um mordida no flanco pode ser devastadora',
         'Fique perto de fontes de água para curar sangramento rapidamente',
-        'Cuide de filhotes — Troodon e Herrerasaurus podem ser uma ameaça para os menores',
+        'Cuide de filhotes — Omniraptor e Herrerasaurus podem ser uma ameaça para os menores',
         'Stegosaurus S3 pode ser aliado natural — formem grupos mistos para maior defesa',
       ),
       h2('Sistema Prime'),
@@ -1071,7 +1071,7 @@ export const WIKI_SEED: WikiSeedItem[] = [
       ul(
         'Tail Swing (AOE) — chicotada de cauda que atinge múltiplos alvos em arco',
         'Dano base de 1100 aplicado a todos os inimigos dentro do cone traseiro',
-        'Especialmente devastador contra grupos de C1 (Troodon, Herrerasaurus) que atacam em bando',
+        'Especialmente devastador contra grupos de C1 (Omniraptor, Herrerasaurus) que atacam em bando',
         'Precisa de espaço livre atrás para ativar — predadores que apertam contra obstáculos reduzem a eficácia',
       ),
       h3('Estilo de Jogo'),
@@ -1085,7 +1085,7 @@ export const WIKI_SEED: WikiSeedItem[] = [
       ul(
         'Nunca deixe predadores ficarem atrás — posicione-se contra parede ou árvore se necessário',
         'Fique perto de fontes de água para curar sangramento',
-        'Grupos de Troodon são a maior ameaça — o Tail Swing AOE é perfeito para dispersar bandos',
+        'Grupos de Omniraptor são a maior ameaça — o Tail Swing AOE é perfeito para dispersar bandos',
         'Triceratops S3 pode ser aliado natural — formem grupos para cobertura mútua',
       ),
       h2('Sistema Prime'),
@@ -1236,7 +1236,7 @@ export const WIKI_SEED: WikiSeedItem[] = [
       ul(
         'Tail Slam (Stun) — golpe forte de cauda que atordoa a presa',
         'O stun interrompe ataques em andamento e abre janela de fuga',
-        'Mais eficaz contra C1 (Troodon, Herrerasaurus) que tendem a atacar de trás',
+        'Mais eficaz contra C1 (Omniraptor, Herrerasaurus) que tendem a atacar de trás',
         'A cauda rígida tem maior alcance que a maioria dos ataques defensivos de S2',
       ),
       h3('Estilo de Jogo'),
