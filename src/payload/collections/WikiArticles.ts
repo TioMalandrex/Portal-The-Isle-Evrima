@@ -201,7 +201,7 @@ export const WikiArticles: CollectionConfig = {
     {
       name: 'tags',
       type: 'array',
-      admin: { description: 'Tags para facilitar busca (ex: "carnívoro", "baixo nível", "gataway")' },
+      admin: { description: 'Tags para facilitar busca (ex: "carnívoro", "baixo nível", "gateway")' },
       fields: [{ name: 'tag', type: 'text' }],
     },
   ],
