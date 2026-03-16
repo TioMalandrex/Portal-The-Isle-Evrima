@@ -1199,3 +1199,160 @@ Retorna array de `MapPoint` com coordenadas já normalizadas para o mapa 2D.
 ---
 
 *Documento gerado em: 2026-03-16 | Auditor: GitHub Copilot | Status: Apenas documental — nenhum código alterado*
+
+---
+
+## 13. Implementação das Fases 1 e 2 — Registro de Alterações
+
+> **Data de implementação:** 2026-03-16  
+> **Status:** ✅ Fase 1 e Fase 2 implementadas
+
+### Fase 1 — Visual/UX implementada
+
+#### 13.1 Glassmorphism (`src/app/globals.css`)
+
+- Adicionadas classes utilitárias `.glass-panel` e `.glass-card` com `backdrop-filter: blur()` e `@supports` para fallback.
+- Aplicada a classe `.glass-panel` no dropdown de perfil do `Header.tsx` (substituiu `bg-void-900` + `border` manual).
+- Arquivo alterado: `src/app/globals.css`, `src/components/layout/Header.tsx`.
+
+#### 13.2 Paleta Dinâmica por Categoria (`src/app/globals.css`)
+
+- Adicionadas classes `.theme-cat-{geral|guias|bugs|clans|apresentacao}` que injetam tokens CSS (`--cat-accent`, `--cat-accent-light`, `--cat-bg`, `--cat-border`, `--cat-badge-bg`, `--cat-badge-color`).
+- Adicionada classe `.forum-row` com `hover:background: var(--cat-bg)` para hover contextual.
+- Adicionado `.cat-accent-dot` como marcador de cor por categoria.
+- Aplicado no `forum/page.tsx` nas linhas de post e no `forum/[slug]/page.tsx` no artigo.
+- Arquivos alterados: `src/app/globals.css`, `src/app/(frontend)/forum/page.tsx`, `src/app/(frontend)/forum/[slug]/page.tsx`.
+
+#### 13.3 Analytics Umami (`src/app/(frontend)/layout.tsx`)
+
+- Adicionado `<Script>` do Umami no `FrontendLayout` usando `next/script` com `strategy="afterInteractive"`.
+- Ativado apenas quando `NEXT_PUBLIC_UMAMI_WEBSITE_ID` está definido — desativado por padrão.
+- Nova variável de ambiente opcional: `NEXT_PUBLIC_UMAMI_URL` (padrão: CDN oficial do Umami).
+- Arquivo alterado: `src/app/(frontend)/layout.tsx`.
+
+#### 13.4 Discord Webhook para Staff (`src/app/api/forum/[slug]/report/route.ts`)
+
+- Após criar o report, o sistema envia um embed Discord ao canal de staff (fire-and-forget, não bloqueia a resposta).
+- Ativado somente quando `DISCORD_STAFF_WEBHOOK_URL` está definido.
+- O embed contém: título, alvo do report (post ou reply), motivo e nome do denunciante.
+- Arquivo alterado: `src/app/api/forum/[slug]/report/route.ts`.
+
+#### 13.5 Ícones Customizados Dino (`src/components/ui/DinoIcons.tsx`)
+
+- Criado componente `DinoIcons.tsx` com 7 ícones SVG temáticos:
+  - `FootprintIcon` — substitui "Eye" no contador de visualizações do fórum.
+  - `LeafIcon` — icon de herbívoro/natureza (uso opcional em categorias).
+  - `ClawIcon` — icon de carnívoro/combate.
+  - `DinoSkullIcon` — substitui "Lock" em tópicos fechados.
+  - `DinoEggIcon` — para posts novos/não lidos.
+  - `WikiBookIcon` — usado na wiki (listagem, artigo, breadcrumb).
+  - `PawUpIcon` — para upvote/reputação.
+- Substituídos `Lock` e `Eye` do `lucide-react` no forum por ícones temáticos.
+- Arquivo criado: `src/components/ui/DinoIcons.tsx`.
+- Arquivos alterados: `src/app/(frontend)/forum/page.tsx`, `src/app/(frontend)/forum/[slug]/page.tsx`.
+
+#### 13.6 Wiki na Navegação
+
+- Adicionado link "Wiki" no menu de navegação do `Header.tsx`.
+- Adicionado link "Evrimapedia" no rodapé `Footer.tsx`.
+- Arquivos alterados: `src/components/layout/Header.tsx`, `src/components/layout/Footer.tsx`.
+
+---
+
+### Fase 2 — Schema da Wiki implementado
+
+#### 13.7 WikiArticles Collection (`src/payload/collections/WikiArticles.ts`)
+
+- Criada nova coleção Payload `WikiArticles` com slug `wiki-articles`.
+- Campos de conteúdo: `title`, `slug`, `category`, `summary`, `content` (Lexical), `thumbnail`.
+- Campos de metadados de dinossauros (condicionais a `category === 'dinosaur'`): `growthTime`, `dietType`, `weight`, `baseDamage`, `bleedRate`.
+- Campo de integração com fórum: `relatedForumTopicId`.
+- Workflow de publicação: `status` (`draft | review | published | archived`), `patchVersion`.
+- Autoria e colaboradores: `authorId`, `authorName`, `contributors[]`.
+- Tags para busca: `tags[]`.
+- Controle de acesso: leitura pública apenas para `published`; criação/edição restrita a `MODERATOR`/`ADMIN`; deleção restrita a `ADMIN`.
+- Grupo no painel: `Wiki`.
+- Arquivo criado: `src/payload/collections/WikiArticles.ts`.
+
+#### 13.8 Registro no Payload Config (`src/payload.config.ts`)
+
+- `WikiArticles` importado e adicionado ao array `collections`.
+- Arquivo alterado: `src/payload.config.ts`.
+
+#### 13.9 Integração Fórum → Wiki (`src/payload/collections/ForumPosts.ts`)
+
+- Adicionados dois novos campos ao final da coleção `ForumPosts`:
+  - `isWikiCandidate` (checkbox, default `false`) — nomeia um post como candidato a artigo da Wiki.
+  - `wikiArticleSlug` (text, opcional) — slug do artigo gerado após aprovação do moderador.
+- Arquivo alterado: `src/payload/collections/ForumPosts.ts`.
+
+#### 13.10 Reputação e Votos no Prisma (`prisma/schema.prisma`)
+
+- Adicionados ao modelo `User`:
+  - `reputationPoints Int @default(0)` — pontos acumulados por upvotes.
+  - `reputationBadge String @default("juvenile")` — título baseado em fase de vida do dino.
+- Criado modelo `ForumVote`:
+  - `id`, `voterId` (FK para User), `postSlug?`, `replyId?`, `value` (+1 ou -1), `createdAt`.
+  - Constraint única: um usuário só pode votar uma vez por alvo.
+  - Índices em `postSlug` e `replyId` para queries eficientes.
+- **Ação necessária após deploy:** `npx prisma migrate dev --name add_reputation_and_votes` + `npx prisma generate`.
+- Arquivo alterado: `prisma/schema.prisma`.
+
+#### 13.11 Migration Payload para Wiki (`src/migrations/20260316_wiki_schema.ts`)
+
+- Criada migration Payload/Drizzle idempotente (usa `IF NOT EXISTS`/`IF EXISTS`):
+  - Tipos ENUM: `enum_wiki_articles_category`, `enum_wiki_articles_diet_type`, `enum_wiki_articles_status`.
+  - Tabela `wiki_articles` com todas as colunas.
+  - Tabelas de array: `wiki_articles_contributors`, `wiki_articles_tags`.
+  - Colunas adicionadas ao `forum_posts`: `is_wiki_candidate`, `wiki_article_slug`.
+- Arquivo criado: `src/migrations/20260316_wiki_schema.ts`.
+- Registrada em: `src/migrations/index.ts`.
+
+#### 13.12 Rich Link Previews — API (`src/app/api/link-preview/route.ts`)
+
+- Criada rota `GET /api/link-preview?url=...` que:
+  - Valida URL (apenas `http`/`https`).
+  - Bloqueia domínios privados/loopback (proteção SSRF).
+  - Faz fetch com timeout de 5s e limita leitura a 256 KB.
+  - Extrai OG tags (título, descrição, imagem, site name) via regex nas meta tags.
+  - Retorna JSON com headers de cache (`Cache-Control: public, max-age=600, s-maxage=3600`).
+- Arquivo criado: `src/app/api/link-preview/route.ts`.
+
+#### 13.13 Rich Link Previews — Componente (`src/components/forum/LinkPreviewCard.tsx`)
+
+- Criado componente client `LinkPreviewCard` que:
+  - Faz fetch ao `/api/link-preview` no mount.
+  - Exibe skeleton durante carregamento.
+  - Cai para link simples se houver erro.
+  - Links internos da Wiki têm estilo especial com `WikiBookIcon`.
+  - Links externos abrem em `_blank` com `rel="noopener noreferrer"`.
+- Integrado no `forum/[slug]/page.tsx` como renderer customizado do `ReactMarkdown`:
+  - URLs "bare" (onde o texto do link é idêntico à URL) renderizam o card rico.
+  - Links com texto descritivo renderizam como `<a>` normal.
+- Arquivo criado: `src/components/forum/LinkPreviewCard.tsx`.
+- Arquivo alterado: `src/app/(frontend)/forum/[slug]/page.tsx`.
+
+#### 13.14 Wiki Frontend — Listagem (`src/app/(frontend)/wiki/page.tsx`)
+
+- Criada página `/wiki` com:
+  - Sidebar de categorias (Dinossauros, Plantas, Mecânicas, Mapas, Guias).
+  - Formulário de busca por título/summary.
+  - Grid de artigos publicados com thumbnail, título, resumo, versão do patch.
+  - Estado vazio com WikiBookIcon.
+- Arquivo criado: `src/app/(frontend)/wiki/page.tsx`.
+
+#### 13.15 Wiki Frontend — Artigo (`src/app/(frontend)/wiki/[slug]/page.tsx`)
+
+- Criada página `/wiki/[slug]` com:
+  - Breadcrumb de retorno para `/wiki`.
+  - Thumbnail opcional.
+  - Badge de categoria e versão do patch.
+  - Tabela de estatísticas de dinossauro (condicional).
+  - Renderizador Lexical rich-text (reutilizado do padrão de `noticias/[slug]`).
+  - Tags e link para tópico de origem no fórum.
+  - Lista de colaboradores.
+- Arquivo criado: `src/app/(frontend)/wiki/[slug]/page.tsx`.
+
+---
+
+*Documento atualizado em: 2026-03-16 | Implementador: GitHub Copilot | PR: copilot/create-audit-documentation-deep-forest*

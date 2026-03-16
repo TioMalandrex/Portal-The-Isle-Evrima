@@ -4,7 +4,8 @@ import React from 'react'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowLeft, Eye, Lock, Pin, MessageSquare } from 'lucide-react'
+import { ArrowLeft, Eye, Pin, MessageSquare } from 'lucide-react'
+import { DinoSkullIcon } from '@/components/ui/DinoIcons'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import ReplyForm, { type Reply } from '@/components/forum/ReplyForm'
@@ -12,6 +13,7 @@ import ViewTracker from '@/components/forum/ViewTracker'
 import ForumAdminBar from '@/components/forum/ForumAdminBar'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { LinkPreviewCard } from '@/components/forum/LinkPreviewCard'
 
 type ForumPost = {
   id: string | number
@@ -35,6 +37,14 @@ const CATEGORY_LABELS: Record<string, string> = {
   bugs:         '🐛 Bugs & Problemas',
   clans:        '🦕 Clãs & Grupos',
   apresentacao: '👋 Apresentações',
+}
+
+const CATEGORY_THEME: Record<string, string> = {
+  geral:        'theme-cat-geral',
+  guias:        'theme-cat-guias',
+  bugs:         'theme-cat-bugs',
+  clans:        'theme-cat-clans',
+  apresentacao: 'theme-cat-apresentacao',
 }
 
 interface PageProps {
@@ -79,6 +89,7 @@ export default async function ForumPostPage({ params }: PageProps) {
   if ((post as unknown as { deletedAt?: string | null }).deletedAt) notFound()
 
   const catLabel = CATEGORY_LABELS[post.category] ?? post.category
+  const catTheme = CATEGORY_THEME[post.category] ?? ''
   const date = new Date(post.createdAt).toLocaleDateString('pt-BR', {
     day: '2-digit',
     month: 'long',
@@ -104,7 +115,7 @@ export default async function ForumPostPage({ params }: PageProps) {
         authorId={post.authorId ?? ''}
       />
 
-      <article className="card p-6 sm:p-8">
+      <article className={`card p-6 sm:p-8 ${catTheme}`}>
         {/* Category + flags */}
         <div className="flex items-center flex-wrap gap-2 mb-4">
           <span className="badge badge-jungle">{catLabel}</span>
@@ -112,7 +123,7 @@ export default async function ForumPostPage({ params }: PageProps) {
             <span className="badge badge-amber"><Pin size={8} /> Fixado</span>
           )}
           {post.isLocked && (
-            <span className="badge badge-blood"><Lock size={8} /> Fechado</span>
+            <span className="badge badge-blood"><DinoSkullIcon size={8} /> Fechado</span>
           )}
         </div>
 
@@ -152,7 +163,25 @@ export default async function ForumPostPage({ params }: PageProps) {
 
         {/* Content */}
         <div className="isle-prose">
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.content ?? ''}</ReactMarkdown>
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            components={{
+              a: ({ href, children }) => {
+                // Bare link (link text === URL): render a rich preview card.
+                const isBare = href && String(children) === href
+                if (isBare) {
+                  return <LinkPreviewCard url={href} />
+                }
+                return (
+                  <a href={href} target="_blank" rel="noopener noreferrer">
+                    {children}
+                  </a>
+                )
+              },
+            }}
+          >
+            {post.content ?? ''}
+          </ReactMarkdown>
         </div>
       </article>
 
