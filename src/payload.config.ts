@@ -8,7 +8,7 @@ import { ForumPosts } from './payload/collections/ForumPosts'
 import { ForumReplies } from './payload/collections/ForumReplies'
 import { WikiArticles } from './payload/collections/WikiArticles'
 import { Media } from './payload/collections/Media'
-import { seedNewsIfEmpty } from './seed'
+import { seedNewsIfEmpty, seedWikiIfEmpty } from './seed'
 import { migrations } from './migrations'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -62,6 +62,7 @@ export default buildConfig({
   onInit: async (payload) => {
     try {
       await seedNewsIfEmpty(payload)
+      await seedWikiIfEmpty(payload)
       payload.logger.info('Payload inicializado com sucesso e banco sincronizado.')
     } catch (err) {
       payload.logger.error({ err }, 'Erro na inicialização/seed do Payload.')
