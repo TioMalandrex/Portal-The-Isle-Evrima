@@ -10,6 +10,49 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 
 ### Adicionado
 
+#### 📖 Evrimapedia — Wiki de Dinossauros
+- Nova coleção **WikiArticles** no Payload CMS com campos especializados para artigos de dinossauros:
+  - `dietType` (S1–S3 / C1–C3 / OMN), `weight`, `patchVersion`, `tags`, conteúdo Lexical rico
+  - Workflow de publicação (`draft` / `published` / `archived`)
+  - Campo de integração com tópico do fórum (`relatedForumTopicId`)
+- Migration `20260316_wiki_schema.ts` criando a tabela `wiki_articles` com todos os campos
+- **19 artigos** gerados automaticamente pelo seed (`src/seed/wiki-data.ts`):
+  - 2 artigos de mecânicas: *Sistema de Dieta e Cadeia Alimentar* e *Sistema Prime e Dieta Perfeita*
+  - 17 artigos de dinossauros cobrindo todo o roster confirmado do Evrima (patch 0.19):
+    - **Carnívoros (C3):** Tyrannosaurus rex, Deinosuchus
+    - **Carnívoros (C2):** Carnotaurus, Ceratosaurus
+    - **Carnívoros (C1):** Dilophosaurus, Herrerasaurus
+    - **Onívoros (OMN):** Omniraptor, Beipiaosaurus, Gallimimus, Pteranodon
+    - **Herbívoros (S3):** Triceratops, Stegosaurus
+    - **Herbívoros (S2):** Diabloceratops, Tenontosaurus
+    - **Herbívoros (S1):** Pachycephalosaurus, Dryosaurus, Hypsilophodon
+  - Cada artigo inclui: Visão Geral, Biologia Real, Habilidades no Jogo, Estilo de Jogo, Dicas de Sobrevivência e seção **Sistema Prime** com fontes de nutrientes e bônus da Dieta Perfeita
+- Páginas de wiki: listagem em `/wiki` e artigo individual em `/wiki/[slug]`
+- API `GET /api/wiki/mention?q=nome` para busca rápida por artigos (usada pelas menções no fórum)
+- Variável de ambiente `FORCE_RESEED_WIKI=true` para apagar e re-popular os artigos da wiki
+
+#### 💬 Fórum — Votação e Reputação
+- **Sistema de votação** em tópicos e respostas do fórum:
+  - Componente `VoteButton` com upvote/downvote, score em tempo real e destaque do voto ativo
+  - API `POST /api/forum/[slug]/vote` que registra o voto e atribui pontos de reputação ao autor do conteúdo
+  - Modelo Prisma `ForumVote` com constraint única `[voterId, postSlug, replyId]`
+- **Sistema de reputação** por pontos:
+  - Campos `reputationPoints` e `reputationBadge` adicionados ao modelo `User`
+  - Componente `ReputationBadge` com 5 tiers: Juvenile (0–49) → Sub-Adult (50–199) → Adult (200–499) → Veteran (500–999) → Apex Elder (1000+)
+  - Badge exibido ao lado do nome do usuário nos posts e respostas
+
+#### 💬 Fórum — Menções à Wiki
+- Suporte a **menções wiki** no Markdown do fórum via sintaxe `[[Nome do Dinossauro]]`
+  - `preprocessWikiMentions()` converte menções para links `wiki://` no servidor
+  - Componente `WikiMentionPreview` renderiza card flutuante com resumo do artigo ao passar o mouse
+- Botão `SuggestWikiButton` nos tópicos — sugere link para o artigo da wiki relacionado ao tópico
+
+#### 🔊 Feedback Sonoro
+- Hook `useSoundFeedback` usando Web Audio API nativa (sem dependências externas):
+  - Eventos suportados: `reply`, `vote`, `notify`
+  - Preferência do usuário salva em `localStorage` (chave `isle_sound_enabled`)
+- Botão `SoundToggle` no Header para ativar/desativar os sons globalmente
+
 #### 🎮 Servidores — Integração gamemonitoring.net
 - Suporte ao **gamemonitoring.net** como fonte alternativa/primária de status de servidores
   - Novo campo opcional `gamemonitoringId` na coleção de servidores (Payload CMS)
@@ -23,6 +66,10 @@ O formato segue o padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.
 - Logo e ícone customizados no painel via `admin.components.graphics` (componentes `Logo` e `Icon` em `src/app/(payload)/admin/components/Logo.tsx`)
 - Dashboard customizado via `admin.components.views.Dashboard` (componente `DashboardView` em `src/app/(payload)/admin/views/DashboardView.tsx`) com cards glassmorphism e ícones lucide-react
 - Grupos de coleções na barra lateral: **Conteúdo** (News), **Fórum** (Forum Posts + Forum Replies), **Servidores** (Servers), **Mídia** (Media), **Administração** (Payload Users)
+
+### Corrigido
+
+- **Wiki seed** — substituídas 4 referências a *Troodon* (dinossauro fora do roster do Evrima) por *Omniraptor* nos artigos de Triceratops, Stegosaurus e Tenontosaurus
 
 ---
 
