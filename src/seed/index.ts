@@ -112,14 +112,15 @@ const FORCE_RESEED_WIKI = process.env.FORCE_RESEED_WIKI === 'true'
 /**
  * Seeds the `wiki-articles` collection on first startup.
  *
- * Seeds 13 verified articles about The Isle: Evrima — 1 game-mechanics guide
- * and 12 playable-dinosaur entries. All biological data is sourced from
- * established paleontological literature; all in-game data refers exclusively
- * to The Isle: Evrima (not The Isle Legacy).
+ * Seeds verified articles about The Isle: Evrima — game-mechanics guides
+ * and all confirmed playable-dinosaur entries (patch 0.19 roster).
+ * All biological data is sourced from established paleontological literature;
+ * all in-game data refers exclusively to The Isle: Evrima (not The Isle Legacy).
  *
  * Safe to call on every startup — skips if any wiki articles already exist,
- * UNLESS FORCE_RESEED_WIKI=true. Uses the same retry strategy as the news seed
- * to handle "tables not ready" edge cases on first deploy.
+ * UNLESS FORCE_RESEED_WIKI=true (deletes all existing wiki articles and
+ * re-creates them from the seed). Uses the same retry strategy as the news
+ * seed to handle "tables not ready" edge cases on first deploy.
  */
 export async function seedWikiIfEmpty(payload: Payload, attempt = 0): Promise<void> {
   try {
@@ -127,16 +128,19 @@ export async function seedWikiIfEmpty(payload: Payload, attempt = 0): Promise<vo
 
     if (totalDocs > 0 && !FORCE_RESEED_WIKI) return // already seeded — nothing to do
 
-    if (totalDocs === 0) {
-      payload.logger.info('🌿  Seeding wiki-articles collection…')
-
-      for (const article of WIKI_SEED) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        await payload.create({ collection: 'wiki-articles', data: article as unknown as any })
-      }
-
-      payload.logger.info(`✅  Wiki seed complete — ${WIKI_SEED.length} articles created.`)
+    if (totalDocs > 0 && FORCE_RESEED_WIKI) {
+      payload.logger.info('🔄  FORCE_RESEED_WIKI=true — wiping existing wiki articles…')
+      await payload.delete({ collection: 'wiki-articles', where: {} })
     }
+
+    payload.logger.info('🌿  Seeding wiki-articles collection…')
+
+    for (const article of WIKI_SEED) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await payload.create({ collection: 'wiki-articles', data: article as unknown as any })
+    }
+
+    payload.logger.info(`✅  Wiki seed complete — ${WIKI_SEED.length} articles created.`)
   } catch (err) {
     if (isUndefinedTableError(err)) {
       if (attempt >= MAX_RETRIES) {
