@@ -175,7 +175,7 @@ export default async function WikiArticlePage({ params }: PageProps) {
         <ArrowLeft size={14} /> Evrimapedia
       </Link>
 
-      <article className="card p-6 sm:p-8">
+      <article className={`card p-6 sm:p-8${isDino ? ` wiki-article-dino ${dietThemeClass(article.dietType)}` : ''}`}>
         {/* Thumbnail */}
         {imgUrl && (
           <div className="relative w-full h-48 sm:h-64 rounded-lg overflow-hidden mb-6 -mt-2 bg-void-950">
@@ -185,7 +185,7 @@ export default async function WikiArticlePage({ params }: PageProps) {
 
         {/* Category badge */}
         <div className="flex flex-wrap items-center gap-2 mb-4">
-          <span className="badge badge-wiki">
+          <span className={isDino && article.dietType ? 'badge badge-diet' : 'badge badge-wiki'}>
             <WikiBookIcon size={9} /> {CATEGORY_LABELS[article.category] ?? article.category}
           </span>
           {article.patchVersion && (

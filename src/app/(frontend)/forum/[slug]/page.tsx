@@ -20,6 +20,7 @@ import { LinkPreviewCard } from '@/components/forum/LinkPreviewCard'
 import { WikiMentionPreview } from '@/components/forum/WikiMentionPreview'
 import { ReputationBadge } from '@/components/forum/ReputationBadge'
 import { SuggestWikiButton } from '@/components/forum/SuggestWikiButton'
+import { VoteButton } from '@/components/forum/VoteButton'
 
 type ForumPost = {
   id: string | number
@@ -246,6 +247,17 @@ export default async function ForumPostPage({ params }: PageProps) {
             wikiArticleSlug={post.wikiArticleSlug ?? null}
           />
         )}
+
+        {/* Vote widget */}
+        <div className="flex items-center gap-3 mt-4 pt-4 border-t border-jungle-900/40">
+          <VoteButton
+            postSlug={slug}
+            isAuthenticated={!!session}
+          />
+          {!session && (
+            <span className="text-[10px] text-stone-600">Entre para votar</span>
+          )}
+        </div>
       </article>
 
       {/* Reply section */}

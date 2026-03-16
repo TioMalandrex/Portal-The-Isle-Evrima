@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useSession, signIn, signOut } from 'next-auth/react'
 import { Menu, X, ChevronDown, LogOut, PenSquare, UserCircle } from 'lucide-react'
+import { SoundToggle } from '@/components/ui/SoundToggle'
 
 export function Header() {
   const { data: session, status } = useSession()
@@ -64,6 +65,8 @@ export function Header() {
 
           {/* Auth */}
           <div className="flex items-center gap-2">
+            {/* Sound feedback toggle — always visible, no auth required */}
+            <SoundToggle />
             {status === 'loading' ? (
               <div className="w-24 h-8 rounded-lg bg-jungle-900/50 animate-pulse" />
             ) : session ? (
