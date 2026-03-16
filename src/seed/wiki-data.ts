@@ -6,11 +6,13 @@
  * The Isle: Evrima ONLY — no information from The Isle Legacy.
  *
  * Confirmed playable roster in The Isle: Evrima as of 16/03/2026 (patch 0.19):
- *   Beipiaosaurus, Carcharodontosaurus, Carnotaurus, Ceratosaurus,
- *   Diabloceratops, Herrerasaurus, Stegosaurus, Tenontosaurus,
- *   Triceratops, Troodon, Tyrannosaurus rex.
+ *   Deinosuchus, Tyrannosaurus rex, Triceratops, Stegosaurus,
+ *   Ceratosaurus, Carnotaurus, Diabloceratops, Tenontosaurus,
+ *   Dilophosaurus, Omniraptor, Pteranodon, Herrerasaurus,
+ *   Gallimimus, Beipiaosaurus, Pachycephalosaurus, Dryosaurus,
+ *   Hypsilophodon.
  *
- * NOTE: Roster corrected 16/03/2026 — removed Legacy-only species.
+ * NOTE: Roster updated 16/03/2026 — corrected to match authoritative game data.
  * Prime system = Dieta Perfeita (3 nutrients), not tied to growth stage.
  *
  * Reference patch: 0.19.0.0  |  Data date: 16/03/2026
@@ -137,14 +139,16 @@ export const WIKI_SEED: WikiSeedItem[] = [
       h2('Tipos de Dieta'),
       h3('Herbívoros'),
       ul(
-        'S2 — Herbívoros médios (ex.: Diabloceratops, Tenontosaurus, Beipiaosaurus). Pastam vegetação variada de campos e florestas.',
+        'S1 — Herbívoros pequenos (ex.: Gallimimus, Dryosaurus, Hypsilophodon). Pastam vegetação rasteira e são a base da cadeia alimentar terrestre.',
+        'S2 — Herbívoros médios (ex.: Diabloceratops, Tenontosaurus, Pachycephalosaurus). Pastam vegetação variada de campos e florestas.',
         'S3 — Herbívoros grandes (ex.: Triceratops, Stegosaurus). Precisam de grande quantidade de biomassa vegetal diária; são as principais presas de carnívoros C3.',
       ),
       h3('Carnívoros'),
       ul(
-        'C1 — Carnívoros pequenos (ex.: Herrerasaurus, Troodon). Caçam principalmente animais S1 e S2 de pequeno porte.',
-        'C2 — Carnívoros médios (ex.: Carnotaurus, Ceratosaurus). Podem abater herbívoros S2 com eficiência e atacar S3 em grupo.',
-        'C3 — Carnívoros apex (ex.: Tyrannosaurus rex, Carcharodontosaurus). Capazes de abater qualquer presa do ecossistema, incluindo S3.',
+        'C1 — Carnívoros pequenos (ex.: Herrerasaurus, Omniraptor). Caçam principalmente animais S1 e S2 de pequeno porte.',
+        'C2 — Carnívoros médios (ex.: Carnotaurus, Ceratosaurus, Dilophosaurus). Podem abater herbívoros S2 com eficiência e atacar S3 em grupo.',
+        'C3 — Carnívoros apex (ex.: Tyrannosaurus rex, Deinosuchus). Capazes de abater qualquer presa do ecossistema, incluindo S3.',
+        'PISC — Piscívoros (ex.: Pteranodon). Especializados em caçar peixes; voam ou nadam para capturar presas aquáticas.',
       ),
       h3('Dietas Especiais'),
       ul(
@@ -322,7 +326,7 @@ export const WIKI_SEED: WikiSeedItem[] = [
       h3('Estilo de Jogo'),
       ul(
         'Como filhote, mantenha-se escondido e próximo a adultos da espécie',
-        'Adulto: embosque presas a partir de cobertura vegetal densa usando o olfato aprimorado',
+        'Adulto: embosque presas a partir de cobertura vegetal densa usando o olfato aprimorado (Deep Scent)',
         'Utilize o olfato para rastrear presas feridas, isoladas ou carniças distantes',
         'Evite confrontos diretos com grupos numerosos de S3 — um Triceratops pode impalar',
         'Velocidade máxima de 33 km/h — não é o C3 mais rápido, mas compensa com HP e dano',
@@ -332,15 +336,15 @@ export const WIKI_SEED: WikiSeedItem[] = [
         'Priorize comer até saciar — o T-Rex tem consumo energético alto pelo seu tamanho',
         'Evite Stegosaurus de costas — o Tail Swing em AOE pode causar dano massivo',
         'Elder T-Rex domina qualquer confronto 1v1 — use isso para controlar território',
-        'Carcharodontosaurus é o único rival C3 de tamanho comparável — evite confrontos desnecessários',
+        'Deinosuchus em rios é uma ameaça real — evite águas fundas com Deino à espreita',
       ),
       h2('Sistema Prime'),
       h3('Como Obter Prime'),
       ul(
-        'Hexágono: comer Triceratops, Stegosaurus ou outros S3 regularmente',
-        'Triângulo: consumir órgãos internos (vísceras) de presas abatidas',
-        'Círculo: caçar presas de bioma diferente (floresta vs. campo aberto vs. margem de rio)',
-        'Mantenha ciclo de caça variado — alterne entre presas S2 e S3 para manter os três nutrientes',
+        'Hexágono: comer Triceratops, Stegosaurus ou outros S3 (presas apex principais)',
+        'Triângulo: matar e consumir Ceratosaurus ou Carnotaurus (carnívoros C2)',
+        'Círculo: consumir órgãos internos (vísceras) de presas abatidas',
+        'Mantenha ciclo de caça variado — alterne entre presas S3 e carnívoros C2 para manter os três nutrientes',
       ),
       h3('Bônus com Dieta Perfeita (patch ' + PATCH + ')'),
       ul(
@@ -353,83 +357,90 @@ export const WIKI_SEED: WikiSeedItem[] = [
     ),
   },
 
-  // ── Carcharodontosaurus ───────────────────────────────────────────
+  // ══════════════════════════════════════════════════════════════════
+  // CARNÍVOROS C3 — APEX AQUÁTICO
+  // ══════════════════════════════════════════════════════════════════
+
+  // ── Deinosuchus ───────────────────────────────────────────────────
   {
-    title: 'Carcharodontosaurus',
-    slug: 'carcharodontosaurus',
+    title: 'Deinosuchus',
+    slug: 'deinosuchus',
     category: 'dinosaur',
     summary:
-      'O Carcharodontosaurus é um carnívoro apex C3 de The Isle Evrima, '
-      + 'rival do T-Rex em tamanho e o mais rápido entre os C3. '
-      + 'Sua habilidade Deep Wound causa sangramento profundo e devastador.',
+      'O Deinosuchus é o carnívoro apex aquático de The Isle Evrima, '
+      + 'um crocodiliano gigante capaz de emboscar presas terrestres na beira da água. '
+      + 'Sua habilidade Water Lunge agarra e afoga qualquer presa que se aventure em rios e lagos.',
     status: 'published',
     patchVersion: PATCH,
     authorId: AUTHOR_ID,
     authorName: AUTHOR_NAME,
     dietType: 'C3',
-    weight: 7500,
+    weight: 4000,
     tags: [
       { tag: 'carnívoro' },
       { tag: 'apex' },
       { tag: 'C3' },
-      { tag: 'carcharodontosaurídeo' },
+      { tag: 'aquático' },
+      { tag: 'crocodiliano' },
       { tag: 'prime' },
       { tag: 'cretáceo' },
     ],
     content: lexical(
       h2('Visão Geral'),
       p(
-        'O Carcharodontosaurus saharicus é um dos maiores terópodes já descobertos, '
-        + 'vivendo no Cretáceo Superior do norte da África. '
-        + 'Em The Isle Evrima é um carnívoro C3 com 7.500 kg, dano base de 850 e velocidade de 36 km/h — '
-        + 'o C3 mais veloz do jogo, especializado em causar sangramento profundo.',
+        'O Deinosuchus é um crocodiliano gigante do Cretáceo Superior da América do Norte, '
+        + 'estimado em 8–10 m de comprimento com uma das mordidas mais poderosas de qualquer animal da época. '
+        + 'Em The Isle Evrima é o apex predatório dos corpos d\'água — capaz de emboscar e matar qualquer '
+        + 'dinossauro que se aproxime demais de rios, lagos ou zonas pantanosas.',
       ),
       h2('Biologia Real'),
       ul(
-        'Período: Cretáceo Superior (~99–94 Ma atrás)',
-        'Origem: Norte da África (Formação Kem Kem — Marrocos e Argélia)',
-        'Comprimento estimado: 12–13 m',
-        'Peso estimado: 6.000–15.000 kg',
-        'Nome significa "lagarto com dentes de tubarão" — dentes serrilhados em forma de folha, altamente eficientes para cortar carne',
-        'Contemporâneo do Spinosaurus; ambos habitavam o mesmo ecossistema fluvial',
-        'Crânio maior que o do T-Rex, mas mordida menos poderosa em termos de força de esmagamento',
+        'Período: Cretáceo Superior (~82–73 Ma atrás)',
+        'Origem: América do Norte (Formação Aguja e equivalentes — Texas, Montana)',
+        'Comprimento estimado: 8–10 m',
+        'Peso estimado: 2.500–8.500 kg',
+        'Nome significa "crocodilo terrível" — um dos maiores crocodilianos já descobertos',
+        'Dentes cônicos e robustos — especializados em esmagamento em vez de corte',
+        'Evidências de marcas de dentes em ossos de dinossauros sugerem predação ativa de grandes terópodes',
+        'Possivelmente anfíbio como os crocodilos modernos — caçava na beira da água',
       ),
       h2('No Jogo — The Isle: Evrima'),
-      h3('Habilidade Especial'),
+      h3('Habilidades Especiais'),
       ul(
-        'Deep Wound (Sangramento Profundo) — ataque que provoca hemorragia interna na presa',
-        'Causa uma pilha de sangramento que drena HP ao longo do tempo de forma mais intensa que o sangramento comum',
-        'Especialmente eficaz contra herbívoros grandes (S3) que demoram a encontrar água para se curar',
-        'Estratégia de caça: aplique Deep Wound e acompanhe a presa à distância até o enfraquecimento',
+        'Water Lunge (Grab & Drown) — lunada explosiva da água que agarra a presa e a puxa para submergir',
+        'A presa imobilizada perde HP rapidamente pelo afogamento; difícil escapar sem ajuda',
+        'Water Sense (Vibração) — detecta vibrações na superfície da água de longe, revelando presas próximas',
+        'Crushing Bite — mordida de esmagamento que causa fratura óssea similar ao Bone Break do T-Rex',
       ),
       h3('Estilo de Jogo'),
       ul(
-        'Velocidade de 36 km/h é o maior trunfo — superior a todos os outros C3',
-        'Ideal para perseguições abertas em campo; menos eficaz em terreno fechado',
-        'Prefira presa isolada: aplique sangramento e persiga até o abate seguro',
-        'Pode superar o T-Rex em manobra graças à velocidade — use flanqueamento',
+        'Mantenha-se submerso ou parcialmente oculto próximo às margens — a emboscada é sua principal arma',
+        'Use o Water Sense para identificar presas que se aproximam sem precisar de linha de visão',
+        'Força maior ao combater na água — em terra é mais lento e vulnerável',
+        'Priorize presas isoladas: Carnotaurus, Tenontosaurus e Stegosaurus juvenis são alvos ideais',
+        'Pteranodon que pousa na água é uma presa fácil e fornece nutriente específico',
       ),
       h3('Dicas de Sobrevivência'),
       ul(
-        'Evite confronto direto com Tyrannosaurus rex — o T-Rex causa mais dano por mordida e tem Bone Break',
-        'Aproveite a velocidade superior para desengajar de confrontos desfavoráveis',
-        'Grupos de Triceratops são perigosos — o Impale pode ser fatal mesmo para C3',
-        'Explore regiões abertas onde sua velocidade é vantagem máxima',
+        'Nunca persiga presas por terra por longa distância — sua velocidade terrestre é limitada',
+        'Outros Deinosuchus são a principal ameaça (canibalismo) — evite encontros com exemplares maiores',
+        'Controle as principais travessias de rios do mapa — é onde sua emboscada é mais eficaz',
+        'Em água rasa Deinosuchus perde parte da vantagem; prefira profundidade maior',
       ),
       h2('Sistema Prime'),
       h3('Como Obter Prime'),
       ul(
-        'Hexágono: caçar Triceratops ou Stegosaurus (presas S3 principais)',
-        'Triângulo: consumir órgãos específicos (vísceras) de presas abatidas em campo aberto',
-        'Círculo: caçar em bioma de floresta ou margem de rios, alternando com savana',
-        'A velocidade facilita a obtenção do Círculo por permitir explorar múltiplos biomas rapidamente',
+        'Hexágono: pescar Elite Fish (peixes de elite em zonas ribeirinhas profundas)',
+        'Triângulo: matar e consumir carnívoros terrestres (Carnotaurus, Ceratosaurus)',
+        'Círculo: caçar Boar (AI) ou Pteranodon que pousem na margem da água',
+        'Combine pesca regular com emboscadas ocasionais de carnívoros para manter os três nutrientes',
       ),
       h3('Bônus com Dieta Perfeita (patch ' + PATCH + ')'),
       ul(
-        '+25% Stamina Regen — essencial para perseguições longas de presas com Deep Wound aplicado',
-        '+15% Health Regen — recuperação pós-luta acelerada',
-        '+20% Fracture Resist — menor chance de sofrer Bone Break em confronto com T-Rex',
-        'Bônus de Olfato — rastreia presas sangrando a distâncias maiores',
+        '+25% Stamina Regen — essencial para lutas prolongadas de afogamento',
+        '+15% Health Regen — recuperação pós-combate acelerada',
+        '+20% Fracture Resist — menor chance de sofrer fraturas em confrontos com outros C3',
+        'Bônus de Olfato/Sentidos — Water Sense aprimorado, detecta vibrações a maior distância',
         PRIME_NOTE,
       ),
     ),
@@ -438,6 +449,7 @@ export const WIKI_SEED: WikiSeedItem[] = [
   // ══════════════════════════════════════════════════════════════════
   // CARNÍVOROS C2 (Médios)
   // ══════════════════════════════════════════════════════════════════
+
 
   // ── Carnotaurus ───────────────────────────────────────────────────
   {
@@ -503,10 +515,10 @@ export const WIKI_SEED: WikiSeedItem[] = [
       h2('Sistema Prime'),
       h3('Como Obter Prime'),
       ul(
-        'Hexágono: caçar Tenontosaurus ou Diabloceratops (presas S2 regulares)',
-        'Triângulo: consumir vísceras de presas abatidas, especialmente órgãos internos',
-        'Círculo: caçar presas em bioma diferente do habitual (ex.: floresta se normalmente caça em savana)',
-        'A velocidade facilita a migração entre biomas para obter o nutriente Círculo',
+        'Hexágono: caçar Dryosaurus (herbívoro S1 pequeno e veloz — treino de caça)',
+        'Triângulo: matar e consumir Tenontosaurus (presa S2 principal)',
+        'Círculo: caçar Deer (IA) — animais de inteligência artificial presentes em várias zonas do mapa',
+        'A velocidade facilita encontrar presas variadas em múltiplos biomas para manter os três nutrientes',
       ),
       h3('Bônus com Dieta Perfeita (patch ' + PATCH + ')'),
       ul(
@@ -583,10 +595,10 @@ export const WIKI_SEED: WikiSeedItem[] = [
       h2('Sistema Prime'),
       h3('Como Obter Prime'),
       ul(
-        'Hexágono: caçar presas S2 vivas (Tenontosaurus, Diabloceratops)',
-        'Triângulo: consumir carniça de presas mortas por outros predadores (aproveite o Chuff)',
-        'Círculo: explorar biomas variados — floresta densa, margem de rios e savana',
-        'O Chuff facilita o acesso a carniças variadas, auxiliando na obtenção do Triângulo',
+        'Hexágono: consumir carne podre (Rotten Meat) — carniças envelhecidas de presas mortas',
+        'Triângulo: comer carne fresca de carnívoros (Carni Meat) — abater C1/C2 menores',
+        'Círculo: caçar Small Prey — pequenas presas de IA (lagartos, anfíbios) em zonas de floresta',
+        'O Chuff facilita acesso a carniças variadas — combine caça ativa com oportunismo para manter os três nutrientes',
       ),
       h3('Bônus com Dieta Perfeita (patch ' + PATCH + ')'),
       ul(
@@ -594,6 +606,90 @@ export const WIKI_SEED: WikiSeedItem[] = [
         '+15% Health Regen — recuperação pós-luta acelerada',
         '+20% Fracture Resist — menor chance de quebrar ossos em combate',
         'Bônus de Olfato — detecta comida e água a distâncias maiores',
+        PRIME_NOTE,
+      ),
+    ),
+  },
+
+  // ── Dilophosaurus ─────────────────────────────────────────────────
+  {
+    title: 'Dilophosaurus',
+    slug: 'dilophosaurus',
+    category: 'dinosaur',
+    summary:
+      'O Dilophosaurus é um carnívoro C2 de The Isle Evrima com dupla crista craniana icônica. '
+      + 'Seu veneno de alucinação confunde as presas e sua visão noturna superior o torna '
+      + 'um predador devastador durante a noite.',
+    status: 'published',
+    patchVersion: PATCH,
+    authorId: AUTHOR_ID,
+    authorName: AUTHOR_NAME,
+    dietType: 'C2',
+    weight: 400,
+    tags: [
+      { tag: 'carnívoro' },
+      { tag: 'C2' },
+      { tag: 'dilofossaurídeo' },
+      { tag: 'veneno' },
+      { tag: 'noturno' },
+      { tag: 'prime' },
+      { tag: 'jurássico' },
+    ],
+    content: lexical(
+      h2('Visão Geral'),
+      p(
+        'O Dilophosaurus wetherilli é um terópode do Jurássico Inferior da América do Norte, '
+        + 'famoso pelas duas cristas paralelas no crânio. '
+        + 'Em The Isle Evrima é um carnívoro C2 de médio porte com veneno alucinógeno único '
+        + 'e visão noturna superior, tornando-o especialmente ameaçador à noite.',
+      ),
+      h2('Biologia Real'),
+      ul(
+        'Período: Jurássico Inferior (~193 Ma atrás)',
+        'Origem: América do Norte (Formação Kayenta — Arizona, EUA)',
+        'Comprimento estimado: 5–6 m',
+        'Peso estimado: 300–450 kg',
+        'Duas cristas ósseas paralelas no topo do crânio — função possivelmente de display sexual ou social',
+        'Dentes serrilhados com uma entalhe (notch) atrás dos dentes frontais — morfologia incomum entre terópodes',
+        'Sem evidência fóssil de cuspir veneno — essa representação popularizada pelo cinema não é aceita pela ciência',
+        'Provavelmente caçava presas de médio porte e carniças; possivelmente fazia emboscadas',
+      ),
+      h2('No Jogo — The Isle: Evrima'),
+      h3('Habilidades Especiais'),
+      ul(
+        'Hallucination Venom — ataque que aplica veneno de alucinação, distorcendo a visão e orientação da presa',
+        'O efeito de alucinação dificulta o controle da presa, tornando-a vulnerável a ataques de seguimento',
+        'Superior Night Vision — visão noturna excepcional; detecta presas na escuridão com muito mais eficiência',
+        'Combinação veneno + noite torna o Dilophosaurus formidável em raids noturnos contra acampamentos de herbívoros',
+      ),
+      h3('Estilo de Jogo'),
+      ul(
+        'Prefira atacar de noite — sua visão noturna superior dá grande vantagem sobre presas desorientadas',
+        'Aplique o veneno de alucinação antes de atacar diretamente — espere o efeito desorientar a presa',
+        'Caça preferencial: Tenontosaurus S2 e Gallimimus S1 — tamanho ideal e comportamento previsível',
+        'Pode cooperar com aliados: enquanto veneno ativo, outro Dilophosaurus finaliza a presa',
+      ),
+      h3('Dicas de Sobrevivência'),
+      ul(
+        'Evite confrontos diretos prolongados com C3 — seu HP é menor que outros C2',
+        'Use a cobertura de vegetação densa à noite para se aproximar sem ser detectado',
+        'Contra Carnotaurus (predador mais veloz), mantenha distância e use o veneno para desorientar',
+        'Fique atento a Ceratosaurus — ambos competem pelo mesmo nicho C2',
+      ),
+      h2('Sistema Prime'),
+      h3('Como Obter Prime'),
+      ul(
+        'Hexágono: matar e consumir Tenontosaurus (presa S2 principal)',
+        'Triângulo: caçar Boar (IA) — javalis de inteligência artificial presentes em zonas de floresta',
+        'Círculo: consumir Beipiaosaurus (presa OMN em zonas ribeirinhas e costeiras)',
+        'Explore floresta e margens de rios à noite para acessar todas as fontes de nutrientes',
+      ),
+      h3('Bônus com Dieta Perfeita (patch ' + PATCH + ')'),
+      ul(
+        '+25% Stamina Regen — essencial para emboscadas prolongadas e fuga de C3',
+        '+15% Health Regen — recuperação pós-luta acelerada',
+        '+20% Fracture Resist — menor chance de quebrar ossos em combate',
+        'Bônus de Olfato — detecta comida e água a distâncias maiores; aprimora busca noturna',
         PRIME_NOTE,
       ),
     ),
@@ -662,16 +758,16 @@ export const WIKI_SEED: WikiSeedItem[] = [
       ul(
         'Mantenha-se em terreno elevado para ter vantagem de emboscada e visibilidade',
         'Fuja de C2 e C3 — você não tem HP para absorver ataques de predadores maiores',
-        'Grupos de Troodon são rivais C1 que podem roubar presas — defenda seu território',
+        'Grupos de Omniraptor são rivais C1 que podem roubar presas — defenda seu território',
         'Use arbustos e sombras para esconder o approach antes do Drop Attack',
       ),
       h2('Sistema Prime'),
       h3('Como Obter Prime'),
       ul(
-        'Hexágono: caçar pequenos herbívoros S1/S2 de baixo porte regularmente',
-        'Triângulo: consumir órgãos internos de presas (especialmente fígado)',
-        'Círculo: explorar biomas verticalmente variados — falésia, floresta e margem de rios',
-        'O Drop Attack facilita o acesso a presas em biomas de altura (penhascos, copas)',
+        'Hexágono: caçar pequenos animais de IA (Small AI) — lagartos, mamíferos pequenos nas florestas',
+        'Triângulo: abater e consumir Pteranodon que pousem em locais acessíveis',
+        'Círculo: pescar — buscar peixes em córregos e margens de rios rasas',
+        'O Drop Attack de altura facilita emboscadas sobre Pteranodon que pousam em penhascos',
       ),
       h3('Bônus com Dieta Perfeita (patch ' + PATCH + ')'),
       ul(
@@ -684,84 +780,162 @@ export const WIKI_SEED: WikiSeedItem[] = [
     ),
   },
 
-  // ── Troodon ───────────────────────────────────────────────────────
+  // ── Omniraptor ────────────────────────────────────────────────────
   {
-    title: 'Troodon',
-    slug: 'troodon',
+    title: 'Omniraptor',
+    slug: 'omniraptor',
     category: 'dinosaur',
     summary:
-      'O Troodon é um carnívoro C1 de The Isle Evrima, considerado o dinossauro com maior '
-      + 'proporção cérebro/corpo. Possui Pounce e veneno, além de bônus de manada (Pack) '
-      + 'que o torna devastador em grupo.',
+      'O Omniraptor é um carnívoro C1 de The Isle Evrima, especializado em caça em bando. '
+      + 'Possui Pounce, Latch & Bleed e um Coordinated Call que sincroniza ataques do grupo, '
+      + 'tornando-o devastador em manada mesmo contra presas maiores.',
     status: 'published',
     patchVersion: PATCH,
     authorId: AUTHOR_ID,
     authorName: AUTHOR_NAME,
     dietType: 'C1',
-    weight: 50,
+    weight: 100,
     tags: [
       { tag: 'carnívoro' },
       { tag: 'C1' },
-      { tag: 'troodontídeo' },
+      { tag: 'raptor' },
       { tag: 'pack' },
-      { tag: 'veneno' },
       { tag: 'prime' },
       { tag: 'cretáceo' },
     ],
     content: lexical(
       h2('Visão Geral'),
       p(
-        'O Troodon formosus é um troodontídeo do Cretáceo Superior da América do Norte. '
-        + 'Com apenas 50 kg e dano base de 20, parece insignificante — mas em The Isle Evrima '
-        + 'é um predador formidável graças ao Pounce, ao veneno e ao sistema de Pack, '
-        + 'que amplifica stats quando em grupo.',
+        'O Omniraptor é um dromeossaurídeo de médio porte que habita The Isle: Evrima como predador C1 de bando. '
+        + 'Com 100 kg e altíssima agilidade, é fraco sozinho mas se torna extremamente perigoso em grupo '
+        + 'graças ao Coordinated Call, que sincroniza os ataques de toda a matilha.',
       ),
       h2('Biologia Real'),
       ul(
-        'Período: Cretáceo Superior (~77–66 Ma atrás)',
-        'Origem: América do Norte (Formação Judith River e equivalentes)',
-        'Comprimento estimado: 2–2,4 m',
-        'Peso estimado: 40–60 kg',
-        'Maior proporção cérebro/corpo de qualquer dinossauro não-aviário conhecido',
-        'Olhos grandes com visão noturna — possível caçador crepuscular/noturno',
-        'Dente do sickle claw menor que em deinonychossauros, mas garras manuais longas e hábeis',
+        'Clado: Dromaeossauridae — os famosos "raptores" com sickle claw curvado',
+        'Tamanho estimado: 2–3 m de comprimento, porte médio entre os dromeossaurídeos',
+        'Peso estimado: 80–120 kg',
+        'A garra em foice (sickle claw) no segundo dedo era provavelmente usada para fixar na presa, não para cortar',
+        'Evidências sugerem comportamento social em alguns dromeossaurídeos — possível caça cooperativa',
+        'Penas confirmadas em múltiplos espécimes do grupo; provavelmente emplumados',
+        'Alta velocidade e agilidade compensavam o menor tamanho em relação a carnívoros maiores',
       ),
       h2('No Jogo — The Isle: Evrima'),
-      h3('Habilidade Especial'),
+      h3('Habilidades Especiais'),
       ul(
-        'Pounce — salto de alta velocidade que prende a presa brevemente ao chão',
-        'Veneno — ataques acumulam efeito de veneno que drena saúde ao longo do tempo',
-        'Pack (Bônus de Manada) — quando em grupo de 3+ Troodons, todos recebem bônus de dano e velocidade',
-        'Com Pack ativo, o grupo pode derrubar presas muito maiores como Tenontosaurus S2',
+        'Pounce — salto rápido que prende a presa ao chão brevemente, impedindo fuga',
+        'Latch & Bleed — após o Pounce, o Omniraptor se agarra à presa causando sangramento contínuo enquanto preso',
+        'Coordinated Call — chamado que sinaliza ao bando o momento de atacar simultaneamente, amplificando o dano total',
       ),
       h3('Estilo de Jogo'),
       ul(
-        'Sempre jogue em grupo — o bônus Pack transforma o Troodon de fraco em perigoso',
-        'Velocidade de 45 km/h é uma das maiores do jogo — use para kiting e flanqueamento',
-        'Aplique veneno primeiro e aguarde o enfraquecimento da presa antes de atacar de frente',
-        'Pounce para imobilizar presas que tentam fugir enquanto o veneno drena HP',
+        'Nunca ataque sozinho — forme grupo de pelo menos 3 Omniraptor para máxima eficácia',
+        'Use o Coordinated Call para sincronizar Pounces simultâneos — imobiliza a presa completamente',
+        'Caça preferencial: Dryosaurus (S1) solo e Tenontosaurus (S2) em grupo',
+        'Alta velocidade permite perseguições longas — esgote a stamina da presa antes de prender',
       ),
       h3('Dicas de Sobrevivência'),
       ul(
-        'Solo é extremamente vulnerável — nunca se afaste do grupo',
-        'Ataques noturnos são mais eficazes devido à visão superior do Troodon',
-        'Mantenha-se fora do alcance de C2 e C3 — você morre em poucos ataques',
-        'Use o veneno para enfraquecer antes do Pounce final; conserve estamina para fuga',
+        'Isolado, fuja de tudo que seja C2 ou maior — você não sobrevive a poucos ataques',
+        'Mantenha comunicação com o grupo — o Coordinated Call exige posicionamento coordenado',
+        'Evite Deinosuchus perto da água — o Water Lunge mata Omniraptor instantaneamente',
+        'Carnotaurus e Ceratosaurus são ameaças terrestres sérias — fuja se vir um sem grupo',
       ),
       h2('Sistema Prime'),
       h3('Como Obter Prime'),
       ul(
-        'Hexágono: caçar insetos e pequenos animais S1 regularmente como suplemento',
-        'Triângulo: consumir órgãos e vísceras de presas maiores abatidas em grupo',
-        'Círculo: explorar diferentes biomas em bando — floresta, campo e vegetação rasteira',
-        'O Pack facilita derrubar presas S2 maiores, dando acesso a nutrientes de presas grandes',
+        'Hexágono: caçar Boar (IA) — javalis de inteligência artificial frequentes em zonas de floresta',
+        'Triângulo: matar e consumir Tenontosaurus (presa S2 principal do bando)',
+        'Círculo: caçar Gallimimus (presa S1 veloz — desafiadora mas recompensadora)',
+        'Explore floresta e campos com o bando para acessar as três fontes de nutrientes',
       ),
       h3('Bônus com Dieta Perfeita (patch ' + PATCH + ')'),
       ul(
-        '+25% Stamina Regen — essencial para combates prolongados',
+        '+25% Stamina Regen — essencial para perseguições longas com o bando',
         '+15% Health Regen — recuperação pós-luta acelerada',
-        '+20% Fracture Resist — menor chance de quebrar ossos em combate',
-        'Bônus de Olfato — detecta comida e água a distâncias maiores',
+        '+20% Fracture Resist — menor chance de quebrar ossos ao pousar o Pounce',
+        'Bônus de Olfato — detecta rastros de presas a distâncias maiores; facilita caça em grupo',
+        PRIME_NOTE,
+      ),
+    ),
+  },
+
+  // ── Pteranodon ────────────────────────────────────────────────────
+  {
+    title: 'Pteranodon',
+    slug: 'pteranodon',
+    category: 'dinosaur',
+    summary:
+      'O Pteranodon é o único dinossauro aéreo de The Isle Evrima, piscívoro especializado em pesca. '
+      + 'Possui voo, Skimming (pesca em voo rasante) e stamina de voo limitada, '
+      + 'tornando o gerenciamento de energia o maior desafio da espécie.',
+    status: 'published',
+    patchVersion: PATCH,
+    authorId: AUTHOR_ID,
+    authorName: AUTHOR_NAME,
+    dietType: 'PISC',
+    weight: 20,
+    tags: [
+      { tag: 'piscívoro' },
+      { tag: 'PISC' },
+      { tag: 'aéreo' },
+      { tag: 'pterossauro' },
+      { tag: 'prime' },
+      { tag: 'cretáceo' },
+    ],
+    content: lexical(
+      h2('Visão Geral'),
+      p(
+        'O Pteranodon é um pterossauro do Cretáceo Superior da América do Norte — tecnicamente não é um dinossauro, '
+        + 'mas um réptil voador do grupo Pterosauria. '
+        + 'Em The Isle Evrima é o único animal com voo verdadeiro do roster, com 20 kg e especialização total em pesca, '
+        + 'tendo que gerenciar cuidadosamente sua stamina de voo para sobreviver.',
+      ),
+      h2('Biologia Real'),
+      ul(
+        'Período: Cretáceo Superior (~86–84 Ma atrás)',
+        'Origem: América do Norte (Formação Niobrara — Kansas, EUA)',
+        'Envergadura estimada: 4,5–7 m — entre os maiores pterossauros conhecidos',
+        'Peso estimado: 15–25 kg — surpreendentemente leve para a envergadura',
+        'Crista craniana óssea usada possivelmente para estabilização em voo e display visual',
+        'Sem dentes — bico longo e pontiagudo especializado para capturar peixes na superfície da água',
+        'Hábitos piscívoros confirmados — similar ao atual Pelicano no comportamento de pesca',
+      ),
+      h2('No Jogo — The Isle: Evrima'),
+      h3('Habilidades Especiais'),
+      ul(
+        'Flight — voo verdadeiro; o único animal do roster com mobilidade aérea completa',
+        'Skimming (Fishing) — voo rasante sobre a superfície da água para capturar peixes sem pousar',
+        'Low Stamina Flight — stamina de voo é um recurso limitado crítico; pousar regularmente é obrigatório',
+      ),
+      h3('Estilo de Jogo'),
+      ul(
+        'Use o voo para cruzar grandes distâncias rapidamente e fugir de predadores terrestres',
+        'Pesque usando o Skimming sobre rios, lagos e zonas costeiras — fonte primária de nutrição',
+        'Pouste em penhascos e árvores altas para recuperar stamina de voo — não voe até esgotar',
+        'Frogs (rãs) em zonas úmidas são fonte alimentar alternativa acessível em terra ou água rasa',
+      ),
+      h3('Dicas de Sobrevivência'),
+      ul(
+        'Deinosuchus é seu maior inimigo — NUNCA pouse ou pesque perto de rios que possam ter Deino',
+        'Herrerasaurus pode surpreender com Drop Attack quando você está pousado — escolha locais elevados',
+        'Gerenciar stamina de voo é a prioridade máxima — pouso forçado em terreno inimigo é fatal',
+        'Em bando, Pteranodons podem usar altitude para fugir de qualquer predador terrestre',
+      ),
+      h2('Sistema Prime'),
+      h3('Como Obter Prime'),
+      ul(
+        'Hexágono: pescar River Fish (peixes de rio) — fonte primária; use o Skimming em rios',
+        'Triângulo: pescar Ocean Fish (peixes de mar/costa) — requer voar até zonas costeiras',
+        'Círculo: caçar Frogs (rãs) em pântanos e margens de rios — presa terrestre secundária',
+        'Alterne entre rios internos e zonas costeiras para manter os três nutrientes ativos',
+      ),
+      h3('Bônus com Dieta Perfeita (patch ' + PATCH + ')'),
+      ul(
+        '+30% Stamina Regen — o maior bônus de stamina entre todas as espécies; crítico para o voo',
+        '+15% Health Regen — recuperação pós-luta acelerada',
+        '+20% Fracture Resist — menor chance de quebrar asas ao pousar em terreno irregular',
+        'Bônus de Sentidos — detecta cardumes e rãs a distâncias maiores durante o Skimming',
         PRIME_NOTE,
       ),
     ),
@@ -836,10 +1010,10 @@ export const WIKI_SEED: WikiSeedItem[] = [
       h2('Sistema Prime'),
       h3('Como Obter Prime'),
       ul(
-        'Hexágono: pastar gramíneas e plantas de campo aberto regularmente',
-        'Triângulo: consumir plantas de borda de floresta (samambaias, arbustos)',
-        'Círculo: migrar para bioma de floresta fechada ou margem de rio em busca de plantas distintas',
-        'Mantenha migração regular entre campo aberto e floresta para manter os três nutrientes',
+        'Hexágono: pastar Mountain Ash (freixo-da-montanha) — planta de campos abertos e encostas',
+        'Triângulo: consumir Radish (rabanete) — raízes e plantas rasteiras de campo e borda de floresta',
+        'Círculo: buscar Wild Ginger (gengibre selvagem) — planta de sub-bosque em florestas fechadas',
+        'Mantenha migração regular entre campo aberto, borda de floresta e floresta densa',
       ),
       h3('Bônus com Dieta Perfeita (patch ' + PATCH + ')'),
       ul(
@@ -917,10 +1091,10 @@ export const WIKI_SEED: WikiSeedItem[] = [
       h2('Sistema Prime'),
       h3('Como Obter Prime'),
       ul(
-        'Hexágono: pastar vegetação densa de floresta (samambaias, arbustos de médio porte)',
-        'Triângulo: consumir plantas de campo aberto (gramíneas, plantas rasteiras)',
-        'Círculo: migrar para margem de rio ou pântano em busca de plantas aquáticas e semi-aquáticas',
-        'Mantenha rotina de pastagem em três tipos de bioma para manter todos os nutrientes',
+        'Hexágono: pastar Pumpkin (abóbora) — vegetação de zonas abertas e bordas de floresta',
+        'Triângulo: consumir Radish (rabanete) — raízes rasteiras de campo e borda de floresta',
+        'Círculo: buscar Agave — planta de zonas áridas, encostas rochosas e campos secos',
+        'Rotacione entre campos, bordas de floresta e encostas rochosas para manter os três nutrientes',
       ),
       h3('Bônus com Dieta Perfeita (patch ' + PATCH + ')'),
       ul(
@@ -1001,10 +1175,10 @@ export const WIKI_SEED: WikiSeedItem[] = [
       h2('Sistema Prime'),
       h3('Como Obter Prime'),
       ul(
-        'Hexágono: pastar gramíneas e plantas rasteiras de campos abertos',
-        'Triângulo: consumir vegetação de borda de floresta e arbustos médios',
-        'Círculo: migrar para zonas de pântano ou margem de rio para plantas úmidas distintas',
-        'Rotina: manhã em campo aberto, tarde em floresta, noite próximo à água',
+        'Hexágono: pastar Marigold (calêndula) — flores de campo aberto e margem de floresta',
+        'Triângulo: consumir Sumac (sumaque) — arbustos de borda de floresta e encostas',
+        'Círculo: buscar Watermelon (melancia) — frutos em zonas úmidas e margens de rios',
+        'Rotina: campos abertos (calêndula), bordas (sumaque) e zonas úmidas (melancia)',
       ),
       h3('Bônus com Dieta Perfeita (patch ' + PATCH + ')'),
       ul(
@@ -1082,10 +1256,10 @@ export const WIKI_SEED: WikiSeedItem[] = [
       h2('Sistema Prime'),
       h3('Como Obter Prime'),
       ul(
-        'Hexágono: pastar plantas de campo aberto e gramíneas regularmente',
-        'Triângulo: consumir samambaias e plantas de borda de floresta',
-        'Círculo: migrar para margem de rios ou zonas pantanosas em busca de vegetação aquática',
-        'Velocidade facilita migração entre biomas para manter o Círculo ativo',
+        'Hexágono: pastar Mountain Ash (freixo-da-montanha) — campos abertos e encostas',
+        'Triângulo: consumir Potato (batata) — tubérculos de zonas de floresta e campos úmidos',
+        'Círculo: buscar Wild Ginger (gengibre selvagem) — sub-bosque de florestas fechadas',
+        'Velocidade facilita migração entre campos, florestas e zonas úmidas',
       ),
       h3('Bônus com Dieta Perfeita (patch ' + PATCH + ')'),
       ul(
@@ -1167,10 +1341,10 @@ export const WIKI_SEED: WikiSeedItem[] = [
       h2('Sistema Prime'),
       h3('Como Obter Prime'),
       ul(
-        'Hexágono: consumir plantas variadas (folhas, frutos, raízes) em terra',
-        'Triângulo: caçar insetos, vermes e pequenos animais terrestres',
-        'Círculo: pescar ou consumir animais aquáticos em rios e zonas costeiras',
-        'Como onívoro, a maior flexibilidade dietária facilita manter os três nutrientes simultaneamente',
+        'Hexágono: caçar Crabs (caranguejos) — em zonas costeiras e margens de rios',
+        'Triângulo: consumir Seaweed (algas marinhas) — em zonas costeiras e fundos rasos',
+        'Círculo: pescar Fish (peixes) — em rios, lagos e zonas costeiras com o nado rápido',
+        'Como onívoro com habilidades aquáticas, acesse as três fontes de nutrientes facilmente via água',
       ),
       h3('Bônus com Dieta Perfeita (patch ' + PATCH + ')'),
       ul(
@@ -1178,6 +1352,329 @@ export const WIKI_SEED: WikiSeedItem[] = [
         '+15% Health Regen — recuperação pós-luta acelerada',
         '+20% Fracture Resist — menor chance de quebrar ossos em combate',
         'Bônus de Olfato — detecta comida e água a distâncias maiores',
+        PRIME_NOTE,
+      ),
+    ),
+  },
+
+  // ══════════════════════════════════════════════════════════════════
+  // HERBÍVOROS S1 / PEQUENOS
+  // ══════════════════════════════════════════════════════════════════
+
+  // ── Gallimimus ────────────────────────────────────────────────────
+  {
+    title: 'Gallimimus',
+    slug: 'gallimimus',
+    category: 'dinosaur',
+    summary:
+      'O Gallimimus é um herbívoro S1 de The Isle Evrima, o mais veloz do seu tier. '
+      + 'Seu Group Speed Buff amplifica a velocidade do bando inteiro, '
+      + 'tornando-o quase intocável quando em grupo.',
+    status: 'published',
+    patchVersion: PATCH,
+    authorId: AUTHOR_ID,
+    authorName: AUTHOR_NAME,
+    dietType: 'S1',
+    weight: 450,
+    tags: [
+      { tag: 'herbívoro' },
+      { tag: 'S1' },
+      { tag: 'ornitomimossaurídeo' },
+      { tag: 'velocidade' },
+      { tag: 'prime' },
+      { tag: 'cretáceo' },
+    ],
+    content: lexical(
+      h2('Visão Geral'),
+      p(
+        'O Gallimimus bullatus é um ornitomimossaurídeo do Cretáceo Superior da Mongólia. '
+        + 'Em The Isle Evrima é o herbívoro S1 de maior porte e velocidade, '
+        + 'com Group Speed Buff que amplifica toda a manada, tornando o bando quase impossível de alcançar.',
+      ),
+      h2('Biologia Real'),
+      ul(
+        'Período: Cretáceo Superior (~70 Ma atrás)',
+        'Origem: Mongólia (Formação Nemegt)',
+        'Comprimento estimado: 5–6 m',
+        'Peso estimado: 400–500 kg',
+        'Nome significa "imitador de galinhas" — morfologia convergente com aves corredoras modernas',
+        'Sem dentes — bico córneo especializado para forragear insetos, plantas e pequenos animais',
+        'Pernas longas e membros dianteiros curtos; locomoção bípede de alta velocidade',
+      ),
+      h2('No Jogo — The Isle: Evrima'),
+      h3('Habilidades Especiais'),
+      ul(
+        'Group Speed Buff — quando em bando, todos os Gallimimus recebem bônus de velocidade acumulativo',
+        'Foraging (Small AI) — capacidade de se alimentar de pequenos animais de IA além de plantas',
+        'High Speed — uma das velocidades base mais altas do tier S1',
+      ),
+      h3('Estilo de Jogo'),
+      ul(
+        'Mantenha-se em grupo — o Group Speed Buff torna a manada praticamente inalcançável',
+        'Use a velocidade para escapar de qualquer C2 — só Carnotaurus e Dilophosaurus ameaçam perseguir',
+        'Forageie em campos abertos onde a visibilidade permite ver predadores com antecedência',
+        'Rãs (Frogs) em zonas úmidas são fonte alimentar acessível além das plantas',
+      ),
+      h3('Dicas de Sobrevivência'),
+      ul(
+        'Solo você é vulnerável — nunca se separe do bando por muito tempo',
+        'Dilophosaurus usa veneno de alucinação — se ficar desorientado, pare e espere o efeito passar antes de correr',
+        'Evite zonas de floresta densa onde a velocidade perde eficácia',
+        'Gallimimus juvenis são alvo fácil de C1 — mantenha os filhotes no centro da manada',
+      ),
+      h2('Sistema Prime'),
+      h3('Como Obter Prime'),
+      ul(
+        'Hexágono: pastar Marigold (calêndula) — flores de campo aberto',
+        'Triângulo: consumir Sumac (sumaque) — arbustos de borda de floresta',
+        'Círculo: caçar Frogs (rãs) — pequenos animais em zonas úmidas e margens de rios',
+        'Migre entre campos e margens de rios para acessar as três fontes de nutrientes',
+      ),
+      h3('Bônus com Dieta Perfeita (patch ' + PATCH + ')'),
+      ul(
+        '+25% Stamina Regen — mantém o Group Speed Buff ativo por mais tempo',
+        '+15% Health Regen — recuperação pós-ataque acelerada',
+        '+20% Fracture Resist — menor chance de quebrar pernas em colisões durante a fuga',
+        'Bônus de Olfato — detecta predadores e fontes de comida a distâncias maiores',
+        PRIME_NOTE,
+      ),
+    ),
+  },
+
+  // ── Pachycephalosaurus ────────────────────────────────────────────
+  {
+    title: 'Pachycephalosaurus',
+    slug: 'pachycephalosaurus',
+    category: 'dinosaur',
+    summary:
+      'O Pachycephalosaurus é um herbívoro S2 de The Isle Evrima com a cúpula craniana icônica. '
+      + 'Sua habilidade Bone-breaking Ram pode quebrar ossos de predadores, '
+      + 'tornando-o surpreendentemente perigoso para um herbívoro de médio porte.',
+    status: 'published',
+    patchVersion: PATCH,
+    authorId: AUTHOR_ID,
+    authorName: AUTHOR_NAME,
+    dietType: 'S2',
+    weight: 450,
+    tags: [
+      { tag: 'herbívoro' },
+      { tag: 'S2' },
+      { tag: 'paquicefalossaurídeo' },
+      { tag: 'prime' },
+      { tag: 'cretáceo' },
+    ],
+    content: lexical(
+      h2('Visão Geral'),
+      p(
+        'O Pachycephalosaurus wyomingensis é um paquicefalossaurídeo do Cretáceo Superior da América do Norte. '
+        + 'Em The Isle Evrima é um herbívoro S2 com cúpula craniana espessa que pode quebrar ossos de predadores — '
+        + 'um dos herbívoros mais capazes de se defender individualmente.',
+      ),
+      h2('Biologia Real'),
+      ul(
+        'Período: Cretáceo Superior (~70–66 Ma atrás)',
+        'Origem: América do Norte (Formação Hell Creek)',
+        'Comprimento estimado: 4,5–5 m',
+        'Peso estimado: 350–500 kg',
+        'Cúpula craniana de osso maciço com até 25 cm de espessura — única entre dinossauros',
+        'Debate paleontológico: se a cúpula era usada para disputas intraespecíficas (chifradas) ou display',
+        'Bípede de locomoção moderada; cauda rígida estabilizava o corpo durante corridas e investidas',
+      ),
+      h2('No Jogo — The Isle: Evrima'),
+      h3('Habilidades Especiais'),
+      ul(
+        'Bone-breaking Ram — investida com a cúpula craniana que pode causar fratura óssea no alvo',
+        'Jump Kick — chute saltado que causa knockback em predadores que se aproximam',
+        'Fracture Resistance — resistência natural a fraturas ósseas graças à cúpula espessa',
+      ),
+      h3('Estilo de Jogo'),
+      ul(
+        'Use o Bone-breaking Ram para dissuadir predadores C1 e C2 com ameaça de fratura',
+        'O Jump Kick cria distância quando predadores chegam muito perto',
+        'Velocidade moderada — prefira terreno semi-aberto onde pode ver ameaças chegando',
+        'Em grupo, a resistência a fraturas do bando dificulta muito a estratégia de C2',
+      ),
+      h3('Dicas de Sobrevivência'),
+      ul(
+        'Reserve o Ram para momentos críticos — tem cooldown e exige espaço de aceleração',
+        'Omniraptor em bando é a maior ameaça — o grupo pode imobilizar com Pounce antes do Ram',
+        'C3 como Deinosuchus e T-Rex devem ser evitados — o Ram não compensa a diferença de tamanho',
+        'Mantenha saúde alta antes de usar o Ram — a colisão também causa dano ao Pachy',
+      ),
+      h2('Sistema Prime'),
+      h3('Como Obter Prime'),
+      ul(
+        'Hexágono: consumir Nuts (nozes/sementes) — em zonas de floresta e sub-bosque',
+        'Triângulo: pastar Sunchoke (tupinambô/alcachofra-de-Jerusalém) — tubérculos de campo e borda de floresta',
+        'Círculo: buscar Agave — planta de encostas rochosas e zonas áridas',
+        'Explore floresta, campos e encostas rochosas para acessar as três fontes de nutrientes',
+      ),
+      h3('Bônus com Dieta Perfeita (patch ' + PATCH + ')'),
+      ul(
+        '+25% Stamina Regen — essencial para combates prolongados com Ram e Jump Kick',
+        '+15% Health Regen — recuperação pós-luta acelerada',
+        'Fracture Resist aprimorado (High) — chance ainda menor de sofrer fraturas em combate',
+        'Bônus de Olfato — detecta predadores e fontes de comida a distâncias maiores',
+        PRIME_NOTE,
+      ),
+    ),
+  },
+
+  // ── Dryosaurus ────────────────────────────────────────────────────
+  {
+    title: 'Dryosaurus',
+    slug: 'dryosaurus',
+    category: 'dinosaur',
+    summary:
+      'O Dryosaurus é um herbívoro S1 de The Isle Evrima especializado em evasão. '
+      + 'Com alta agilidade, Dodge e digestão rápida, é a presa mais difícil de capturar '
+      + 'de seu tier — mas precisa se alimentar constantemente.',
+    status: 'published',
+    patchVersion: PATCH,
+    authorId: AUTHOR_ID,
+    authorName: AUTHOR_NAME,
+    dietType: 'S1',
+    weight: 80,
+    tags: [
+      { tag: 'herbívoro' },
+      { tag: 'S1' },
+      { tag: 'ornitópodo' },
+      { tag: 'evasão' },
+      { tag: 'prime' },
+      { tag: 'jurássico' },
+    ],
+    content: lexical(
+      h2('Visão Geral'),
+      p(
+        'O Dryosaurus altus é um ornitópodo do Jurássico Superior da América do Norte. '
+        + 'Em The Isle Evrima é um herbívoro S1 de baixo peso (80 kg) especializado em evasão — '
+        + 'alta agilidade, Dodge e digestão acelerada tornam-no o animal mais difícil de capturar do seu tier.',
+      ),
+      h2('Biologia Real'),
+      ul(
+        'Período: Jurássico Superior (~155–148 Ma atrás)',
+        'Origem: América do Norte (Formação Morrison)',
+        'Comprimento estimado: 3–4 m',
+        'Peso estimado: 70–100 kg',
+        'Ornitópodo bípede de locomoção ágil; membros traseiros longos para corrida',
+        'Sem defesas ativas — sobrevivia por velocidade e agilidade',
+        'Dentes autoafiáveis especializados para processar vegetação dura',
+      ),
+      h2('No Jogo — The Isle: Evrima'),
+      h3('Habilidades Especiais'),
+      ul(
+        'Dodge — esquiva lateral rápida que evita ataques corpo a corpo',
+        'High Agility — mudanças de direção abruptas que confundem predadores durante perseguições',
+        'Fast Digestion — digere alimentos muito mais rápido, permitindo alimentar-se em movimentos curtos',
+      ),
+      h3('Estilo de Jogo'),
+      ul(
+        'Use o Dodge para desviar de ataques de C1 como Omniraptor e Herrerasaurus',
+        'A Fast Digestion permite comer e recuperar stamina rapidamente — mantenha sempre a fome gerenciada',
+        'Prefira zonas abertas onde pode usar a agilidade ao máximo',
+        'Em grupo, o comportamento errático de múltiplos Dryosaurus confunde predadores',
+      ),
+      h3('Dicas de Sobrevivência'),
+      ul(
+        'Literalmente toda criatura maior pode caçar você — vigilância constante é obrigatória',
+        'O Dodge tem cooldown — não desperdice em situações de baixo risco',
+        'Mantenha sempre uma rota de fuga planejada antes de se alimentar',
+        'Carnotaurus é seu maior pesadelo — 52 km/h supera sua velocidade base; use o Dodge para ganhar ângulo',
+      ),
+      h2('Sistema Prime'),
+      h3('Como Obter Prime'),
+      ul(
+        'Hexágono: pastar Sunchoke (tupinambô) — tubérculos de campos abertos e borda de floresta',
+        'Triângulo: consumir Radish (rabanete) — raízes rasteiras de campos e clareiras',
+        'Círculo: buscar Wild Ginger (gengibre selvagem) — sub-bosque de florestas fechadas',
+        'A Fast Digestion facilita coletar os três nutrientes rapidamente durante rotas de pastagem',
+      ),
+      h3('Bônus com Dieta Perfeita (patch ' + PATCH + ')'),
+      ul(
+        '+25% Stamina Regen — essencial para manter Dodge e velocidade de fuga contínuos',
+        '+15% Health Regen — recuperação pós-ataque acelerada',
+        '+20% Fracture Resist — menor chance de quebrar pernas durante esquivas',
+        'Bônus de Olfato — detecta predadores a distâncias maiores para fugir com antecedência',
+        PRIME_NOTE,
+      ),
+    ),
+  },
+
+  // ── Hypsilophodon ─────────────────────────────────────────────────
+  {
+    title: 'Hypsilophodon',
+    slug: 'hypsilophodon',
+    category: 'dinosaur',
+    summary:
+      'O Hypsilophodon é o menor herbívoro de The Isle Evrima, com apenas 50 HP. '
+      + 'Sua habilidade Blinding Spit cega temporariamente predadores, '
+      + 'e seu tamanho diminuto o torna extremamente difícil de localizar na vegetação.',
+    status: 'published',
+    patchVersion: PATCH,
+    authorId: AUTHOR_ID,
+    authorName: AUTHOR_NAME,
+    dietType: 'S1',
+    weight: 25,
+    tags: [
+      { tag: 'herbívoro' },
+      { tag: 'S1' },
+      { tag: 'ornitópodo' },
+      { tag: 'suporte' },
+      { tag: 'prime' },
+      { tag: 'cretáceo' },
+    ],
+    content: lexical(
+      h2('Visão Geral'),
+      p(
+        'O Hypsilophodon foxii é um pequeno ornitópodo do Cretáceo Inferior da Europa. '
+        + 'Em The Isle Evrima é o animal de menor peso do roster (25 kg, 50 HP), '
+        + 'mas compensa com o Blinding Spit e um tamanho tão diminuto que se torna invisível na vegetação densa.',
+      ),
+      h2('Biologia Real'),
+      ul(
+        'Período: Cretáceo Inferior (~130–125 Ma atrás)',
+        'Origem: Europa (Formação Wessex — Ilha de Wight, Reino Unido)',
+        'Comprimento estimado: 1,5–2,3 m',
+        'Peso estimado: 20–30 kg',
+        'Um dos mais bem preservados ornitópodos primitivos; anatômia bem conhecida por múltiplos espécimes',
+        'Ágil bípede com membros traseiros longos; provavelmente corredor de alta velocidade para seu tamanho',
+        'Dentes autoafiáveis para processamento de vegetação variada',
+      ),
+      h2('No Jogo — The Isle: Evrima'),
+      h3('Habilidades Especiais'),
+      ul(
+        'Blinding Spit — cusparada que aplica cegueira temporária no predador, reduzindo drasticamente sua visão',
+        'Climb-ish (Jump to low branches) — saltos curtos para galhos baixos, fora do alcance de muitos predadores terrestres',
+        'Small Size — tamanho mínimo torna o Hypsilophodon quase invisível em vegetação densa',
+      ),
+      h3('Estilo de Jogo'),
+      ul(
+        'Use o Blinding Spit para criar janela de fuga quando um predador se aproxima',
+        'Esconda-se em vegetação densa — sua escala torna difícil de localizar mesmo de perto',
+        'Use Climb-ish para subir a galhos fora do alcance de Omniraptor e Herrerasaurus',
+        'Em grupo, múltiplos Hypsilophodon podem encadear Blinding Spits para desorientar predadores maiores',
+      ),
+      h3('Dicas de Sobrevivência'),
+      ul(
+        'Com apenas 50 HP, um único ataque de qualquer predador é potencialmente fatal',
+        'Herrerasaurus e Omniraptor são os maiores predadores C1 que caçam você — use o Blinding Spit imediatamente',
+        'Nunca se aventure em campo aberto sem rota de fuga para vegetação densa',
+        'O Climb-ish não é escalada completa — fique atento a predadores que também podem pular',
+      ),
+      h2('Sistema Prime'),
+      h3('Como Obter Prime'),
+      ul(
+        'Hexágono: consumir Berries (bagas) — frutas de arbustos e bordas de floresta',
+        'Triângulo: pastar Marigold (calêndula) — flores de campo aberto',
+        'Círculo: buscar Flowers (flores diversas) — flores silvestres de biomas variados',
+        'Alimentação rápida e constante em locais cobertos — nunca fique exposto por muito tempo',
+      ),
+      h3('Bônus com Dieta Perfeita (patch ' + PATCH + ')'),
+      ul(
+        '+25% Stamina Regen — essencial para manter ritmo de fuga e Blinding Spit',
+        '+15% Health Regen — recuperação mais rápida mesmo com HP base baixíssimo',
+        '+20% Fracture Resist — menor chance de fraturas ao pular para galhos ou cair',
+        'Bônus de Olfato — detecta predadores a distâncias maiores para fugir com antecedência',
         PRIME_NOTE,
       ),
     ),
