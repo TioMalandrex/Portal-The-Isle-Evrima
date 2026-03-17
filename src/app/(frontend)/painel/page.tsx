@@ -136,9 +136,11 @@ export default async function PainelPage() {
       {/* Quick links */}
       <section>
         <h2 className="text-sm font-semibold text-stone-400 uppercase tracking-widest mb-4">Acesso Rápido</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           {[
             { href: '/admin/collections/news', label: 'Gerenciar Notícias', icon: '📰' },
+            { href: '/admin/collections/wiki-articles', label: 'Gerenciar Wiki', icon: '📚' },
+            { href: '/painel/forum?aba=wiki', label: 'Candidatos Wiki', icon: '🌿' },
             { href: '/admin/collections/forum-posts', label: 'Moderar Fórum', icon: '💬' },
             { href: '/admin', label: 'Painel Admin (CMS)', icon: '⚙️' },
           ].map((link) => (

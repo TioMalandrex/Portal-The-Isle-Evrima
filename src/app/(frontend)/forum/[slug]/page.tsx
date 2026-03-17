@@ -158,6 +158,7 @@ export default async function ForumPostPage({ params }: PageProps) {
         isPinned={post.isPinned ?? false}
         category={post.category}
         authorId={post.authorId ?? ''}
+        isWikiCandidate={post.isWikiCandidate ?? false}
       />
 
       <article className={`card p-6 sm:p-8 ${catTheme}`}>
