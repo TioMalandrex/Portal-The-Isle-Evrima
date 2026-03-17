@@ -8,6 +8,9 @@ import remarkGfm from 'remark-gfm'
 import { MessageSquare, Send, Trash2, Loader2, Pencil, X, Flag, Check } from 'lucide-react'
 import MarkdownEditor from '@/components/forum/MarkdownEditor'
 
+import { ReputationBadge } from '@/components/forum/ReputationBadge'
+import { useSoundFeedback } from '@/hooks/useSoundFeedback'
+
 export type Reply = {
   id: string | number
   postId: string
@@ -15,6 +18,7 @@ export type Reply = {
   authorId: string
   authorName?: string
   authorAvatar?: string
+  authorReputationBadge?: string | null
   createdAt: string
   editedAt?: string | null
   deletedAt?: string | null
@@ -32,6 +36,7 @@ export default function ReplyForm({ slug, isLocked, initialReplies }: ReplyFormP
   const [content, setContent] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const { play: playSound } = useSoundFeedback()
 
   const userId = session?.user?.id ?? ''
   const userRole = session?.user?.role ?? 'USER'
@@ -52,6 +57,7 @@ export default function ReplyForm({ slug, isLocked, initialReplies }: ReplyFormP
       if (!res.ok) throw new Error(data.error ?? 'Erro ao publicar resposta')
       setReplies((prev) => [...prev, data.reply as Reply])
       setContent('')
+      playSound('reply')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro desconhecido')
     } finally {
@@ -283,6 +289,9 @@ function ReplyCard({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1.5 flex-wrap">
           <span className="text-xs font-medium text-stone-300">{reply.authorName ?? 'Anônimo'}</span>
+          {reply.authorReputationBadge && (
+            <ReputationBadge badge={reply.authorReputationBadge} compact />
+          )}
           <span className="text-[10px] text-stone-600">{date}</span>
           {reply.editedAt && (
             <span className="text-[10px] text-stone-700 italic">(editado)</span>

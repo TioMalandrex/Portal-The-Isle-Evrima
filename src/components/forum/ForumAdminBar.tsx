@@ -3,7 +3,7 @@
 import React, { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
-import { Lock, Unlock, Pin, PinOff, FolderInput, Trash2, Loader2, AlertTriangle, X, ShieldAlert } from 'lucide-react'
+import { Lock, Unlock, Pin, PinOff, FolderInput, Trash2, Loader2, AlertTriangle, X, ShieldAlert, BookOpen } from 'lucide-react'
 
 const CATEGORIES = [
   { value: 'geral',        label: '💬 Discussão Geral' },
@@ -28,6 +28,7 @@ interface ForumAdminBarProps {
   isPinned: boolean
   category: string
   authorId: string
+  isWikiCandidate?: boolean
 }
 
 export default function ForumAdminBar({
@@ -36,6 +37,7 @@ export default function ForumAdminBar({
   isPinned,
   category,
   authorId,
+  isWikiCandidate: initialWikiCandidate = false,
 }: ForumAdminBarProps) {
   const { data: session } = useSession()
   const router = useRouter()
@@ -44,6 +46,7 @@ export default function ForumAdminBar({
   const [locked, setLocked] = useState(isLocked)
   const [pinned, setPinned] = useState(isPinned)
   const [currentCategory, setCurrentCategory] = useState(category)
+  const [wikiCandidate, setWikiCandidate] = useState(initialWikiCandidate)
   const [showMoveDropdown, setShowMoveDropdown] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [showBanModal, setShowBanModal] = useState(false)
@@ -161,6 +164,14 @@ export default function ForumAdminBar({
     }
   }
 
+  async function handleWikiToggle() {
+    const newValue = !wikiCandidate
+    await callTopicAction('suggest-wiki', { isWikiCandidate: newValue })
+    setWikiCandidate(newValue)
+    if (newValue) setSuccess('Tópico marcado como candidato à Wiki.')
+    else setSuccess('Candidatura Wiki removida.')
+  }
+
   const currentCat = CATEGORIES.find((c) => c.value === currentCategory)
 
   return (
@@ -259,6 +270,25 @@ export default function ForumAdminBar({
             <ShieldAlert size={11} />
           )}
           Suspender do Fórum
+        </button>
+
+        {/* Wiki Candidate toggle */}
+        <button
+          onClick={handleWikiToggle}
+          disabled={isAnyLoading}
+          title={wikiCandidate ? 'Remover candidatura Wiki' : 'Marcar como candidato à Wiki'}
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors disabled:opacity-50 ${
+            wikiCandidate
+              ? 'border-jungle-700/40 bg-jungle-900/30 text-jungle-300 hover:bg-jungle-800/40'
+              : 'border-stone-700/40 bg-stone-900/20 text-stone-400 hover:text-stone-200 hover:bg-stone-800/30'
+          }`}
+        >
+          {actionLoading === 'suggest-wiki' ? (
+            <Loader2 size={11} className="animate-spin" />
+          ) : (
+            <BookOpen size={11} />
+          )}
+          {wikiCandidate ? 'Candidato Wiki ✓' : 'Sugerir para Wiki'}
         </button>
 
         {/* Delete Topic */}

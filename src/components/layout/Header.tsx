@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useSession, signIn, signOut } from 'next-auth/react'
 import { Menu, X, ChevronDown, LogOut, PenSquare, UserCircle } from 'lucide-react'
+import { SoundToggle } from '@/components/ui/SoundToggle'
 
 export function Header() {
   const { data: session, status } = useSession()
@@ -15,6 +16,7 @@ export function Header() {
     { href: '/noticias', label: 'Notícias' },
     { href: '/servidores', label: 'Servidores' },
     { href: '/forum', label: 'Fórum' },
+    { href: '/wiki', label: 'Wiki' },
   ]
 
   const canModerate =
@@ -63,6 +65,8 @@ export function Header() {
 
           {/* Auth */}
           <div className="flex items-center gap-2">
+            {/* Sound feedback toggle — always visible, no auth required */}
+            <SoundToggle />
             {status === 'loading' ? (
               <div className="w-24 h-8 rounded-lg bg-jungle-900/50 animate-pulse" />
             ) : session ? (
@@ -96,7 +100,7 @@ export function Header() {
                       className="fixed inset-0 z-10"
                       onClick={() => setProfileOpen(false)}
                     />
-                    <div className="absolute right-0 top-full mt-2 w-52 rounded-xl border border-jungle-800/60 bg-void-900 shadow-soft-lg z-20 overflow-hidden">
+                    <div className="absolute right-0 top-full mt-2 w-52 glass-panel shadow-soft-lg z-20 overflow-hidden">
                       <div className="px-4 py-3 border-b border-jungle-900/60">
                         <div className="text-xs text-stone-300 font-semibold truncate">
                           {session.user?.name}

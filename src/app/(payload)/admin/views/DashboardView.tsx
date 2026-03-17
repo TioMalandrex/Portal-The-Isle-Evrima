@@ -2,7 +2,7 @@ import React from 'react'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { PrismaClient } from '@prisma/client'
-import { AlertTriangle, Newspaper, Users, Zap, ChevronRight } from 'lucide-react'
+import { AlertTriangle, Newspaper, Users, Zap, ChevronRight, BookOpen } from 'lucide-react'
 
 const prisma = new PrismaClient()
 
@@ -10,13 +10,14 @@ export async function DashboardView() {
   let pendingNewsCount = 0
   let pendingReportsCount = 0
   let newUsersCount = 0
+  let wikiCandidatesCount = 0
 
   try {
     const payload = await getPayload({ config })
 
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
 
-    const [newsResult, reportsCount, usersCount] = await Promise.all([
+    const [newsResult, reportsCount, usersCount, wikiResult] = await Promise.all([
       payload.find({
         collection: 'news',
         where: { approvalStatus: { equals: 'pending' } },
@@ -25,11 +26,23 @@ export async function DashboardView() {
       }),
       prisma.forumReport.count({ where: { status: 'PENDING' } }),
       prisma.user.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
+      payload.find({
+        collection: 'forum-posts',
+        where: {
+          and: [
+            { isWikiCandidate: { equals: true } },
+            { deletedAt: { exists: false } },
+          ],
+        },
+        limit: 0,
+        overrideAccess: true,
+      }),
     ])
 
     pendingNewsCount = newsResult.totalDocs
     pendingReportsCount = reportsCount
     newUsersCount = usersCount
+    wikiCandidatesCount = wikiResult.totalDocs
   } catch {
     // DB unavailable during build; display zeros
   }
@@ -129,6 +142,19 @@ export async function DashboardView() {
           Icon={Newspaper}
           href="/admin/collections/news"
         />
+
+        {/* Wiki Candidatos — teal */}
+        <StatCard
+          title="Candidatos à Wiki"
+          value={wikiCandidatesCount}
+          description="Tópicos aguardando conversão para artigo"
+          accentColor="#22d3ee"
+          glowColor="rgba(34,211,238,0.10)"
+          borderColor="rgba(34,211,238,0.28)"
+          Icon={BookOpen}
+          href="/admin/collections/forum-posts"
+          urgent={wikiCandidatesCount > 0}
+        />
       </div>
 
       {/* ── Quick Access ── */}
@@ -161,6 +187,7 @@ export async function DashboardView() {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
           {[
             { label: 'Notícias', href: '/admin/collections/news' },
+            { label: 'Wiki', href: '/admin/collections/wiki-articles' },
             { label: 'Fórum', href: '/admin/collections/forum-posts' },
             { label: 'Servidores', href: '/admin/collections/servers' },
             { label: 'Mídia', href: '/admin/collections/media' },

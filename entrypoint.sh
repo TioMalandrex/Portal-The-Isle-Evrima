@@ -2,12 +2,27 @@
 set -e
 
 # ---------------------------------------------------------------------------
-# 1. Sync Prisma schema (NextAuth tables: User, Session, Account, etc.)
+# 1. Apply Prisma migrations (NextAuth tables: User, Session, Account, etc.)
+#
+#    NOTE: `prisma migrate deploy` only runs pending migrations listed in
+#    prisma/migrations/ and NEVER drops tables that are not in the Prisma
+#    schema. This is safe to run alongside Payload-managed tables (news,
+#    forum_posts, wiki_articles, etc.) which live in the same database.
+#
+#    Using `db push` instead would attempt to DROP all Payload tables on
+#    every deploy, causing data loss and failing with a data-loss warning.
+#
+#    BASELINE STEP: If the database was previously populated by `db push`
+#    (no _prisma_migrations table), `migrate deploy` fails with P3005.
+#    We resolve this by marking the initial migration as already applied.
+#    If the migration is already tracked (normal re-deploy), this is a no-op.
 # ---------------------------------------------------------------------------
-echo "⏳  Syncing Prisma schema with the database…"
-node ./node_modules/prisma/build/index.js db push --skip-generate 2>&1 \
-  && echo "✅  Prisma schema is up to date." \
-  || echo "⚠️   Prisma schema push failed — the server will start anyway."
+echo "⏳  Applying Prisma migrations…"
+node ./node_modules/prisma/build/index.js migrate resolve \
+  --applied 20260312000000_init 2>/dev/null || true
+node ./node_modules/prisma/build/index.js migrate deploy 2>&1 \
+  && echo "✅  Prisma migrations applied." \
+  || echo "⚠️   Prisma migrate deploy failed — the server will start anyway."
 
 # ---------------------------------------------------------------------------
 # 2. Run Payload migrations (creates all Payload/CMS tables: news, forum_posts,

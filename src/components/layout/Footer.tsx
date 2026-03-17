@@ -31,6 +31,7 @@ export function Footer() {
                 { href: '/noticias', label: 'Notícias' },
                 { href: '/servidores', label: 'Servidores' },
                 { href: '/forum', label: 'Fórum' },
+                { href: '/wiki', label: 'Evrimapedia' },
                 { href: '/forum/novo', label: 'Criar Tópico' },
                 { href: '/noticias/submeter', label: 'Submeter Notícia' },
                 { href: '/entrar', label: 'Entrar com Discord' },

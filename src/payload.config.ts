@@ -6,8 +6,9 @@ import { News } from './payload/collections/News'
 import { Servers } from './payload/collections/Servers'
 import { ForumPosts } from './payload/collections/ForumPosts'
 import { ForumReplies } from './payload/collections/ForumReplies'
+import { WikiArticles } from './payload/collections/WikiArticles'
 import { Media } from './payload/collections/Media'
-import { seedNewsIfEmpty } from './seed'
+import { seedNewsIfEmpty, seedWikiIfEmpty } from './seed'
 import { migrations } from './migrations'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -36,7 +37,7 @@ export default buildConfig({
     },
   },
   editor: lexicalEditor({}),
-  collections: [PayloadUsers, News, Servers, ForumPosts, ForumReplies, Media],
+  collections: [PayloadUsers, News, Servers, ForumPosts, ForumReplies, WikiArticles, Media],
   secret: process.env.PAYLOAD_SECRET ?? 'payload-secret-change-me',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
@@ -61,6 +62,7 @@ export default buildConfig({
   onInit: async (payload) => {
     try {
       await seedNewsIfEmpty(payload)
+      await seedWikiIfEmpty(payload)
       payload.logger.info('Payload inicializado com sucesso e banco sincronizado.')
     } catch (err) {
       payload.logger.error({ err }, 'Erro na inicialização/seed do Payload.')

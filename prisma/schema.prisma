@@ -51,10 +51,18 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
+  // ── Reputation / species badge system ─────────────────────────────────────
+  // Points are accumulated through upvotes on forum posts and replies.
+  // The badge maps to a dinosaur life-stage title displayed on the user profile.
+  reputationPoints Int    @default(0)
+  // juvenile | sub-adult | adult | elder | apex-elder
+  reputationBadge  String @default("juvenile")
+
   accounts        Account[]
   sessions        Session[]
   moderationLogs  ModerationLog[] @relation("ModeratorLogs")
   forumReports    ForumReport[]   @relation("ReporterReports")
+  forumVotes      ForumVote[]     @relation("VoterVotes")
 }
 
 model ModerationLog {
@@ -91,6 +99,26 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
+}
+
+// ── Forum vote system (upvote / downvote) ────────────────────────────────────
+// Tracks individual votes on forum posts and replies so a user can only vote
+// once per target, and so votes can be tallied and used for reputation.
+model ForumVote {
+  id         String   @id @default(cuid())
+  voterId    String
+  // Either postSlug XOR replyId must be set.
+  postSlug   String?
+  replyId    String?
+  value      Int      // +1 (upvote) or -1 (downvote)
+  createdAt  DateTime @default(now())
+
+  voter User @relation("VoterVotes", fields: [voterId], references: [id], onDelete: Cascade)
+
+  // A voter can only vote once per post or per reply.
+  @@unique([voterId, postSlug, replyId])
+  @@index([postSlug])
+  @@index([replyId])
 }
 
 enum Role {

@@ -6,15 +6,16 @@ import Image from 'next/image'
 import { getPayload } from 'payload'
 import type { Where } from 'payload'
 import configPromise from '@payload-config'
-import { MessageSquare, Pin, Lock, Plus, Eye, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { MessageSquare, Pin, Plus, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { FootprintIcon, DinoSkullIcon } from '@/components/ui/DinoIcons'
 
 const CATEGORIES = [
-  { value: 'all',         label: 'Todos os Tópicos',  icon: '📋' },
-  { value: 'geral',       label: 'Discussão Geral',   icon: '💬' },
-  { value: 'guias',       label: 'Dicas & Guias',     icon: '📖' },
-  { value: 'bugs',        label: 'Bugs & Problemas',  icon: '🐛' },
-  { value: 'clans',       label: 'Clãs & Grupos',     icon: '🦕' },
-  { value: 'apresentacao',label: 'Apresentações',     icon: '👋' },
+  { value: 'all',         label: 'Todos os Tópicos',  icon: '📋', themeClass: '' },
+  { value: 'geral',       label: 'Discussão Geral',   icon: '💬', themeClass: 'theme-cat-geral' },
+  { value: 'guias',       label: 'Dicas & Guias',     icon: '📖', themeClass: 'theme-cat-guias' },
+  { value: 'bugs',        label: 'Bugs & Problemas',  icon: '🐛', themeClass: 'theme-cat-bugs' },
+  { value: 'clans',       label: 'Clãs & Grupos',     icon: '🦕', themeClass: 'theme-cat-clans' },
+  { value: 'apresentacao',label: 'Apresentações',     icon: '👋', themeClass: 'theme-cat-apresentacao' },
 ]
 
 const PAGE_SIZE = 20
@@ -147,7 +148,7 @@ export default async function ForumPage({ searchParams }: PageProps) {
                     <Link
                       key={String(post.id)}
                       href={`/forum/${post.slug}`}
-                      className={`flex items-center gap-4 px-5 py-4 hover:bg-jungle-900/15 transition-colors group ${idx !== posts.length - 1 ? 'border-b border-jungle-900/40' : ''}`}
+                      className={`forum-row flex items-center gap-4 px-5 py-4 transition-colors group ${cat?.themeClass ?? ''} ${idx !== posts.length - 1 ? 'border-b border-jungle-900/40' : ''}`}
                     >
                       {/* Avatar */}
                       {post.authorAvatar ? (
@@ -167,13 +168,13 @@ export default async function ForumPage({ searchParams }: PageProps) {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-0.5">
                           {post.isPinned && <Pin size={10} className="text-amber-500 shrink-0" />}
-                          {post.isLocked && <Lock size={10} className="text-blood-500 shrink-0" />}
+                          {post.isLocked && <DinoSkullIcon size={11} className="text-blood-400 shrink-0" />}
                           <h3 className="text-sm font-semibold text-stone-300 group-hover:text-amber-300 transition-colors truncate">
                             {post.title}
                           </h3>
                         </div>
                         <div className="flex items-center gap-2 text-[10px] text-stone-600">
-                          {cat && <span>{cat.icon} {cat.label}</span>}
+                          {cat && <span className="flex items-center"><span className="cat-accent-dot" />{cat.label}</span>}
                           <span>·</span>
                           <span>{post.authorName ?? 'Anônimo'}</span>
                           <span>·</span>
@@ -184,7 +185,7 @@ export default async function ForumPage({ searchParams }: PageProps) {
                       <div className="flex flex-col items-end gap-1 shrink-0">
                         <div className="flex items-center gap-2 text-[10px] text-stone-600">
                           <span className="flex items-center gap-0.5"><MessageSquare size={9} /> {post.replyCount ?? 0}</span>
-                          <span className="flex items-center gap-0.5"><Eye size={9} /> {post.viewCount ?? 0}</span>
+                          <span className="flex items-center gap-0.5"><FootprintIcon size={10} /> {post.viewCount ?? 0}</span>
                         </div>
                         <ArrowRight size={11} className="text-stone-700 group-hover:text-jungle-400 transition-colors" />
                       </div>

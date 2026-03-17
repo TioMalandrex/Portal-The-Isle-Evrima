@@ -23,13 +23,18 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
   const { slug } = await params
   const body = await request.json()
-  const { action, category, reason, title, content } = body as {
-    action: string
+  const { category, reason, title, content, isWikiCandidate, wikiArticleSlug } = body as {
+    action?: string
     category?: string
     reason?: string
     title?: string
     content?: string
+    isWikiCandidate?: boolean
+    wikiArticleSlug?: string | null
   }
+  // Normalise action: if none is given but isWikiCandidate is present, treat as 'suggest-wiki'
+  const action: string = (body as Record<string, unknown>).action as string
+    ?? (isWikiCandidate !== undefined ? 'suggest-wiki' : '')
 
   const payload = await getPayload({ config: configPromise })
 
@@ -74,28 +79,8 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     }
     const updateData: Record<string, unknown> = {}
     if (title?.trim()) updateData.title = title.trim()
-    // Note: richText content editing via API would require lexical format
-    // For now, we support plain-text content updates similarly to create
     if (content?.trim()) {
-      updateData.content = {
-        root: {
-          type: 'root',
-          children: [
-            {
-              type: 'paragraph',
-              version: 1,
-              children: [{ type: 'text', text: content.trim(), version: 1 }],
-              direction: 'ltr',
-              format: '',
-              indent: 0,
-            },
-          ],
-          direction: 'ltr',
-          format: '',
-          indent: 0,
-          version: 1,
-        },
-      }
+      updateData.content = content.trim()
     }
     const updated = await payload.update({
       collection: 'forum-posts',
@@ -131,6 +116,15 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
         return NextResponse.json({ error: 'Categoria inválida.' }, { status: 400 })
       }
       data = { category }
+      break
+    case 'suggest-wiki':
+      if (isWikiCandidate === undefined) {
+        return NextResponse.json({ error: 'isWikiCandidate é obrigatório para suggest-wiki.' }, { status: 400 })
+      }
+      data = {
+        isWikiCandidate,
+        ...(wikiArticleSlug !== undefined ? { wikiArticleSlug } : {}),
+      }
       break
     default:
       return NextResponse.json({ error: 'Ação inválida.' }, { status: 400 })

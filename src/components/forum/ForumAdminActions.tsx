@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Lock, Unlock, Pin, PinOff, Trash2, Loader2, FolderInput } from 'lucide-react'
+import { Lock, Unlock, Pin, PinOff, Trash2, Loader2, FolderInput, BookOpen } from 'lucide-react'
 
 const CATEGORIES = [
   { value: 'geral',        label: '💬 Geral' },
@@ -18,6 +18,7 @@ interface ForumAdminActionsProps {
   isPinned: boolean
   category: string
   authorId: string
+  isWikiCandidate?: boolean
 }
 
 export function ForumAdminActions({
@@ -25,13 +26,16 @@ export function ForumAdminActions({
   isLocked,
   isPinned,
   category,
+  isWikiCandidate: initialWikiCandidate = false,
 }: ForumAdminActionsProps) {
   const router = useRouter()
   const [locked, setLocked] = useState(isLocked)
   const [pinned, setPinned] = useState(isPinned)
   const [currentCategory, setCurrentCategory] = useState(category)
+  const [wikiCandidate, setWikiCandidate] = useState(initialWikiCandidate)
   const [loading, setLoading] = useState<string | null>(null)
   const [showMove, setShowMove] = useState(false)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
 
   async function callAction(action: string, extra?: Record<string, unknown>) {
     setLoading(action)
@@ -48,7 +52,11 @@ export function ForumAdminActions({
   }
 
   async function handleDelete() {
-    if (!confirm('Apagar este tópico e todas as suas respostas permanentemente?')) return
+    if (!confirmingDelete) {
+      setConfirmingDelete(true)
+      return
+    }
+    setConfirmingDelete(false)
     setLoading('delete')
     try {
       const res = await fetch(`/api/forum/${slug}`, { method: 'DELETE' })
@@ -146,12 +154,38 @@ export function ForumAdminActions({
         )}
       </div>
 
+      {/* Wiki Candidate toggle */}
+      <button
+        onClick={async () => {
+          await callAction('suggest-wiki', { isWikiCandidate: !wikiCandidate })
+          setWikiCandidate((v) => !v)
+        }}
+        disabled={loading !== null}
+        title={wikiCandidate ? 'Remover candidatura Wiki' : 'Marcar como candidato Wiki'}
+        className={`p-1.5 rounded-lg border text-[10px] transition-colors disabled:opacity-50 ${
+          wikiCandidate
+            ? 'border-jungle-700/40 bg-jungle-900/30 text-jungle-300 hover:bg-jungle-800/40'
+            : 'border-stone-800/50 bg-stone-900/20 text-stone-500 hover:text-stone-300 hover:border-stone-700/60'
+        }`}
+      >
+        {loading === 'suggest-wiki' ? (
+          <Loader2 size={11} className="animate-spin" />
+        ) : (
+          <BookOpen size={11} />
+        )}
+      </button>
+
       {/* Delete */}
       <button
         onClick={handleDelete}
+        onBlur={() => setConfirmingDelete(false)}
         disabled={loading !== null}
-        title="Apagar tópico"
-        className="p-1.5 rounded-lg border border-blood-800/40 bg-blood-900/20 text-blood-400 hover:bg-blood-800/30 transition-colors disabled:opacity-50"
+        title={confirmingDelete ? 'Clique novamente para confirmar exclusão' : 'Apagar tópico'}
+        className={`p-1.5 rounded-lg border transition-colors disabled:opacity-50 ${
+          confirmingDelete
+            ? 'border-blood-500/60 bg-blood-700/40 text-blood-200 animate-pulse'
+            : 'border-blood-800/40 bg-blood-900/20 text-blood-400 hover:bg-blood-800/30'
+        }`}
       >
         {loading === 'delete' ? (
           <Loader2 size={11} className="animate-spin" />

@@ -93,5 +93,26 @@ export const ForumPosts: CollectionConfig = {
       type: 'date',
       admin: { description: 'Set to soft-delete this post' },
     },
+
+    // ── Wiki integration ──────────────────────────────────────────────────────
+    {
+      name: 'isWikiCandidate',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        description:
+          'Marque para nomear este tópico como candidato a artigo da Evrimapedia. '
+          + 'Um moderador poderá aprová-lo e publicá-lo na Wiki.',
+      },
+    },
+    {
+      name: 'wikiArticleSlug',
+      type: 'text',
+      admin: {
+        description:
+          'Slug do artigo da Wiki gerado a partir deste tópico (preenchido automaticamente '
+          + 'após aprovação). Liga o post ao artigo correspondente.',
+      },
+    },
   ],
 }

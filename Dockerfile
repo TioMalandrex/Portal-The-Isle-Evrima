@@ -46,11 +46,11 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 # file-trace can miss the platform-specific engine binaries).
 COPY --from=builder --chown=nextjs:nodejs /app/node_modules/.prisma ./node_modules/.prisma
 
-# Prisma CLI + engines needed by entrypoint.sh to run "prisma db push"
+# Prisma CLI + engines needed by entrypoint.sh to run "prisma migrate deploy"
 COPY --from=builder --chown=nextjs:nodejs /app/node_modules/prisma ./node_modules/prisma
 COPY --from=builder --chown=nextjs:nodejs /app/node_modules/@prisma ./node_modules/@prisma
 
-# Schema file needed by "prisma db push" at runtime
+# Schema + migration files needed by "prisma migrate deploy" at runtime
 COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 
 # Startup script: runs DB migration then starts the server

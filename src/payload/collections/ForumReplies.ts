@@ -15,11 +15,11 @@ export const ForumReplies: CollectionConfig = {
     },
     update: ({ req }) => {
       const user = req.user as { role?: string } | null
-      return ['MODERATOR', 'ADMIN', 'staff', 'admin'].includes(user?.role ?? '')
+      return ['staff', 'admin'].includes(user?.role ?? '')
     },
     delete: ({ req }) => {
       const user = req.user as { role?: string } | null
-      return ['MODERATOR', 'ADMIN', 'staff', 'admin'].includes(user?.role ?? '')
+      return ['staff', 'admin'].includes(user?.role ?? '')
     },
   },
   fields: [
@@ -46,6 +46,14 @@ export const ForumReplies: CollectionConfig = {
     {
       name: 'authorAvatar',
       type: 'text',
+    },
+    {
+      name: 'authorReputationBadge',
+      type: 'text',
+      admin: {
+        description: 'Life-stage reputation tier at time of posting (juvenile | sub-adult | adult | veteran | apex-elder). Null for legacy replies.',
+        position: 'sidebar',
+      },
     },
     {
       name: 'editedAt',

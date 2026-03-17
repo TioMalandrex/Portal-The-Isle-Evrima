@@ -53,5 +53,42 @@ export async function POST(request: NextRequest, { params }: RouteContext) {
     },
   })
 
+  // ── Discord webhook notification (staff channel) ──────────────────────────
+  // Activated via DISCORD_STAFF_WEBHOOK_URL env var.
+  // Sends a structured embed card to the configured Discord channel whenever a
+  // new forum report is submitted, so staff are alerted without needing to
+  // check the admin panel manually.
+  const webhookUrl = process.env.DISCORD_STAFF_WEBHOOK_URL
+  if (webhookUrl) {
+    const targetLabel = replyId
+      ? `Resposta \`${replyId}\` no tópico \`${slug}\``
+      : `Tópico \`${slug}\``
+
+    const embedPayload = {
+      embeds: [
+        {
+          title: '🚨 Nova Denúncia no Fórum',
+          color: 0x8b2020, // blood-600
+          fields: [
+            { name: 'Alvo', value: targetLabel, inline: false },
+            { name: 'Motivo', value: reason.trim().slice(0, 500), inline: false },
+            { name: 'Denunciante', value: session.user.name ?? session.user.id, inline: true },
+          ],
+          timestamp: new Date().toISOString(),
+          footer: { text: 'Portal The Isle LATAM — Moderação' },
+        },
+      ],
+    }
+
+    // Fire-and-forget — do not await so the response is not delayed.
+    fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(embedPayload),
+    }).catch(() => {
+      // Swallow errors to avoid impacting report submission.
+    })
+  }
+
   return NextResponse.json({ report }, { status: 201 })
 }

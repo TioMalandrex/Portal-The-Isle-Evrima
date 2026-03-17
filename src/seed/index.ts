@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 import { NEWS_SEED } from './news-data'
 import { seedNewsFromSteam } from './steam-news'
+import { WIKI_SEED } from './wiki-data'
 
 /**
  * Seeds the `news` collection on first startup.
@@ -100,4 +101,70 @@ function extractPgCode(err: unknown): string | undefined {
   if (typeof e.code === 'string' && /^[0-9A-Z]{5}$/.test(e.code)) return e.code
   if (e.cause !== undefined) return extractPgCode(e.cause)
   return undefined
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Wiki seed
+// ─────────────────────────────────────────────────────────────────────────────
+
+const FORCE_RESEED_WIKI = process.env.FORCE_RESEED_WIKI === 'true'
+
+/**
+ * Seeds the `wiki-articles` collection on first startup.
+ *
+ * Seeds verified articles about The Isle: Evrima — game-mechanics guides
+ * and all confirmed playable-dinosaur entries (patch 0.19 roster).
+ * All biological data is sourced from established paleontological literature;
+ * all in-game data refers exclusively to The Isle: Evrima (not The Isle Legacy).
+ *
+ * Safe to call on every startup — skips if any wiki articles already exist,
+ * UNLESS FORCE_RESEED_WIKI=true (deletes all existing wiki articles and
+ * re-creates them from the seed). Uses the same retry strategy as the news
+ * seed to handle "tables not ready" edge cases on first deploy.
+ */
+export async function seedWikiIfEmpty(payload: Payload, attempt = 0): Promise<void> {
+  try {
+    const { totalDocs } = await payload.count({ collection: 'wiki-articles' })
+
+    if (totalDocs > 0 && !FORCE_RESEED_WIKI) return // already seeded — nothing to do
+
+    if (totalDocs > 0 && FORCE_RESEED_WIKI) {
+      payload.logger.info('🔄  FORCE_RESEED_WIKI=true — wiping existing wiki articles…')
+      await payload.delete({ collection: 'wiki-articles', where: {} })
+    }
+
+    payload.logger.info('🌿  Seeding wiki-articles collection…')
+
+    for (const article of WIKI_SEED) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await payload.create({ collection: 'wiki-articles', data: article as unknown as any })
+    }
+
+    payload.logger.info(`✅  Wiki seed complete — ${WIKI_SEED.length} articles created.`)
+  } catch (err) {
+    if (isUndefinedTableError(err)) {
+      if (attempt >= MAX_RETRIES) {
+        payload.logger.warn(
+          `⚠️  Wiki seed skipped: Payload tables not ready after ${MAX_RETRIES} retries. `
+          + 'Ensure DATABASE_URL is correct and that prodMigrations ran successfully.',
+        )
+        return
+      }
+      payload.logger.warn(
+        `⏳  Wiki seed deferred: database tables not ready. `
+        + `Scheduling retry ${attempt + 1} of ${MAX_RETRIES} in 5 s…`,
+      )
+      setTimeout(() => {
+        seedWikiIfEmpty(payload, attempt + 1).catch((retryErr) => {
+          payload.logger.warn(
+            { err: retryErr },
+            '⚠️  Wiki seed retry also failed — will attempt again on next startup.',
+          )
+        })
+      }, 5000)
+      return
+    }
+
+    payload.logger.warn({ err }, '⚠️  Wiki seed failed — the server will continue normally.')
+  }
 }

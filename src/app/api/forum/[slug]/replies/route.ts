@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
 import { checkPostRateLimit, getForumBanStatus } from '@/lib/moderation'
+import { prisma } from '@/lib/prisma'
 
 interface RouteContext {
   params: Promise<{ slug: string }>
@@ -105,9 +106,14 @@ export async function POST(
     data: {
       postId: slug,
       content: content.trim(),
-      authorId: session.user.id,
+      authorId:   session.user.id,
       authorName: session.user.name ?? 'Anônimo',
       authorAvatar: session.user.image ?? '',
+      // Snapshot reputation badge at time of posting
+      authorReputationBadge: await prisma.user
+        .findUnique({ where: { id: session.user.id }, select: { reputationBadge: true } })
+        .then((u) => u?.reputationBadge ?? 'juvenile')
+        .catch(() => 'juvenile'),
     },
   })
 

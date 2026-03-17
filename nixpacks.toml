@@ -26,6 +26,8 @@ cmds = [
 
 [start]
 # entrypoint.sh:
-#   1. Runs `prisma db push` to sync the schema with the DB
-#   2. Detects whether to start server.js (Docker) or .next/standalone/server.js (Nixpacks)
+#   1. Runs `prisma migrate deploy` to apply pending Prisma migrations (NextAuth tables)
+#      without touching Payload-managed tables (forum_posts, news, wiki_articles, etc.)
+#   2. Runs Payload migrations
+#   3. Detects whether to start server.js (Docker) or .next/standalone/server.js (Nixpacks)
 cmd = "sh entrypoint.sh"
