@@ -11,8 +11,15 @@ set -e
 #
 #    Using `db push` instead would attempt to DROP all Payload tables on
 #    every deploy, causing data loss and failing with a data-loss warning.
+#
+#    BASELINE STEP: If the database was previously populated by `db push`
+#    (no _prisma_migrations table), `migrate deploy` fails with P3005.
+#    We resolve this by marking the initial migration as already applied.
+#    If the migration is already tracked (normal re-deploy), this is a no-op.
 # ---------------------------------------------------------------------------
 echo "⏳  Applying Prisma migrations…"
+node ./node_modules/prisma/build/index.js migrate resolve \
+  --applied 20260312000000_init 2>/dev/null || true
 node ./node_modules/prisma/build/index.js migrate deploy 2>&1 \
   && echo "✅  Prisma migrations applied." \
   || echo "⚠️   Prisma migrate deploy failed — the server will start anyway."
