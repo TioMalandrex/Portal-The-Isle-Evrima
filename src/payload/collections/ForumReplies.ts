@@ -15,11 +15,11 @@ export const ForumReplies: CollectionConfig = {
     },
     update: ({ req }) => {
       const user = req.user as { role?: string } | null
-      return ['MODERATOR', 'ADMIN', 'staff', 'admin'].includes(user?.role ?? '')
+      return ['staff', 'admin'].includes(user?.role ?? '')
     },
     delete: ({ req }) => {
       const user = req.user as { role?: string } | null
-      return ['MODERATOR', 'ADMIN', 'staff', 'admin'].includes(user?.role ?? '')
+      return ['staff', 'admin'].includes(user?.role ?? '')
     },
   },
   fields: [

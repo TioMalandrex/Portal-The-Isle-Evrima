@@ -69,7 +69,7 @@ export function WikiCandidateActions({ postSlug, wikiArticleSlug }: WikiCandidat
 
         {wikiArticleSlug && (
           <a
-            href={`/admin/collections/wiki-articles`}
+            href={`/wiki/${wikiArticleSlug}`}
             target="_blank"
             className="flex items-center gap-1 px-2 py-1.5 rounded-lg border border-stone-700/40 bg-stone-900/20 text-stone-400 text-[10px] hover:bg-stone-800/30 hover:text-stone-300 transition-colors"
             title={`Ver artigo /wiki/${wikiArticleSlug}`}

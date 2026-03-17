@@ -23,8 +23,8 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
   const { slug } = await params
   const body = await request.json()
-  const { action, category, reason, title, content, isWikiCandidate, wikiArticleSlug } = body as {
-    action: string
+  const { category, reason, title, content, isWikiCandidate, wikiArticleSlug } = body as {
+    action?: string
     category?: string
     reason?: string
     title?: string
@@ -32,6 +32,9 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     isWikiCandidate?: boolean
     wikiArticleSlug?: string | null
   }
+  // Normalise action: if none is given but isWikiCandidate is present, treat as 'suggest-wiki'
+  const action: string = (body as Record<string, unknown>).action as string
+    ?? (isWikiCandidate !== undefined ? 'suggest-wiki' : '')
 
   const payload = await getPayload({ config: configPromise })
 
@@ -115,16 +118,15 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
       data = { category }
       break
     case 'suggest-wiki':
-    // Also allow sending isWikiCandidate directly (from SuggestWikiButton)
-    default:
-      // Handle direct wiki candidate update (no action key needed)
-      if (isWikiCandidate !== undefined) {
-        data = {
-          isWikiCandidate,
-          ...(wikiArticleSlug !== undefined ? { wikiArticleSlug } : {}),
-        }
-        break
+      if (isWikiCandidate === undefined) {
+        return NextResponse.json({ error: 'isWikiCandidate é obrigatório para suggest-wiki.' }, { status: 400 })
       }
+      data = {
+        isWikiCandidate,
+        ...(wikiArticleSlug !== undefined ? { wikiArticleSlug } : {}),
+      }
+      break
+    default:
       return NextResponse.json({ error: 'Ação inválida.' }, { status: 400 })
   }
 

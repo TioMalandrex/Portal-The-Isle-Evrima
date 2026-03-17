@@ -52,10 +52,13 @@ const STATUS_COLORS: Record<string, string> = {
 }
 
 interface PageProps {
-  searchParams: Promise<{ pagina?: string; aba?: string }>
+  searchParams: Promise<{ pagina?: string; aba?: string; status?: string }>
 }
 
 const PAGE_SIZE = 30
+
+const VALID_REPORT_STATUSES = ['PENDING', 'REVIEWED', 'DISMISSED'] as const
+type ReportStatus = (typeof VALID_REPORT_STATUSES)[number]
 
 export default async function PainelForumPage({ searchParams }: PageProps) {
   const session = await getServerSession(authOptions)
@@ -73,9 +76,12 @@ export default async function PainelForumPage({ searchParams }: PageProps) {
     )
   }
 
-  const { pagina, aba } = await searchParams
+  const { pagina, aba, status } = await searchParams
   const tab = aba === 'denuncias' ? 'denuncias' : aba === 'wiki' ? 'wiki' : 'topicos'
   const page = Math.max(1, parseInt(pagina ?? '1', 10) || 1)
+  const reportStatus: ReportStatus = VALID_REPORT_STATUSES.includes(status as ReportStatus)
+    ? (status as ReportStatus)
+    : 'PENDING'
 
   let posts: ForumPost[] = []
   let totalDocs = 0
