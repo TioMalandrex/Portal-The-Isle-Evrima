@@ -166,13 +166,13 @@ export default async function PainelForumPage({ searchParams }: PageProps) {
       const skip = (page - 1) * PAGE_SIZE
       const [rows, count] = await Promise.all([
         prisma.forumReport.findMany({
-          where: { status: 'PENDING' },
+          where: { status: reportStatus },
           orderBy: { createdAt: 'desc' },
           skip,
           take: PAGE_SIZE,
           include: { reporter: { select: { id: true, name: true, image: true } } },
         }),
-        prisma.forumReport.count({ where: { status: 'PENDING' } }),
+        prisma.forumReport.count({ where: { status: reportStatus } }),
       ])
       reports = rows
       reportTotal = count
@@ -422,13 +422,33 @@ export default async function PainelForumPage({ searchParams }: PageProps) {
       ) : (
         /* Reports tab */
         <>
+          {/* Status filter */}
+          <div className="flex items-center gap-1.5 mb-4">
+            {VALID_REPORT_STATUSES.map((s) => (
+              <Link
+                key={s}
+                href={`/painel/forum?aba=denuncias&status=${s}`}
+                className={`px-3 py-1.5 rounded-lg border text-[10px] transition-colors ${
+                  reportStatus === s
+                    ? 'border-amber-700/50 bg-amber-900/30 text-amber-300 font-medium'
+                    : 'border-stone-800/50 bg-stone-900/20 text-stone-500 hover:text-stone-300 hover:border-stone-700/60'
+                }`}
+              >
+                {STATUS_LABELS[s]}
+              </Link>
+            ))}
+          </div>
+
           <div className="mb-4 text-xs text-stone-600">
-            {reportTotal} denúncia{reportTotal !== 1 ? 's' : ''} pendente{reportTotal !== 1 ? 's' : ''}
+            {reportTotal} denúncia{reportTotal !== 1 ? 's' : ''} {STATUS_LABELS[reportStatus].toLowerCase()}
+            {reportTotal !== 1 ? 's' : ''}
           </div>
 
           {reports.length === 0 ? (
             <div className="card p-8 text-center text-sm text-stone-600">
-              Nenhuma denúncia pendente. ✅
+              {reportStatus === 'PENDING'
+                ? 'Nenhuma denúncia pendente. ✅'
+                : `Nenhuma denúncia ${STATUS_LABELS[reportStatus].toLowerCase()}.`}
             </div>
           ) : (
             <div className="rounded-xl border border-jungle-800/40 bg-void-900 overflow-hidden">
@@ -475,12 +495,12 @@ export default async function PainelForumPage({ searchParams }: PageProps) {
               <span>Página {page} de {reportPages}</span>
               <div className="flex items-center gap-2">
                 {page > 1 && (
-                  <Link href={`/painel/forum?aba=denuncias&pagina=${page - 1}`} className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-jungle-800/50 hover:border-jungle-700/60 hover:text-stone-300 transition-colors">
+                  <Link href={`/painel/forum?aba=denuncias&status=${reportStatus}&pagina=${page - 1}`} className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-jungle-800/50 hover:border-jungle-700/60 hover:text-stone-300 transition-colors">
                     Anterior
                   </Link>
                 )}
                 {page < reportPages && (
-                  <Link href={`/painel/forum?aba=denuncias&pagina=${page + 1}`} className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-jungle-800/50 hover:border-jungle-700/60 hover:text-stone-300 transition-colors">
+                  <Link href={`/painel/forum?aba=denuncias&status=${reportStatus}&pagina=${page + 1}`} className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-jungle-800/50 hover:border-jungle-700/60 hover:text-stone-300 transition-colors">
                     Próxima
                   </Link>
                 )}

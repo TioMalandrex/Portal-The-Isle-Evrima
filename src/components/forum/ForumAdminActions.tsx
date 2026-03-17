@@ -35,6 +35,7 @@ export function ForumAdminActions({
   const [wikiCandidate, setWikiCandidate] = useState(initialWikiCandidate)
   const [loading, setLoading] = useState<string | null>(null)
   const [showMove, setShowMove] = useState(false)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
 
   async function callAction(action: string, extra?: Record<string, unknown>) {
     setLoading(action)
@@ -51,7 +52,11 @@ export function ForumAdminActions({
   }
 
   async function handleDelete() {
-    if (!confirm('Apagar este tópico e todas as suas respostas permanentemente?')) return
+    if (!confirmingDelete) {
+      setConfirmingDelete(true)
+      return
+    }
+    setConfirmingDelete(false)
     setLoading('delete')
     try {
       const res = await fetch(`/api/forum/${slug}`, { method: 'DELETE' })
@@ -173,9 +178,14 @@ export function ForumAdminActions({
       {/* Delete */}
       <button
         onClick={handleDelete}
+        onBlur={() => setConfirmingDelete(false)}
         disabled={loading !== null}
-        title="Apagar tópico"
-        className="p-1.5 rounded-lg border border-blood-800/40 bg-blood-900/20 text-blood-400 hover:bg-blood-800/30 transition-colors disabled:opacity-50"
+        title={confirmingDelete ? 'Clique novamente para confirmar exclusão' : 'Apagar tópico'}
+        className={`p-1.5 rounded-lg border transition-colors disabled:opacity-50 ${
+          confirmingDelete
+            ? 'border-blood-500/60 bg-blood-700/40 text-blood-200 animate-pulse'
+            : 'border-blood-800/40 bg-blood-900/20 text-blood-400 hover:bg-blood-800/30'
+        }`}
       >
         {loading === 'delete' ? (
           <Loader2 size={11} className="animate-spin" />
