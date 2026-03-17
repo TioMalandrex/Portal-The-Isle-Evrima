@@ -76,28 +76,8 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     }
     const updateData: Record<string, unknown> = {}
     if (title?.trim()) updateData.title = title.trim()
-    // Note: richText content editing via API would require lexical format
-    // For now, we support plain-text content updates similarly to create
     if (content?.trim()) {
-      updateData.content = {
-        root: {
-          type: 'root',
-          children: [
-            {
-              type: 'paragraph',
-              version: 1,
-              children: [{ type: 'text', text: content.trim(), version: 1 }],
-              direction: 'ltr',
-              format: '',
-              indent: 0,
-            },
-          ],
-          direction: 'ltr',
-          format: '',
-          indent: 0,
-          version: 1,
-        },
-      }
+      updateData.content = content.trim()
     }
     const updated = await payload.update({
       collection: 'forum-posts',
